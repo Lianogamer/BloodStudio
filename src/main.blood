@@ -158,6 +158,8 @@ fn main() -> i32 {
 
     let mut ci: usize = 0;
     while ci < commands.len() {
+        print_str("Cmd: ");
+        println_str(input.command_name(commands[ci]));
         apply_command(commands[ci], &mut orbit, &mut ed, &mut sc, &mut vp);
         ci = ci + 1;
     }
