@@ -85,3 +85,44 @@ pub fn scene_to_bscene(scene: bloodstudio.scene.Scene) -> str {
     }
     out
 }
+pub fn scene_to_obj(scene: bloodstudio.scene.Scene) -> str {
+    let out = "# BloodStudio scene\n"
+    let obj_i = 0u64
+    let vertex_offset: u32 = 0u32
+    while obj_i < scene.objects.len() {
+        let obj = scene.objects.get(obj_i) ?? bloodstudio.scene.Object {
+            mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+            position: bloodstudio.math.vec3(0.0,0.0,0.0),
+            rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true,
+        }
+        out.push("o ")
+        out.push(obj.mesh.name)
+        out.push("\n")
+
+        let i = 0u64
+        while i < obj.mesh.vertices.len() {
+            let v0 = obj.mesh.vertices.get(i) ?? bloodstudio.math.vec3(0.0,0.0,0.0)
+            let vr = rotate_y(v0, obj.rotation_y)
+            let v = bloodstudio.math.v_add(vr, obj.position)
+            out.push("v ")
+            std.text.push_i64(mut out, (v.x * 1000.0).to_i64()); out.push(" ")
+            std.text.push_i64(mut out, (v.y * 1000.0).to_i64()); out.push(" ")
+            std.text.push_i64(mut out, (v.z * 1000.0).to_i64()); out.push("\n")
+            i = i + 1
+        }
+
+        let fi = 0u64
+        while fi < obj.mesh.faces.len() {
+            let f = obj.mesh.faces.get(fi) ?? bloodstudio.mesh.Face { a: 0u32, b: 0u32, c: 0u32 }
+            out.push("f ")
+            std.text.push_u64(mut out, (f.a + 1u32 + vertex_offset).to_u64()); out.push(" ")
+            std.text.push_u64(mut out, (f.b + 1u32 + vertex_offset).to_u64()); out.push(" ")
+            std.text.push_u64(mut out, (f.c + 1u32 + vertex_offset).to_u64()); out.push("\n")
+            fi = fi + 1
+        }
+
+        vertex_offset = vertex_offset + obj.mesh.vertices.len().to_u32()
+        obj_i = obj_i + 1
+    }
+    out
+}
