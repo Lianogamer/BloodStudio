@@ -34,3 +34,7 @@ pub fn scene_move_object(scene: &mut Scene, index: usize, dx: f64, dy: f64, dz: 
 pub fn scene_rotate_object_y(scene: &mut Scene, index: usize, delta: f64) {
     scene.objects[index].rotation_y = scene.objects[index].rotation_y + delta;
 }
+pub fn scene_toggle_wireframe(scene: &mut Scene, index: usize) {
+    let current = scene.objects[index].wireframe;
+    scene.objects[index].wireframe = !current;
+}
