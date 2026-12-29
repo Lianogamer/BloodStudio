@@ -12,6 +12,7 @@ mod input;
 mod viewport;
 mod present;
 mod app;
+mod time;
 
 fn render_frame(vp: &mut viewport.Viewport, sc: &scene.Scene, ed: &editor.EditorState) {
     renderer.fb_clear(&mut vp.fb, 0x0011141Au32);
@@ -109,6 +110,7 @@ fn main() -> i32 {
     }
 
     let mut app_state = app.app_new();
+    let timer = time.timer_new(120);
     let mut ed = editor.editor_new();
     editor.select_next(&mut ed, sc.objects.len() as i32);
 
@@ -166,6 +168,8 @@ fn main() -> i32 {
     println_int(ed.selected);
     print_str("Frames: ");
     println_int(app_state.frame_count);
+    print_str("Target FPS: ");
+    println_int(timer.target_fps);
     println_str("Done.");
     0
 }

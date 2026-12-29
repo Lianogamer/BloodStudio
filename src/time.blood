@@ -1,0 +1,14 @@
+module bloodstudio.time;
+
+pub struct FrameTimer {
+    pub target_fps: i32,
+    pub frame_ms: i32,
+}
+
+pub fn timer_new(target_fps: i32) -> FrameTimer {
+    let mut ms = 16;
+    if target_fps > 0 {
+        ms = 1000 / target_fps;
+    }
+    FrameTimer { target_fps: target_fps, frame_ms: ms }
+}
