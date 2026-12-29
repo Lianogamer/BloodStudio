@@ -12,6 +12,7 @@ mod input;
 mod viewport;
 mod keymap;
 mod import;
+mod ui;
 mod present;
 mod app;
 mod time;
@@ -37,6 +38,9 @@ fn render_frame(vp: &mut viewport.Viewport, sc: &scene.Scene, ed: &editor.Editor
         } else {
             let c = if selected { 0x00FFCC44u32 } else { obj.color };
             renderer.render_wireframe(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, c);
+        }
+        if selected {
+            renderer.render_axis_gizmo(&mut vp.fb, &vp.camera, obj.position, 1.2);
         }
         i = i + 1;
     }
@@ -126,6 +130,11 @@ fn main() -> i32 {
         li = li + 1;
     }
 
+    let layout = ui.default_layout(cfg.width, cfg.height);
+    print_str("Viewport panel: ");
+    print_int(layout.viewport.w);
+    print_str("x");
+    println_int(layout.viewport.h);
     let mut app_state = app.app_new();
     let timer = time.timer_new(120);
     let mut ed = editor.editor_new();

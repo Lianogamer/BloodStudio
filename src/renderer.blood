@@ -306,3 +306,16 @@ fn push_u32(s: &mut String, v: u32) {
         s.push_str(tmp.as_str());
     }
 }
+
+pub fn render_axis_gizmo(fb: &mut Framebuffer, cam: &Camera, origin: math.Vec3, size: f64) {
+    let x = math.v_add(origin, math.vec3(size, 0.0, 0.0));
+    let y = math.v_add(origin, math.vec3(0.0, size, 0.0));
+    let z = math.v_add(origin, math.vec3(0.0, 0.0, size));
+    let o = project_point(origin, cam, fb.width, fb.height);
+    let px = project_point(x, cam, fb.width, fb.height);
+    let py = project_point(y, cam, fb.width, fb.height);
+    let pz = project_point(z, cam, fb.width, fb.height);
+    if o.ok && px.ok { draw_line(fb, o.x, o.y, px.x, px.y, 0x00FF5555u32); }
+    if o.ok && py.ok { draw_line(fb, o.x, o.y, py.x, py.y, 0x0055FF55u32); }
+    if o.ok && pz.ok { draw_line(fb, o.x, o.y, pz.x, pz.y, 0x005588FFu32); }
+}

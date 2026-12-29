@@ -24,6 +24,8 @@ Early Blood scaffold:
 - Mesh primitives: cube, plane, UV sphere, cylinder (vertices/edges/faces)
 - Scene/object composition with per-object transform (position + rotation)
 - Orbit camera helper
+- Editor axis gizmo for selected object
+- Desktop UI layout model (outliner/viewport/properties)
 - Basic editor state (object/edit mode, selection)
 - Platform-agnostic input command layer (orbit/select/move/rotate/toggles/quit) for desktop event mapping
 - Win32 keymap (VK -> command) for desktop input
@@ -74,6 +76,7 @@ src/
   input.blood           # platform-agnostic desktop input commands
   export.blood          # OBJ export
   import.blood          # OBJ import (minimal parser)
+  ui.blood              # desktop panel layout model (outliner/viewport/properties)
   keymap.blood          # Win32 virtual-key -> command mapping
   platform_win32.blood  # native desktop platform layer (Win32 target, safe stub)
   win32_app.blood       # real Win32 window + DIB present path (bridge FFI)
