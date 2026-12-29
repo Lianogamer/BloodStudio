@@ -2,7 +2,7 @@
 
 A mini, performance-first 3D editor inspired by Blender.
 
-> **Goal:** deliver the core 3D modeling/viewing workflow in a tiny, fast, native app.
+> **Goal:** deliver the core 3D modeling/viewing workflow in a tiny, fast, native **desktop** app (no web runtime).
 
 ## Language
 
@@ -51,11 +51,13 @@ The demo renders a wireframe scene and writes `bloodstudio_frame.ppm`.
 
 ```
 src/
-  main.blood      # entry point / demo scene
-  math.blood      # Vec3 + math helpers
-  mesh.blood      # mesh data + primitives (verts/edges/faces)
-  renderer.blood  # software rasterizer (wireframe + solid + depth) + PPM output
-  scene.blood     # simple scene/object composition
+  main.blood            # desktop app entry point / app loop
+  math.blood            # Vec3 + math helpers
+  mesh.blood            # mesh data + primitives (verts/edges/faces)
+  renderer.blood        # software rasterizer (wireframe + solid + depth) + PPM output
+  scene.blood           # simple scene/object composition
+  export.blood          # OBJ export
+  platform_win32.blood  # native desktop platform layer (Win32 target)
 ```
 
 ## License

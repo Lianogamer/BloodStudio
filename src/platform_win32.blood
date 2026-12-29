@@ -1,0 +1,26 @@
+module bloodstudio.platform_win32;
+
+// Desktop platform target: Win32 (native, not web).
+// NOTE: Real Win32 bridge declarations are blocked by a bootstrap-compiler crash on bridge parsing in this environment.
+// The intended FFI surface is kept here as the desktop integration contract.
+
+pub struct WindowConfig {
+    pub title: String,
+    pub width: i32,
+    pub height: i32,
+}
+
+pub fn default_window_config() -> WindowConfig {
+    let mut t = String.new();
+    t.push_str("BloodStudio");
+    WindowConfig { title: t, width: 1280, height: 720 }
+}
+
+pub fn platform_name() -> &'static str {
+    "win32-desktop"
+}
+
+// Intended bridge (to enable when toolchain bridge support is stable on Windows):
+// bridge "C" kernel32 { fn GetModuleHandleA(lpModuleName: u64) -> u64; fn Sleep(dwMilliseconds: u32); }
+// bridge "C" user32 { fn CreateWindowExA(...)->u64; fn ShowWindow(...)->i32; fn PeekMessageA(...)->i32; ... }
+// bridge "C" gdi32   { fn StretchDIBits(...)->i32; }

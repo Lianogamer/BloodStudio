@@ -5,63 +5,75 @@ mod mesh;
 mod renderer;
 mod scene;
 mod export;
+mod platform_win32;
+
+fn render_frame(fb: &mut renderer.Framebuffer, camera: &renderer.Camera, sc: &scene.Scene) {
+    renderer.fb_clear(fb, 0x0011141Au32);
+    renderer.draw_grid(fb, camera, 12, 1.0, 0x002A333Du32);
+
+    let mut i: usize = 0;
+    while i < sc.objects.len() {
+        let obj = &sc.objects[i];
+        if !obj.wireframe {
+            renderer.render_solid(fb, camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
+            renderer.render_wireframe(fb, camera, &obj.mesh, obj.position, obj.rotation_y, 0x00F2F2F2u32);
+        } else {
+            renderer.render_wireframe(fb, camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
+        }
+        i = i + 1;
+    }
+}
 
 fn main() -> i32 {
-    println_str("BloodStudio - Blender but small");
-    println_str("Renderer: software solid+wireframe (Blood)");
+    let cfg = platform_win32.default_window_config();
+
+    println_str("BloodStudio - Blender but small (Desktop)");
+    print_str("Platform: ");
+    println_str(platform_win32.platform_name());
+    print_str("Window: ");
+    print_int(cfg.width);
+    print_str("x");
+    println_int(cfg.height);
     println_str("");
 
-    let width: i32 = 1280;
-    let height: i32 = 720;
+    let width: i32 = cfg.width;
+    let height: i32 = cfg.height;
     let mut fb = renderer.fb_new(width, height);
-    renderer.fb_clear(&mut fb, 0x0011141Au32);
 
-    let angle: f64 = 0.75;
-    let radius: f64 = 7.5;
-    let cam_x = math.cos_f64(angle) * radius;
-    let cam_z = math.sin_f64(angle) * radius;
+    let cam_x = math.cos_f64(0.75) * 7.5;
+    let cam_z = math.sin_f64(0.75) * 7.5;
     let camera = renderer.camera_look_at(math.vec3(cam_x, 4.0, cam_z), math.vec3(0.0, 0.8, 0.0));
-
-    renderer.draw_grid(&mut fb, &camera, 12, 1.0, 0x002A333Du32);
 
     let mut sc = scene.scene_new();
     scene.scene_add(&mut sc, mesh.make_cube("Cube", 2.0), math.vec3(0.0, 1.0, 0.0), 0.35, 0x00D86A3Au32, false);
     scene.scene_add(&mut sc, mesh.make_cube("Cube.001", 1.2), math.vec3(2.4, 0.6, -1.4), 0.9, 0x004F8FD8u32, false);
     scene.scene_add(&mut sc, mesh.make_cube("Cube.002", 0.8), math.vec3(-2.0, 0.4, 1.6), 0.2, 0x0070B86Au32, false);
 
-    let mut i: usize = 0;
-    while i < sc.objects.len() {
-        let obj = &sc.objects[i];
-        if !obj.wireframe {
-            renderer.render_solid(&mut fb, &camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
-            renderer.render_wireframe(&mut fb, &camera, &obj.mesh, obj.position, obj.rotation_y, 0x00F2F2F2u32);
+    // Desktop app loop: render frames into framebuffer (present via Win32 in platform layer).
+    let mut frame: i32 = 0;
+    let frame_count: i32 = 1;
+    while frame < frame_count {
+        render_frame(&mut fb, &camera, &sc);
+
+        let ppm = renderer.fb_to_ppm(&fb);
+        let path = "bloodstudio_frame.ppm";
+        let ok = file_write_string(path, ppm.as_str());
+        if ok {
+            print_str("Wrote frame: ");
+            println_str(path);
         } else {
-            renderer.render_wireframe(&mut fb, &camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
+            println_str("ERROR: could not write frame");
+            return 1;
         }
-        i = i + 1;
+
+        frame = frame + 1;
     }
 
-    let ppm = renderer.fb_to_ppm(&fb);
-    let path = "bloodstudio_frame.ppm";
-    let ok = file_write_string(path, ppm.as_str());
-    if ok {
-        print_str("Wrote frame: ");
-        println_str(path);
-    } else {
-        println_str("ERROR: could not write frame");
-        return 1;
-    }
-
-    // Export scene as OBJ (first object as demo).
     let obj0 = &sc.objects[0];
     let obj_text = export.mesh_to_obj(&obj0.mesh, obj0.position, obj0.rotation_y);
-    let obj_path = "bloodstudio_scene.obj";
-    let ok2 = file_write_string(obj_path, obj_text.as_str());
+    let ok2 = file_write_string("bloodstudio_scene.obj", obj_text.as_str());
     if ok2 {
-        print_str("Wrote OBJ: ");
-        println_str(obj_path);
-    } else {
-        println_str("ERROR: could not write OBJ");
+        println_str("Wrote OBJ: bloodstudio_scene.obj");
     }
 
     print_str("Objects: ");
