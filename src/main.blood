@@ -56,6 +56,15 @@ fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut ed
         input.Command.RotateObject => { scene.scene_rotate_object_y(sc, sel, 0.2); }
         input.Command.ToggleGrid => { vp.show_grid = !vp.show_grid; }
         input.Command.ToggleWireOverlay => { vp.show_wire_overlay = !vp.show_wire_overlay; }
+        input.Command.AddCube => {
+            let idx = sc.objects.len() as i32;
+            let mut name = String.new();
+            name.push_str("Cube.");
+            // simple suffix
+            name.push_str("new");
+            scene.scene_add(sc, mesh.make_cube(name.as_str(), 1.0), math.vec3(0.0, 0.5, 0.0), 0.0, 0x00C07AD8u32, false);
+            ed.selected = idx;
+        }
         input.Command.Quit => { ed.running = false; }
     }
 }
@@ -92,6 +101,7 @@ fn main() -> i32 {
     commands.push(input.Command.SelectNext);
     commands.push(input.Command.MoveRight);
     commands.push(input.Command.RotateObject);
+    commands.push(input.Command.AddCube);
 
     let mut ci: usize = 0;
     while ci < commands.len() {

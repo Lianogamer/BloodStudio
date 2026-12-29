@@ -17,6 +17,7 @@ pub enum Command {
     RotateObject,
     ToggleGrid,
     ToggleWireOverlay,
+    AddCube,
     Quit,
 }
 
@@ -38,6 +39,7 @@ pub fn command_name(cmd: Command) -> &'static str {
         Command.RotateObject => "rotate_object",
         Command.ToggleGrid => "toggle_grid",
         Command.ToggleWireOverlay => "toggle_wire_overlay",
+        Command.AddCube => "add_cube",
         Command.Quit => "quit",
     }
 }
