@@ -1,0 +1,63 @@
+module bloodstudio.main_win32;
+
+// Native Win32 desktop entry point (real window + present).
+// NOTE: depends on Blood bridge/FFI codegen support.
+
+mod math;
+mod mesh;
+mod renderer;
+mod scene;
+mod export;
+mod platform_win32;
+mod camera;
+mod editor;
+mod input;
+mod viewport;
+mod present;
+mod app;
+mod time;
+mod keymap;
+mod import;
+mod ui;
+mod win32_app;
+
+fn main() -> i32 {
+    let cfg = platform_win32.default_window_config();
+    let mut orbit = camera.orbit_camera_new(math.vec3(0.0, 0.8, 0.0), 8.0, 0.75, 0.45);
+    let cam_pos = camera.orbit_camera_position(&orbit);
+    let cam = renderer.camera_look_at(cam_pos, orbit.target);
+    let mut vp = viewport.viewport_new(cfg.width, cfg.height, cam);
+    let mut sc = scene.scene_new();
+    scene.scene_add(&mut sc, mesh.make_cube("Cube", 2.0), math.vec3(0.0, 1.0, 0.0), 0.35, 0x00D86A3Au32, false);
+    scene.scene_add(&mut sc, mesh.make_cylinder("Cylinder", 0.7, 1.8, 16), math.vec3(2.6, 0.9, -1.2), 0.1, 0x004F8FD8u32, false);
+    scene.scene_add(&mut sc, mesh.make_uv_sphere("Sphere", 0.8, 16, 10), math.vec3(-2.1, 0.8, 1.5), 0.0, 0x0070B86Au32, false);
+    let mut ed = editor.editor_new();
+    editor.select_next(&mut ed, sc.objects.len() as i32);
+
+    // Render one frame and prepare BGRA bitmap for Win32 present.
+    renderer.fb_clear(&mut vp.fb, 0x0011141Au32);
+    renderer.draw_grid(&mut vp.fb, &vp.camera, 12, 1.0, 0x002A333Du32);
+    let mut i: usize = 0;
+    while i < sc.objects.len() {
+        let obj = &sc.objects[i];
+        renderer.render_solid(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
+        renderer.render_wireframe(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, 0x00F2F2F2u32);
+        i = i + 1;
+    }
+    let bitmap = present.bitmap_from_framebuffer(&vp.fb);
+    let bmi = win32_app.make_bmi(vp.width, vp.height);
+
+    println_str("BloodStudio Win32 entry prepared.");
+    print_str("Bitmap bytes: ");
+    println_int(bitmap.bytes.len() as i32);
+    print_str("BMI size: ");
+    println_int(bmi.biSize as i32);
+
+    // TODO when bridge works:
+    // - create/register window class
+    // - create window + show
+    // - message loop: map keys via keymap.command_from_vk(...)
+    // - render_frame + win32_app.present_bitmap(hwnd, ...)
+
+    0
+}

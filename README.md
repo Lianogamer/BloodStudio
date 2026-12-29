@@ -64,7 +64,8 @@ Current demo renders a solid+wireframe scene and writes loodstudio_frame.ppm an
 
 `	ext
 src/
-  main.blood            # desktop app entry point / app loop
+  main.blood            # desktop app entry point / app loop (typecheck-safe)
+  main_win32.blood      # native Win32 window entry (bridge path)
   app.blood             # app lifecycle state
   math.blood            # Vec3 + math helpers
   mesh.blood            # mesh data + primitives (verts/edges/faces)
