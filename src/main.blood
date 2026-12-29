@@ -44,6 +44,7 @@ fn render_frame(vp: &mut viewport.Viewport, sc: &scene.Scene, ed: &editor.Editor
         }
         i = i + 1;
     }
+    renderer.draw_crosshair(&mut vp.fb, 0x00FFD060u32);
 }
 
 fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut editor.EditorState, sc: &mut scene.Scene, vp: &mut viewport.Viewport) {

@@ -331,3 +331,17 @@ pub fn project_to_screen(v: math.Vec3, cam: &Camera, width: i32, height: i32) ->
     let p = project_point(v, cam, width, height);
     ScreenPoint { ok: p.ok, x: p.x, y: p.y }
 }
+pub fn draw_crosshair(fb: &mut Framebuffer, color: u32) {
+    let cx = fb.width / 2;
+    let cy = fb.height / 2;
+    let mut x: i32 = cx - 8;
+    while x <= cx + 8 {
+        fb_put_pixel(fb, x, cy, 0i64, color);
+        x = x + 1;
+    }
+    let mut y: i32 = cy - 8;
+    while y <= cy + 8 {
+        fb_put_pixel(fb, cx, y, 0i64, color);
+        y = y + 1;
+    }
+}
