@@ -1,4 +1,4 @@
-module bbs.main;
+module bloodstudio.main;
 
 mod math;
 mod mesh;
@@ -6,7 +6,7 @@ mod renderer;
 mod scene;
 
 fn main() -> i32 {
-    println_str("BBS - Blender but small");
+    println_str("BloodStudio - Blender but small");
     println_str("Renderer: software solid+wireframe (Blood)");
     println_str("");
 
@@ -45,7 +45,7 @@ fn main() -> i32 {
     }
 
     let ppm = renderer.fb_to_ppm(&fb);
-    let path = "bbs_frame.ppm";
+    let path = "bloodstudio_frame.ppm";
     let ok = file_write_string(path, ppm.as_str());
     if ok {
         print_str("Wrote frame: ");

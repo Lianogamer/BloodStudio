@@ -1,4 +1,4 @@
-module bbs.renderer;
+module bloodstudio.renderer;
 
 
 pub struct Framebuffer {

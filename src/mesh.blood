@@ -1,4 +1,4 @@
-module bbs.mesh;
+module bloodstudio.mesh;
 
 pub struct Face {
     pub a: u32,

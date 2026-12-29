@@ -1,4 +1,4 @@
-module bbs.scene;
+module bloodstudio.scene;
 
 
 pub struct Object {

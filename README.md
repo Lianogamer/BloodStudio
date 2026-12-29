@@ -22,7 +22,7 @@ Early Blood scaffold:
 - Minimal math (`Vec3`, dot/cross/normalize, trig helpers)
 - Mesh primitives (cube, plane) with vertices/edges/faces
 - Simple scene/object composition
-- Headless demo render that writes `bbs_frame.ppm`
+- Headless demo render that writes `bloodstudio_frame.ppm`
 
 ## Roadmap (short-term)
 
@@ -40,11 +40,11 @@ Requires a Blood toolchain (see the Blood repo for setup; LLVM 18 is required by
 
 ```bash
 # from src/
-blood build main.blood -o bbs
-./bbs
+blood build main.blood -o bloodstudio
+./bloodstudio
 ```
 
-The demo renders a wireframe scene and writes `bbs_frame.ppm`.
+The demo renders a wireframe scene and writes `bloodstudio_frame.ppm`.
 
 ## Project layout
 
