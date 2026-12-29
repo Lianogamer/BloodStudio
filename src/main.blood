@@ -9,6 +9,7 @@ mod platform_win32;
 mod camera;
 mod editor;
 mod input;
+mod viewport;
 
 fn render_frame(fb: &mut renderer.Framebuffer, cam: &renderer.Camera, sc: &scene.Scene, ed: &editor.EditorState) {
     renderer.fb_clear(fb, 0x0011141Au32);
@@ -64,11 +65,10 @@ fn main() -> i32 {
     println_int(cfg.height);
     println_str("");
 
-    let width: i32 = cfg.width;
-    let height: i32 = cfg.height;
-    let mut fb = renderer.fb_new(width, height);
-
     let mut orbit = camera.orbit_camera_new(math.vec3(0.0, 0.8, 0.0), 8.0, 0.75, 0.45);
+    let cam_pos = camera.orbit_camera_position(&orbit);
+    let cam = renderer.camera_look_at(cam_pos, orbit.target);
+    let mut vp = viewport.viewport_new(cfg.width, cfg.height, cam);
 
     let mut sc = scene.scene_new();
     scene.scene_add(&mut sc, mesh.make_cube("Cube", 2.0), math.vec3(0.0, 1.0, 0.0), 0.35, 0x00D86A3Au32, false);
@@ -76,7 +76,7 @@ fn main() -> i32 {
     scene.scene_add(&mut sc, mesh.make_uv_sphere("Sphere", 0.8, 16, 10), math.vec3(-2.1, 0.8, 1.5), 0.0, 0x0070B86Au32, false);
 
     let mut ed = editor.editor_new();
-    editor.select_next(&mut ed, sc.objects.len() as i32); // select Cube
+    editor.select_next(&mut ed, sc.objects.len() as i32);
 
     // Simulated desktop input commands (Win32 messages will map here later).
     let mut commands: Vec<input.Command> = Vec.new();
@@ -93,21 +93,19 @@ fn main() -> i32 {
         ci = ci + 1;
     }
 
-    let cam_pos = camera.orbit_camera_position(&orbit);
-    let cam = renderer.camera_look_at(cam_pos, orbit.target);
+    let cam_pos2 = camera.orbit_camera_position(&orbit);
+    vp.camera = renderer.camera_look_at(cam_pos2, orbit.target);
 
     // Desktop app loop: render frames into framebuffer (present via Win32 in platform layer).
     let mut frame: i32 = 0;
     let frame_count: i32 = 1;
     while frame < frame_count && ed.running {
-        render_frame(&mut fb, &cam, &sc, &ed);
+        render_frame(&mut vp.fb, &vp.camera, &sc, &ed);
 
-        let ppm = renderer.fb_to_ppm(&fb);
-        let path = "bloodstudio_frame.ppm";
-        let ok = file_write_string(path, ppm.as_str());
+        let ppm = renderer.fb_to_ppm(&vp.fb);
+        let ok = file_write_string("bloodstudio_frame.ppm", ppm.as_str());
         if ok {
-            print_str("Wrote frame: ");
-            println_str(path);
+            println_str("Wrote frame: bloodstudio_frame.ppm");
         } else {
             println_str("ERROR: could not write frame");
             return 1;

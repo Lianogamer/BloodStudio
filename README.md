@@ -62,6 +62,7 @@ src/
   math.blood            # Vec3 + math helpers
   mesh.blood            # mesh data + primitives (verts/edges/faces)
   renderer.blood        # software rasterizer (wireframe + solid + depth) + PPM output
+  viewport.blood        # viewport/render-target abstraction (desktop)
   scene.blood           # scene/object composition
   camera.blood          # orbit camera helper
   editor.blood          # editor state / selection
