@@ -1,14 +1,26 @@
 namespace bloodstudio.win32
 
-// Anomalyco/blood FFI skeleton for Win32 desktop window + DIB present.
-// Full wiring requires: ffi symbols in package.blood and platform-specific link libs.
-
 pub struct Win32Window {
     pub hwnd: u64,
     pub width: i32,
     pub height: i32,
 }
 
+pub extern service Win32Api {
+    fn get_module_handle(lpModuleName: u64) -> u64 = "GetModuleHandleA"
+    fn show_window(hWnd: u64, nCmdShow: i32) -> i32 = "ShowWindow"
+    fn update_window(hWnd: u64) -> i32 = "UpdateWindow"
+    fn destroy_window(hWnd: u64) -> i32 = "DestroyWindow"
+    fn get_dc(hWnd: u64) -> u64 = "GetDC"
+    fn release_dc(hWnd: u64, hDC: u64) -> i32 = "ReleaseDC"
+    fn sleep_ms(dwMilliseconds: u32) = "Sleep"
+    fn get_async_key_state(vKey: i32) -> i16 = "GetAsyncKeyState"
+}
+
 pub fn win32_window_new(hwnd: u64, width: i32, height: i32) -> Win32Window {
     Win32Window { hwnd: hwnd, width: width, height: height }
+}
+
+pub fn sleep(ms: u32) needs { std.Unsafe, Win32Api } {
+    Win32Api.sleep_ms(ms)
 }

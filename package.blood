@@ -1,4 +1,5 @@
 Package {
     name: "bloodstudio"
     entry: "bloodstudio.main"
+    ffi: Ffi { symbols: ["GetModuleHandleA", "CreateWindowExA", "ShowWindow", "UpdateWindow", "PeekMessageA", "TranslateMessage", "DispatchMessageA", "DefWindowProcA", "DestroyWindow", "GetDC", "ReleaseDC", "GetAsyncKeyState", "Sleep", "StretchDIBits", "MessageBoxA"] }
 }
