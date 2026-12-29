@@ -1,0 +1,14 @@
+namespace bloodstudio.win32
+
+// Anomalyco/blood FFI skeleton for Win32 desktop window + DIB present.
+// Full wiring requires: ffi symbols in package.blood and platform-specific link libs.
+
+pub struct Win32Window {
+    pub hwnd: u64,
+    pub width: i32,
+    pub height: i32,
+}
+
+pub fn win32_window_new(hwnd: u64, width: i32, height: i32) -> Win32Window {
+    Win32Window { hwnd: hwnd, width: width, height: height }
+}
