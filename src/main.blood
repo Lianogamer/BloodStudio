@@ -25,8 +25,10 @@ fn render_frame(vp: &mut viewport.Viewport, sc: &scene.Scene, ed: &editor.Editor
         let obj = &sc.objects[i];
         let selected = editor.is_selected(ed, i as i32);
         if !obj.wireframe {
-            renderer.render_solid(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
-            if vp.show_wire_overlay || selected {
+            if vp.show_solid {
+                renderer.render_solid(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
+            }
+            if vp.show_wire_overlay || selected || !vp.show_solid {
                 let overlay = if selected { 0x00FFCC44u32 } else { 0x00F2F2F2u32 };
                 renderer.render_wireframe(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, overlay);
             }
@@ -58,6 +60,7 @@ fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut ed
         input.Command.RotateObject => { scene.scene_rotate_object_y(sc, sel, 0.2); }
         input.Command.ToggleGrid => { vp.show_grid = !vp.show_grid; }
         input.Command.ToggleWireOverlay => { vp.show_wire_overlay = !vp.show_wire_overlay; }
+        input.Command.ToggleSolid => { vp.show_solid = !vp.show_solid; }
         input.Command.AddCube => {
             let idx = sc.objects.len() as i32;
             let mut name = String.new();

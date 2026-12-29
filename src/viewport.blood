@@ -5,6 +5,7 @@ pub struct Viewport {
     pub height: i32,
     pub show_grid: bool,
     pub show_wire_overlay: bool,
+    pub show_solid: bool,
     pub fb: renderer.Framebuffer,
     pub camera: renderer.Camera,
 }
@@ -16,6 +17,7 @@ pub fn viewport_new(width: i32, height: i32, cam: renderer.Camera) -> Viewport {
         height: height,
         show_grid: true,
         show_wire_overlay: true,
+        show_solid: true,
         fb: fb,
         camera: cam,
     }
