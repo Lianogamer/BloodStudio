@@ -1,0 +1,38 @@
+module bloodstudio.keymap;
+
+// Win32 virtual-key to editor command mapping (desktop input layer).
+
+pub fn command_from_vk(vk: u32) -> input.Command {
+    // VK_LEFT/VK_UP/VK_RIGHT/VK_DOWN
+    if vk == 0x25u32 { return input.Command.OrbitLeft; }
+    if vk == 0x27u32 { return input.Command.OrbitRight; }
+    if vk == 0x26u32 { return input.Command.OrbitUp; }
+    if vk == 0x28u32 { return input.Command.OrbitDown; }
+
+    // W/S zoom, A/D move, Q/E rotate
+    if vk == 0x57u32 { return input.Command.ZoomIn; }
+    if vk == 0x53u32 { return input.Command.ZoomOut; }
+    if vk == 0x41u32 { return input.Command.MoveLeft; }
+    if vk == 0x44u32 { return input.Command.MoveRight; }
+    if vk == 0x51u32 { return input.Command.MoveForward; }
+    if vk == 0x45u32 { return input.Command.MoveBack; }
+    if vk == 0x52u32 { return input.Command.RotateObject; }
+
+    // Tab select, F focus, G grid, H wire overlay, Z solid toggle
+    if vk == 0x09u32 { return input.Command.SelectNext; }
+    if vk == 0x46u32 { return input.Command.FocusSelected; }
+    if vk == 0x47u32 { return input.Command.ToggleGrid; }
+    if vk == 0x48u32 { return input.Command.ToggleWireOverlay; }
+    if vk == 0x5Au32 { return input.Command.ToggleSolid; }
+
+    // N add cube, M add cone, D duplicate, C reset camera
+    if vk == 0x4Eu32 { return input.Command.AddCube; }
+    if vk == 0x4Du32 { return input.Command.AddCone; }
+    if vk == 0x2Du32 { return input.Command.DuplicateSelected; } // Insert
+    if vk == 0x43u32 { return input.Command.ResetCamera; }
+
+    // ESC quit
+    if vk == 0x1Bu32 { return input.Command.Quit; }
+
+    input.Command.None
+}
