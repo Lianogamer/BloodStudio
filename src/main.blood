@@ -4,6 +4,7 @@ mod math;
 mod mesh;
 mod renderer;
 mod scene;
+mod export;
 
 fn main() -> i32 {
     println_str("BloodStudio - Blender but small");
@@ -15,31 +16,27 @@ fn main() -> i32 {
     let mut fb = renderer.fb_new(width, height);
     renderer.fb_clear(&mut fb, 0x0011141Au32);
 
-    // Camera orbit.
     let angle: f64 = 0.75;
     let radius: f64 = 7.5;
     let cam_x = math.cos_f64(angle) * radius;
     let cam_z = math.sin_f64(angle) * radius;
     let camera = renderer.camera_look_at(math.vec3(cam_x, 4.0, cam_z), math.vec3(0.0, 0.8, 0.0));
 
-    // Floor grid.
     renderer.draw_grid(&mut fb, &camera, 12, 1.0, 0x002A333Du32);
 
-    // Scene.
     let mut sc = scene.scene_new();
-    scene.scene_add(&mut sc, mesh.make_cube("Cube", 2.0), math.vec3(0.0, 1.0, 0.0), 0x00D86A3Au32, false);
-    scene.scene_add(&mut sc, mesh.make_cube("Cube.001", 1.2), math.vec3(2.4, 0.6, -1.4), 0x004F8FD8u32, false);
-    scene.scene_add(&mut sc, mesh.make_cube("Cube.002", 0.8), math.vec3(-2.0, 0.4, 1.6), 0x0070B86Au32, false);
+    scene.scene_add(&mut sc, mesh.make_cube("Cube", 2.0), math.vec3(0.0, 1.0, 0.0), 0.35, 0x00D86A3Au32, false);
+    scene.scene_add(&mut sc, mesh.make_cube("Cube.001", 1.2), math.vec3(2.4, 0.6, -1.4), 0.9, 0x004F8FD8u32, false);
+    scene.scene_add(&mut sc, mesh.make_cube("Cube.002", 0.8), math.vec3(-2.0, 0.4, 1.6), 0.2, 0x0070B86Au32, false);
 
-    // Render pass: solid then wireframe overlay.
     let mut i: usize = 0;
     while i < sc.objects.len() {
         let obj = &sc.objects[i];
         if !obj.wireframe {
-            renderer.render_solid(&mut fb, &camera, &obj.mesh, obj.position, obj.color);
-            renderer.render_wireframe(&mut fb, &camera, &obj.mesh, obj.position, 0x00F2F2F2u32);
+            renderer.render_solid(&mut fb, &camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
+            renderer.render_wireframe(&mut fb, &camera, &obj.mesh, obj.position, obj.rotation_y, 0x00F2F2F2u32);
         } else {
-            renderer.render_wireframe(&mut fb, &camera, &obj.mesh, obj.position, obj.color);
+            renderer.render_wireframe(&mut fb, &camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
         }
         i = i + 1;
     }
@@ -53,6 +50,18 @@ fn main() -> i32 {
     } else {
         println_str("ERROR: could not write frame");
         return 1;
+    }
+
+    // Export scene as OBJ (first object as demo).
+    let obj0 = &sc.objects[0];
+    let obj_text = export.mesh_to_obj(&obj0.mesh, obj0.position, obj0.rotation_y);
+    let obj_path = "bloodstudio_scene.obj";
+    let ok2 = file_write_string(obj_path, obj_text.as_str());
+    if ok2 {
+        print_str("Wrote OBJ: ");
+        println_str(obj_path);
+    } else {
+        println_str("ERROR: could not write OBJ");
     }
 
     print_str("Objects: ");

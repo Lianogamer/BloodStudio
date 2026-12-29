@@ -1,9 +1,9 @@
 module bloodstudio.scene;
 
-
 pub struct Object {
     pub mesh: mesh.Mesh,
     pub position: math.Vec3,
+    pub rotation_y: f64,
     pub color: u32,
     pub wireframe: bool,
 }
@@ -17,10 +17,11 @@ pub fn scene_new() -> Scene {
     Scene { objects: objects }
 }
 
-pub fn scene_add(scene: &mut Scene, mesh: mesh.Mesh, position: math.Vec3, color: u32, wireframe: bool) {
+pub fn scene_add(scene: &mut Scene, m: mesh.Mesh, position: math.Vec3, rotation_y: f64, color: u32, wireframe: bool) {
     scene.objects.push(Object {
-        mesh: mesh,
+        mesh: m,
         position: position,
+        rotation_y: rotation_y,
         color: color,
         wireframe: wireframe,
     });

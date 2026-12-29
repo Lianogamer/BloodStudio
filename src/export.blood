@@ -1,0 +1,88 @@
+module bloodstudio.export;
+
+fn push_f64(s: &mut String, v: f64) {
+    // simple decimal formatting (fixed 6 decimals)
+    let mut x = v;
+    if x < 0.0 {
+        s.push_str("-");
+        x = 0.0 - x;
+    }
+    let whole = x as i32;
+    let frac = ((x - (whole as f64)) * 1000000.0) as i32;
+    push_i32_local(s, whole);
+    s.push_str(".");
+    // pad to 6
+    if frac < 100000 { s.push_str("0"); }
+    if frac < 10000 { s.push_str("0"); }
+    if frac < 1000 { s.push_str("0"); }
+    if frac < 100 { s.push_str("0"); }
+    if frac < 10 { s.push_str("0"); }
+    push_i32_local(s, frac);
+}
+
+fn push_i32_local(s: &mut String, v: i32) {
+    if v < 0 {
+        s.push_str("-");
+        push_u32_local(s, (0 - v) as u32);
+    } else {
+        push_u32_local(s, v as u32);
+    }
+}
+
+fn push_u32_local(s: &mut String, v: u32) {
+    if v == 0 {
+        s.push_str("0");
+        return;
+    }
+    let mut buf: [u8; 16] = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
+    let mut n = v;
+    let mut len: usize = 0;
+    while n > 0 {
+        let digit = (n % 10) as u8;
+        buf[len] = 48u8 + digit;
+        n = n / 10;
+        len = len + 1;
+    }
+    let mut j: usize = len;
+    while j > 0 {
+        j = j - 1;
+        let ch = buf[j] as char;
+        let mut tmp = String.new();
+        tmp.push(ch);
+        s.push_str(tmp.as_str());
+    }
+}
+
+pub fn mesh_to_obj(m: &mesh.Mesh, offset: math.Vec3, rot_y: f64) -> String {
+    let mut out = String.new();
+    out.push_str("o ");
+    out.push_str(m.name.as_str());
+    out.push_str("\n");
+
+    let mut i: usize = 0;
+    while i < m.vertices.len() {
+        let v = math.v_add(math.rotate_y(m.vertices[i], rot_y), offset);
+        out.push_str("v ");
+        push_f64(&mut out, v.x);
+        out.push_str(" ");
+        push_f64(&mut out, v.y);
+        out.push_str(" ");
+        push_f64(&mut out, v.z);
+        out.push_str("\n");
+        i = i + 1;
+    }
+
+    let mut fi: usize = 0;
+    while fi < m.faces.len() {
+        let face = m.faces[fi];
+        out.push_str("f ");
+        push_i32_local(&mut out, (face.a as i32) + 1);
+        out.push_str(" ");
+        push_i32_local(&mut out, (face.b as i32) + 1);
+        out.push_str(" ");
+        push_i32_local(&mut out, (face.c as i32) + 1);
+        out.push_str("\n");
+        fi = fi + 1;
+    }
+    out
+}

@@ -93,3 +93,15 @@ pub fn cos_f64(x: f64) -> f64 {
     let pi = 3.141592653589793;
     sin_f64(x + pi / 2.0)
 }
+
+pub fn rotate_y(v: Vec3, angle: f64) -> Vec3 {
+    let c = cos_f64(angle);
+    let s = sin_f64(angle);
+    Vec3 { x: v.x * c + v.z * s, y: v.y, z: (0.0 - v.x) * s + v.z * c }
+}
+
+pub fn rotate_x(v: Vec3, angle: f64) -> Vec3 {
+    let c = cos_f64(angle);
+    let s = sin_f64(angle);
+    Vec3 { x: v.x, y: v.y * c - v.z * s, z: v.y * s + v.z * c }
+}

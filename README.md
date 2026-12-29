@@ -19,10 +19,11 @@ This project is written **100% in [Blood](https://github.com/jkindrix/blood)** (
 
 Early Blood scaffold:
 - Software renderer (framebuffer + depth buffer, Bresenham lines, flat-shaded solid triangles)
-- Minimal math (`Vec3`, dot/cross/normalize, trig helpers)
+- Minimal math (`Vec3`, dot/cross/normalize, trig, rotate helpers)
 - Mesh primitives (cube, plane) with vertices/edges/faces
-- Simple scene/object composition
-- Headless demo render that writes `bloodstudio_frame.ppm`
+- Simple scene/object composition with per-object transform (position + rotation)
+- OBJ export (mesh -> `.obj`)
+- Headless demo render that writes `bloodstudio_frame.ppm` and exports `bloodstudio_scene.obj`
 
 ## Roadmap (short-term)
 
