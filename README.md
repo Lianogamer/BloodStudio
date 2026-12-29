@@ -28,6 +28,7 @@ Early Blood scaffold:
 - Platform-agnostic input command layer (orbit/select/move/rotate/toggles/quit) for desktop event mapping
 - OBJ export (.obj)
 - Native platform layer stub for Win32 desktop target (platform_win32.blood)
+- Real Win32 window+present module (win32_app.blood, bridge FFI; currently blocked by bootstrap compiler bridge crash)
 - BGRA bitmap preparation path for Win32 DIB present (present.blood)
 - Demo output: loodstudio_frame.ppm + loodstudio_scene.obj
 
@@ -70,7 +71,8 @@ src/
   editor.blood          # editor state / selection
   input.blood           # platform-agnostic desktop input commands
   export.blood          # OBJ export
-  platform_win32.blood  # native desktop platform layer (Win32 target)
+  platform_win32.blood  # native desktop platform layer (Win32 target, safe stub)
+  win32_app.blood       # real Win32 window + DIB present path (bridge FFI)
 `
 
 ## License
