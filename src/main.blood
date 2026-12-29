@@ -1,289 +1,129 @@
-module bloodstudio.main;
+namespace bloodstudio
 
-mod math;
-mod mesh;
-mod renderer;
-mod scene;
-mod export;
-mod platform_win32;
-mod camera;
-mod editor;
-mod input;
-mod viewport;
-mod keymap;
-mod import;
-mod ui;
-mod present;
-mod app;
-mod time;
+struct Vec3 { x: f64, y: f64, z: f64 }
+struct Camera { pos: Vec3, target: Vec3 }
 
-fn render_frame(vp: &mut viewport.Viewport, sc: &scene.Scene, ed: &editor.EditorState) {
-    renderer.fb_clear(&mut vp.fb, 0x0011141Au32);
-    if vp.show_grid {
-        renderer.draw_grid(&mut vp.fb, &vp.camera, 12, 1.0, 0x002A333Du32);
-    }
-
-    let mut i: usize = 0;
-    while i < sc.objects.len() {
-        let obj = &sc.objects[i];
-        let selected = editor.is_selected(ed, i as i32);
-        if !obj.wireframe {
-            if vp.show_solid {
-                renderer.render_solid(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
-            }
-            if vp.show_wire_overlay || selected || !vp.show_solid {
-                let overlay = if selected { 0x00FFCC44u32 } else { 0x00F2F2F2u32 };
-                renderer.render_wireframe(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, overlay);
-            }
-        } else {
-            let c = if selected { 0x00FFCC44u32 } else { obj.color };
-            renderer.render_wireframe(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, c);
-        }
-        if selected {
-            renderer.render_axis_gizmo(&mut vp.fb, &vp.camera, obj.position, 1.2);
-        }
-        i = i + 1;
-    }
-    renderer.draw_crosshair(&mut vp.fb, 0x00FFD060u32);
+fn v3(x: f64, y: f64, z: f64) -> Vec3 { Vec3 { x: x, y: y, z: z } }
+fn v_add(a: Vec3, b: Vec3) -> Vec3 { v3(a.x + b.x, a.y + b.y, a.z + b.z) }
+fn v_sub(a: Vec3, b: Vec3) -> Vec3 { v3(a.x - b.x, a.y - b.y, a.z - b.z) }
+fn v_dot(a: Vec3, b: Vec3) -> f64 { a.x * b.x + a.y * b.y + a.z * b.z }
+fn v_cross(a: Vec3, b: Vec3) -> Vec3 {
+    v3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x)
+}
+fn v_scale(a: Vec3, s: f64) -> Vec3 { v3(a.x * s, a.y * s, a.z * s) }
+fn v_len(a: Vec3) -> f64 { (v_dot(a, a)).sqrt() }
+fn v_norm(a: Vec3) -> Vec3 {
+    let l = v_len(a)
+    if l <= 0.0000001 { v3(0.0, 0.0, 0.0) } else { v_scale(a, 1.0 / l) }
 }
 
-fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut editor.EditorState, sc: &mut scene.Scene, vp: &mut viewport.Viewport) {
-    let count = sc.objects.len() as i32;
-    let sel = if ed.selected < 0 { 0usize } else { ed.selected as usize };
-    match cmd {
-        input.Command.None => { }
-        input.Command.OrbitLeft => { camera.orbit_rotate_yaw(orbit, -0.12); }
-        input.Command.OrbitRight => { camera.orbit_rotate_yaw(orbit, 0.12); }
-        input.Command.OrbitUp => { camera.orbit_rotate_pitch(orbit, 0.08); }
-        input.Command.OrbitDown => { camera.orbit_rotate_pitch(orbit, -0.08); }
-        input.Command.ZoomIn => { camera.orbit_zoom(orbit, -0.5); }
-        input.Command.ZoomOut => { camera.orbit_zoom(orbit, 0.5); }
-        input.Command.SelectNext => { editor.select_next(ed, count); }
-        input.Command.SelectPrev => { editor.select_prev(ed, count); }
-        input.Command.MoveLeft => { let step = if ed.snap_enabled { ed.snap_size } else { 0.25 }; scene.scene_move_object(sc, sel, 0.0 - step, 0.0, 0.0); }
-        input.Command.MoveRight => { let step = if ed.snap_enabled { ed.snap_size } else { 0.25 }; scene.scene_move_object(sc, sel, step, 0.0, 0.0); }
-        input.Command.MoveForward => { let step = if ed.snap_enabled { ed.snap_size } else { 0.25 }; scene.scene_move_object(sc, sel, 0.0, 0.0, 0.0 - step); }
-        input.Command.MoveBack => { let step = if ed.snap_enabled { ed.snap_size } else { 0.25 }; scene.scene_move_object(sc, sel, 0.0, 0.0, step); }
-        input.Command.RotateObject => { scene.scene_rotate_object_y(sc, sel, 0.2); }
-        input.Command.ToggleGrid => { vp.show_grid = !vp.show_grid; }
-        input.Command.ToggleWireOverlay => { vp.show_wire_overlay = !vp.show_wire_overlay; }
-        input.Command.ToggleSolid => { vp.show_solid = !vp.show_solid; }
-        input.Command.AddCube => {
-            let idx = sc.objects.len() as i32;
-            let mut name = String.new();
-            name.push_str("Cube.");
-            // simple suffix
-            name.push_str("new");
-            scene.scene_add(sc, mesh.make_cube(name.as_str(), 1.0), math.vec3(0.0, 0.5, 0.0), 0.0, 0x00C07AD8u32, false);
-            ed.selected = idx;
+fn clamp_i32(v: i32, lo: i32, hi: i32) -> i32 {
+    if v < lo { lo } else if v > hi { hi } else { v }
+}
+
+fn put_px(mut pixels: Vec<u32>, w: i32, h: i32, x: i32, y: i32, c: u32) {
+    if x < 0 || y < 0 || x >= w || y >= h { return; }
+    let idx = (y * w + x).to_u64()
+    try { pixels.set(idx, c)? } catch { std.NotFound { .. } => () }
+}
+
+fn draw_line(mut pixels: Vec<u32>, w: i32, h: i32, x0: i32, y0: i32, x1: i32, y1: i32, c: u32) {
+    let dx = if x1 > x0 { x1 - x0 } else { x0 - x1 }
+    let sx = if x0 < x1 { 1 } else { 0 - 1 }
+    let dy_raw = if y1 > y0 { y1 - y0 } else { y0 - y1 }
+    let dy = 0 - dy_raw
+    let sy = if y0 < y1 { 1 } else { 0 - 1 }
+    let err = dx + dy
+    let x = x0
+    let y = y0
+    let done = false
+    while !done {
+        put_px(mut pixels, w, h, x, y, c)
+        if x == x1 && y == y1 { done = true; } else {
+            let e2 = err + err
+            if e2 >= dy { err = err + dy; x = x + sx; }
+            if e2 <= dx { err = err + dx; y = y + sy; }
         }
-        input.Command.AddCone => {
-            let idx = sc.objects.len() as i32;
-            let mut name = String.new();
-            name.push_str("Cone.new");
-            scene.scene_add(sc, mesh.make_cone(name.as_str(), 0.7, 1.6, 16), math.vec3(0.0, 0.8, 0.0), 0.0, 0x00E0C050u32, false);
-            ed.selected = idx;
-        }
-        input.Command.DuplicateSelected => {
-            let idx = scene.scene_duplicate_object(sc, sel);
-            if idx >= 0 { ed.selected = idx; }
-        }
-        input.Command.FocusSelected => {
-            let p = sc.objects[sel].position;
-            orbit.target = p;
-        }
-        input.Command.ToggleSnap => { ed.snap_enabled = !ed.snap_enabled; }
-        input.Command.ToolSelect => { ed.tool = editor.EditorTool.Select; }
-        input.Command.ToolMove => { ed.tool = editor.EditorTool.Move; }
-        input.Command.ToolRotate => { ed.tool = editor.EditorTool.Rotate; }
-        input.Command.NewScene => {
-            scene.scene_clear(sc);
-            scene.scene_add(sc, mesh.make_cube("Cube", 2.0), math.vec3(0.0, 1.0, 0.0), 0.0, 0x00D86A3Au32, false);
-            ed.selected = 0;
-            println_str("New scene");
-        }
-        input.Command.PickCenter => {
-            let cx = vp.width / 2;
-            let cy = vp.height / 2;
-            let mut best: i32 = ed.selected;
-            let mut best_dist: i32 = 2147483647;
-            let mut i: usize = 0;
-            while i < sc.objects.len() {
-                let p = renderer.project_to_screen(sc.objects[i].position, &vp.camera, vp.width, vp.height);
-                if p.ok {
-                    let dx = p.x - cx;
-                    let dy = p.y - cy;
-                    let d = dx * dx + dy * dy;
-                    if d < best_dist {
-                        best_dist = d;
-                        best = i as i32;
-                    }
-                }
-                i = i + 1;
-            }
-            ed.selected = best;
-            println_str("Picked center object");
-        }
-        input.Command.DeleteSelected => {
-            scene.scene_remove(sc, sel);
-            let max = (sc.objects.len() as i32) - 1;
-            if ed.selected > max { ed.selected = max; }
-            if ed.selected < 0 { ed.selected = 0; }
-            println_str("Deleted selected");
-        }
-        input.Command.ImportObj => {
-            let path = "import.obj";
-            let src = file_read_to_string(path);
-            let m = import.parse_obj("ImportedOBJ", src);
-            let idx = sc.objects.len() as i32;
-            scene.scene_add(sc, m, math.vec3(0.0, 0.0, 0.0), 0.0, 0x00A0A0A0u32, false);
-            ed.selected = idx;
-            println_str("Imported OBJ: import.obj");
-        }
-        input.Command.SaveScene => {
-            let bscene = export.scene_to_bscene(sc);
-            let _ok = file_write_string("bloodstudio_scene.bscene", bscene.as_str());
-            println_str("Saved: bloodstudio_scene.bscene");
-        }
-        input.Command.LoadScene => {
-            let src = file_read_to_string("bloodstudio_scene.bscene");
-            let loaded = import.parse_bscene(src);
-            *sc = loaded;
-            if sc.objects.len() > 0 { ed.selected = 0; } else { ed.selected = -1; }
-            println_str("Loaded: bloodstudio_scene.bscene");
-        }
-        input.Command.Screenshot => {
-            let ppm = renderer.fb_to_ppm(&vp.fb);
-            let _ok = file_write_string("bloodstudio_screenshot.ppm", ppm.as_str());
-            println_str("Saved: bloodstudio_screenshot.ppm");
-        }
-        input.Command.ToggleWireframe => { scene.scene_toggle_wireframe(sc, sel); }
-        input.Command.ResetCamera => { orbit.target = math.vec3(0.0, 0.8, 0.0); orbit.distance = 8.0; orbit.yaw = 0.75; orbit.pitch = 0.45; }
-        input.Command.Quit => { ed.running = false; }
     }
 }
 
-fn main() -> i32 {
-    let cfg = platform_win32.default_window_config();
+fn project(v: Vec3, cam: Camera, w: i32, h: i32) -> Option<(i32, i32)> {
+    let forward = v_norm(v_sub(cam.target, cam.pos))
+    let right = v_norm(v_cross(forward, v3(0.0, 1.0, 0.0)))
+    let up = v_cross(right, forward)
+    let rel = v_sub(v, cam.pos)
+    let cx = v_dot(rel, right)
+    let cy = v_dot(rel, up)
+    let cz = v_dot(rel, forward)
+    if cz <= 0.1 { return .None }
+    let aspect = w.to_f64() / h.to_f64()
+    let f = 1.2
+    let sx = (cx / (cz * f * aspect) * 0.5 + 0.5) * w.to_f64()
+    let sy = (0.5 - (cy / (cz * f)) * 0.5) * h.to_f64()
+    .Some((sx.to_i32(), sy.to_i32()))
+}
 
-    println_str("BloodStudio - Blender but small (Desktop)");
-    println_str("Keys: Arrows orbit | W/S zoom | A/D/Q/E move/rot | Tab select | F focus | G/H/Z toggles | N/M add | Del delete | P pick | L load | F12 screenshot | Esc quit");
-    print_str("Platform: ");
-    println_str(platform_win32.platform_name());
-    print_str("Window: ");
-    print_int(cfg.width);
-    print_str("x");
-    println_int(cfg.height);
-    println_str("");
-
-    let mut orbit = camera.orbit_camera_new(math.vec3(0.0, 0.8, 0.0), 8.0, 0.75, 0.45);
-    let cam_pos = camera.orbit_camera_position(&orbit);
-    let cam = renderer.camera_look_at(cam_pos, orbit.target);
-    let mut vp = viewport.viewport_new(cfg.width, cfg.height, cam);
-
-    let mut sc = scene.scene_new();
-    scene.scene_add(&mut sc, mesh.make_cube("Cube", 2.0), math.vec3(0.0, 1.0, 0.0), 0.35, 0x00D86A3Au32, false);
-    scene.scene_add(&mut sc, mesh.make_cylinder("Cylinder", 0.7, 1.8, 16), math.vec3(2.6, 0.9, -1.2), 0.1, 0x004F8FD8u32, false);
-    scene.scene_add(&mut sc, mesh.make_uv_sphere("Sphere", 0.8, 16, 10), math.vec3(-2.1, 0.8, 1.5), 0.0, 0x0070B86Au32, false);
-
-    let mut li: usize = 0;
-    while li < sc.objects.len() {
-        print_str("Object: ");
-        println_str(sc.objects[li].mesh.name.as_str());
-        li = li + 1;
+fn ppm(mut pixels: Vec<u32>, w: i32, h: i32) -> str {
+    let out = "P3\n"
+    std.text.push_i64(mut out, w.to_i64())
+    out.push(" ")
+    std.text.push_i64(mut out, h.to_i64())
+    out.push("\n255\n")
+    let y = 0
+    while y < h {
+        let x = 0
+        while x < w {
+            let p = pixels.get((y * w + x).to_u64()) ?? 0u32
+            let r = ((p >> 16) & 255u32).to_u64()
+            let g = ((p >> 8) & 255u32).to_u64()
+            let b = (p & 255u32).to_u64()
+            std.text.push_u64(mut out, r); out.push(" ")
+            std.text.push_u64(mut out, g); out.push(" ")
+            std.text.push_u64(mut out, b); out.push(" ")
+            x = x + 1
+        }
+        out.push("\n")
+        y = y + 1
     }
+    out
+}
 
-    let layout = ui.default_layout(cfg.width, cfg.height);
-    print_str("Viewport panel: ");
-    print_int(layout.viewport.w);
-    print_str("x");
-    println_int(layout.viewport.h);
-    let mut app_state = app.app_new();
-    let timer = time.timer_new(120);
-    let mut ed = editor.editor_new();
-    editor.select_next(&mut ed, sc.objects.len() as i32);
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let w = 640
+        let h = 360
+        let pixels = Vec.filled<u32>((w * h).to_u64(), 0x0011141Au32)
+        let cam = Camera { pos: v3(4.0, 3.0, 6.0), target: v3(0.0, 0.8, 0.0) }
 
-    let mut commands: Vec<input.Command> = Vec.new();
-    commands.push(input.Command.OrbitRight);
-    commands.push(input.Command.OrbitRight);
-    commands.push(input.Command.OrbitUp);
-    commands.push(input.Command.SelectNext);
-    commands.push(input.Command.MoveRight);
-    commands.push(input.Command.RotateObject);
-    commands.push(input.Command.AddCube);
-    commands.push(input.Command.AddCone);
+        // cube
+        let s = 1.0
+        let pts = [
+            v3(0.0 - s, 0.0, 0.0 - s), v3(s, 0.0, 0.0 - s), v3(s, 0.0, s), v3(0.0 - s, 0.0, s),
+            v3(0.0 - s, 2.0, 0.0 - s), v3(s, 2.0, 0.0 - s), v3(s, 2.0, s), v3(0.0 - s, 2.0, s)
+        ]
+        let edges = [
+            (0u64,1u64),(1u64,2u64),(2u64,3u64),(3u64,0u64),
+            (4u64,5u64),(5u64,6u64),(6u64,7u64),(7u64,4u64),
+            (0u64,4u64),(1u64,5u64),(2u64,6u64),(3u64,7u64)
+        ]
 
-    let mut ci: usize = 0;
-    while ci < commands.len() {
-        print_str("Cmd: ");
-        println_str(input.command_name(commands[ci]));
-        apply_command(commands[ci], &mut orbit, &mut ed, &mut sc, &mut vp);
-        ci = ci + 1;
-    }
-
-    let cam_pos2 = camera.orbit_camera_position(&orbit);
-    vp.camera = renderer.camera_look_at(cam_pos2, orbit.target);
-
-    let frame_limit: i32 = 1;
-    while app_state.frame_count < frame_limit && ed.running && app_state.running {
-        render_frame(&mut vp, &sc, &ed);
-
-        let bitmap = present.bitmap_from_framebuffer(&vp.fb);
-        let bmp_bytes = present.fb_to_bmp_bytes(&vp.fb);
-        let ppm = renderer.fb_to_ppm(&vp.fb);
-        let ok = file_write_string("bloodstudio_frame.ppm", ppm.as_str());
-        if ok {
-            print_str("Wrote frame: bloodstudio_frame.ppm (bitmap bytes: ");
-            print_int(bitmap.bytes.len() as i32);
-            print_str(", bmp bytes: ");
-            print_int(bmp_bytes.len() as i32);
-            println_str(")");
-        } else {
-            println_str("ERROR: could not write frame");
-            return 1;
+        let i = 0u64
+        while i < 12u64 {
+            let e = edges[i]
+            let a = project(pts[e.0], cam, w, h)
+            let b = project(pts[e.1], cam, w, h)
+            if a is .Some(pa) && b is .Some(pb) {
+                draw_line(mut pixels, w, h, pa.0, pa.1, pb.0, pb.1, 0x00D86A3Au32)
+            }
+            i = i + 1
         }
 
-        app.app_tick(&mut app_state);
-    }
+        // crosshair
+        draw_line(mut pixels, w, h, w / 2 - 8, h / 2, w / 2 + 8, h / 2, 0x00FFD060u32)
+        draw_line(mut pixels, w, h, w / 2, h / 2 - 8, w / 2, h / 2 + 8, 0x00FFD060u32)
 
-    let scene_text = export.scene_to_obj(&sc);
-    let ok2 = file_write_string("bloodstudio_scene.obj", scene_text.as_str());
-    if ok2 {
-        println_str("Wrote OBJ: bloodstudio_scene.obj");
+        let out = ppm(mut pixels, w, h)
+        std.sys.write_text("bloodstudio_frame.ppm", out)?
+        std.sys.Stdio.eprintln("BloodStudio (anomalyco/blood) - frame written: bloodstudio_frame.ppm")
     }
-
-    let bscene = export.scene_to_bscene(&sc);
-    let ok3 = file_write_string("bloodstudio_scene.bscene", bscene.as_str());
-    if ok3 {
-        println_str("Wrote scene: bloodstudio_scene.bscene");
-    }
-
-    println_str("=== Outliner ===");
-    let mut oi: usize = 0;
-    while oi < sc.objects.len() {
-        if editor.is_selected(&ed, oi as i32) { print_str("> "); } else { print_str("  "); }
-        print_int(oi as i32);
-        print_str(": ");
-        println_str(sc.objects[oi].mesh.name.as_str());
-        oi = oi + 1;
-    }
-    println_str("=== Properties ===");
-    print_str("Tool: ");
-    let tool_name = match ed.tool { editor.EditorTool.Select => "Select", editor.EditorTool.Move => "Move", editor.EditorTool.Rotate => "Rotate" };
-    println_str(tool_name);
-    let sel_obj = &sc.objects[ed.selected as usize];
-    print_str("Name: "); println_str(sel_obj.mesh.name.as_str());
-    print_str("Pos: ");
-    print_int(sel_obj.position.x as i32); print_str(", ");
-    print_int(sel_obj.position.y as i32); print_str(", ");
-    println_int(sel_obj.position.z as i32);
-    print_str("Vertices: "); println_int(scene.scene_total_vertices(&sc));
-    print_str("Faces: "); println_int(scene.scene_total_faces(&sc));
-    print_str("Selected: "); println_int(ed.selected);
-    print_str("Frames: ");
-    println_int(app_state.frame_count);
-    print_str("Target FPS: ");
-    println_int(timer.target_fps);
-    println_str("Done.");
-    0
 }

@@ -1,4 +1,4 @@
-module bloodstudio.math;
+namespace bloodstudio.math
 
 pub struct Vec3 {
     pub x: f64,
@@ -52,8 +52,8 @@ pub fn sqrt_f64(x: f64) -> f64 {
     if x <= 0.0 {
         return 0.0;
     }
-    let mut guess = x;
-    let mut i: i32 = 0;
+    let guess = x;
+    let i: i32 = 0;
     while i < 20 {
         guess = 0.5 * (guess + x / guess);
         i = i + 1;
@@ -69,7 +69,7 @@ pub fn abs_f64(x: f64) -> f64 {
 pub fn sin_f64(x: f64) -> f64 {
     // normalize to [-pi, pi]
     let pi = 3.141592653589793;
-    let mut v = x;
+    let v = x;
     while v > pi {
         v = v - 2.0 * pi;
     }
@@ -77,11 +77,11 @@ pub fn sin_f64(x: f64) -> f64 {
         v = v + 2.0 * pi;
     }
     let x2 = v * v;
-    let mut term = v;
-    let mut sum = v;
-    let mut n: i32 = 1;
+    let term = v;
+    let sum = v;
+    let n: i32 = 1;
     while n < 10 {
-        let denom = ((2 * n) * (2 * n + 1)) as f64;
+        let denom = ((2 * n) * (2 * n + 1)).to_f64();
         term = (0.0 - term) * x2 / denom;
         sum = sum + term;
         n = n + 1;
