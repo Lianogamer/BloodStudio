@@ -28,6 +28,7 @@ Early Blood scaffold:
 - Platform-agnostic input command layer (orbit/select/move/rotate/quit) for desktop event mapping
 - OBJ export (.obj)
 - Native platform layer stub for Win32 desktop target (platform_win32.blood)
+- BGRA bitmap preparation path for Win32 DIB present (present.blood)
 - Demo output: loodstudio_frame.ppm + loodstudio_scene.obj
 
 ## Roadmap (short-term)
@@ -63,6 +64,7 @@ src/
   mesh.blood            # mesh data + primitives (verts/edges/faces)
   renderer.blood        # software rasterizer (wireframe + solid + depth) + PPM output
   viewport.blood        # viewport/render-target abstraction (desktop)
+  present.blood         # BGRA bitmap prep for Win32 DIB presentation
   scene.blood           # scene/object composition
   camera.blood          # orbit camera helper
   editor.blood          # editor state / selection

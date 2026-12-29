@@ -10,6 +10,7 @@ mod camera;
 mod editor;
 mod input;
 mod viewport;
+mod present;
 
 fn render_frame(fb: &mut renderer.Framebuffer, cam: &renderer.Camera, sc: &scene.Scene, ed: &editor.EditorState) {
     renderer.fb_clear(fb, 0x0011141Au32);
@@ -102,10 +103,15 @@ fn main() -> i32 {
     while frame < frame_count && ed.running {
         render_frame(&mut vp.fb, &vp.camera, &sc, &ed);
 
+        // Prepare native desktop bitmap (BGRA) for Win32 StretchDIBits present.
+        let bitmap = present.bitmap_from_framebuffer(&vp.fb);
+
         let ppm = renderer.fb_to_ppm(&vp.fb);
         let ok = file_write_string("bloodstudio_frame.ppm", ppm.as_str());
         if ok {
-            println_str("Wrote frame: bloodstudio_frame.ppm");
+            print_str("Wrote frame: bloodstudio_frame.ppm (bitmap bytes: ");
+            print_int(bitmap.bytes.len() as i32);
+            println_str(")");
         } else {
             println_str("ERROR: could not write frame");
             return 1;
