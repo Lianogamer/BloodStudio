@@ -101,6 +101,17 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.scene.scene_add(mut scene, m, bloodstudio.math.vec3(0.0,0.0,0.0), 0.0, 0x00A0A0A0u32, false)
             action_cooldown = 20
         }
+        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x74) {
+            let bscene = bloodstudio.export.scene_to_bscene(scene)
+            std.sys.write_text("bloodstudio_scene.bscene", bscene)?
+            action_cooldown = 20
+        }
+        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x78) {
+            let src = std.sys.Fs.read_text("bloodstudio_scene.bscene")?
+            scene = bloodstudio.import.parse_bscene(src)
+            selected = 0u64
+            action_cooldown = 20
+        }
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x44) { let _ = bloodstudio.scene.scene_duplicate(mut scene, selected); action_cooldown = 12; }
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x2E) {
             bloodstudio.scene.scene_remove(mut scene, selected)

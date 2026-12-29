@@ -61,3 +61,47 @@ fn parse_face_index(tok: str) -> u32 {
     let head = tok[0..slash]
     parse_u32(head)
 }
+pub fn parse_bscene(source: str) -> bloodstudio.scene.Scene {
+    let scene = bloodstudio.scene.scene_new()
+    // Minimal loader: supports objects with pos/rot_y/color saved by scene_to_bscene.
+    let lines = source.lines()
+    let i = 0u64
+    let name = "Object"
+    let px = 0.0
+    let py = 0.0
+    let pz = 0.0
+    let rot = 0.0
+    let color = 0x00CCCCCCu32
+    let has_obj = false
+    while i < lines.len() {
+        let line = lines.get(i) ?? ""
+        if line.starts_with("object ") {
+            name = line[7..line.len()].clone()
+            has_obj = true
+        } else if line.starts_with("pos ") {
+            let parts = line.split(" ")
+            px = parse_f64_scaled(parts.get(1) ?? "0")
+            py = parse_f64_scaled(parts.get(2) ?? "0")
+            pz = parse_f64_scaled(parts.get(3) ?? "0")
+        } else if line.starts_with("rot_y ") {
+            let parts = line.split(" ")
+            rot = parse_f64_scaled(parts.get(1) ?? "0")
+        } else if line.starts_with("color ") {
+            let parts = line.split(" ")
+            color = parse_u32(parts.get(1) ?? "0")
+        } else if line == "end" {
+            if has_obj {
+                bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube(name, 1.0), bloodstudio.math.vec3(px, py, pz), rot, color, false)
+            }
+            has_obj = false
+            name = "Object"
+        }
+        i = i + 1
+    }
+    scene
+}
+
+fn parse_f64_scaled(s: str) -> f64 {
+    let v = try { std.num.parse_i64(s)? } catch { std.Malformed { .. } => 0i64, std.Overflow { .. } => 0i64 }
+    v.to_f64() / 1000.0
+}

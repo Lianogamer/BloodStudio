@@ -38,3 +38,28 @@ fn rotate_y(v: bloodstudio.math.Vec3, angle: f64) -> bloodstudio.math.Vec3 {
     let s = angle.sin()
     bloodstudio.math.vec3(v.x * c + v.z * s, v.y, (0.0 - v.x) * s + v.z * c)
 }
+pub fn scene_to_bscene(scene: bloodstudio.scene.Scene) -> str {
+    let out = "BSCENE 1\n"
+    let i = 0u64
+    while i < scene.objects.len() {
+        let obj = scene.objects.get(i) ?? bloodstudio.scene.Object {
+            mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+            position: bloodstudio.math.vec3(0.0,0.0,0.0),
+            rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true,
+        }
+        out.push("object ")
+        out.push(obj.mesh.name)
+        out.push("\n")
+        out.push("pos ")
+        std.text.push_i64(mut out, (obj.position.x * 1000.0).to_i64()); out.push(" ")
+        std.text.push_i64(mut out, (obj.position.y * 1000.0).to_i64()); out.push(" ")
+        std.text.push_i64(mut out, (obj.position.z * 1000.0).to_i64()); out.push("\n")
+        out.push("rot_y ")
+        std.text.push_i64(mut out, (obj.rotation_y * 1000.0).to_i64()); out.push("\n")
+        out.push("color ")
+        std.text.push_u64(mut out, obj.color.to_u64()); out.push("\n")
+        out.push("end\n")
+        i = i + 1
+    }
+    out
+}
