@@ -23,7 +23,7 @@ pub extern service Win32Api {
     fn get_async_key_state(vKey: i32) -> i16 = "GetAsyncKeyState"
     fn stretch_di_bits(hdc: u64, xDest: i32, yDest: i32, DestWidth: i32, DestHeight: i32,
         xSrc: i32, ySrc: i32, SrcWidth: i32, SrcHeight: i32,
-        lpBits: u64, lpbmi: u64, iUsage: u32, rop: u32) -> i32 = "StretchDIBits"
+        lpBits: [u8], lpbmi: [u8], iUsage: u32, rop: u32) -> i32 = "StretchDIBits"
 }
 
 pub fn win32_window_new(hwnd: u64, width: i32, height: i32) -> Win32Window {
@@ -38,9 +38,10 @@ pub fn key_down(vk: i32) -> bool needs { std.Unsafe, Win32Api } {
     let state = Win32Api.get_async_key_state(vk)
     state.to_i32() < 0
 }
-pub fn present_frame(hwnd: u64, w: i32, h: i32, pixels_ptr: u64, bmi_ptr: u64) needs { std.Unsafe, Win32Api } {
+
+pub fn present_frame(hwnd: u64, w: i32, h: i32, pixels: [u8], bmi: [u8]) needs { std.Unsafe, Win32Api } {
     let hdc = Win32Api.get_dc(hwnd)
     // SRCCOPY 0x00CC0020, DIB_RGB_COLORS 0
-    let _ = Win32Api.stretch_di_bits(hdc, 0, 0, w, h, 0, 0, w, h, pixels_ptr, bmi_ptr, 0u32, 0x00CC0020u32)
+    let _ = Win32Api.stretch_di_bits(hdc, 0, 0, w, h, 0, 0, w, h, pixels, bmi, 0u32, 0x00CC0020u32)
     let _ = Win32Api.release_dc(hwnd, hdc)
 }

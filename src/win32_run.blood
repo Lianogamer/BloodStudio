@@ -1,8 +1,49 @@
 namespace bloodstudio.win32_run
 
+fn push_u32_le(mut out: Vec<u8>, v: u32) {
+    out.push((v & 255u32).to_u8())
+    out.push(((v >> 8) & 255u32).to_u8())
+    out.push(((v >> 16) & 255u32).to_u8())
+    out.push(((v >> 24) & 255u32).to_u8())
+}
+fn push_i32_le(mut out: Vec<u8>, v: i32) { push_u32_le(mut out, v.to_u32()) }
+fn push_u16_le(mut out: Vec<u8>, v: u16) {
+    out.push((v & 255u16).to_u8())
+    out.push(((v >> 8) & 255u16).to_u8())
+}
+
+fn make_bmi_bytes(w: i32, h: i32) -> Vec<u8> {
+    let out = Vec.new<u8>()
+    push_u32_le(mut out, 40u32)      // biSize
+    push_i32_le(mut out, w)          // biWidth
+    push_i32_le(mut out, 0 - h)      // biHeight (top-down)
+    push_u16_le(mut out, 1u16)       // planes
+    push_u16_le(mut out, 32u16)      // bitcount
+    push_u32_le(mut out, 0u32)       // compression BI_RGB
+    push_u32_le(mut out, 0u32)       // sizeImage
+    push_i32_le(mut out, 0)          // x ppm
+    push_i32_le(mut out, 0)          // y ppm
+    push_u32_le(mut out, 0u32)       // clrUsed
+    push_u32_le(mut out, 0u32)       // clrImportant
+    out
+}
+
+fn fb_to_bgra(fb: bloodstudio.renderer.Framebuffer) -> Vec<u8> {
+    let total = (fb.width * fb.height).to_u64()
+    let out = Vec.with_capacity<u8>(total * 4u64)
+    let i = 0u64
+    while i < total {
+        let p = fb.pixels.get(i) ?? 0u32
+        let r = ((p >> 16) & 255u32).to_u8()
+        let g = ((p >> 8) & 255u32).to_u8()
+        let b = (p & 255u32).to_u8()
+        out.push(b); out.push(g); out.push(r); out.push(255u8)
+        i = i + 1
+    }
+    out
+}
+
 pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.IoError } {
-    // Minimal Win32 desktop loop (anomalyco/blood FFI).
-    // Uses predefined "STATIC" class to avoid WNDPROC registration callback.
     let hinstance = bloodstudio.win32.Win32Api.get_module_handle(0u64)
     let hwnd = bloodstudio.win32.Win32Api.create_window_ex(
         0u32, 0u64, 0u64, 0x10CF0000u32,
@@ -20,6 +61,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.Io
     let scene = bloodstudio.scene.scene_new()
     bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("Cube", 2.0), bloodstudio.math.vec3(0.0, 1.0, 0.0), 0.0, 0x00D86A3Au32, false)
     let cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0, 0.8, 0.0), 7.0, 0.7, 0.45)
+    let bmi = make_bmi_bytes(w, h)
 
     let running = true
     let frames = 0u64
@@ -35,9 +77,9 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.Io
         bloodstudio.renderer.render_wireframe(mut fb, cam3, obj.mesh, obj.position, obj.rotation_y, obj.color)
         bloodstudio.renderer.draw_crosshair(mut fb, 0x00FFD060u32)
 
-        // TODO: pass real BGRA+bmi pointers via std.Unsafe/ffi pointer interop
+        let bgra = fb_to_bgra(fb)
         if hwnd != 0u64 {
-            bloodstudio.win32.present_frame(hwnd, w, h, 0u64, 0u64)
+            bloodstudio.win32.present_frame(hwnd, w, h, bgra.view_of(), bmi.view_of())
         }
 
         if bloodstudio.win32.key_down(0x1B) { running = false; }
