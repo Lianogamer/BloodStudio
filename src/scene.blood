@@ -29,3 +29,20 @@ pub fn scene_add(mut scene: Scene, move mesh: bloodstudio.mesh.Mesh, move positi
 pub fn scene_object_count(scene: Scene) -> u64 {
     scene.objects.len()
 }
+pub fn scene_duplicate(mut scene: Scene, index: u64) -> i64 {
+    if index >= scene.objects.len() { return 0i64 - 1i64; }
+    let o = scene.objects.get(index) ?? Object {
+        mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+        position: bloodstudio.math.vec3(0.0,0.0,0.0),
+        rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true,
+    }
+    // simple duplicate as cube copy (mesh clone not fully implemented in port yet)
+    scene.objects.push(Object {
+        mesh: bloodstudio.mesh.make_cube("Duplicate", 1.0),
+        position: bloodstudio.math.vec3(o.position.x + 1.0, o.position.y, o.position.z),
+        rotation_y: o.rotation_y,
+        color: o.color,
+        wireframe: o.wireframe,
+    })
+    (scene.objects.len() - 1u64).to_i64()
+}
