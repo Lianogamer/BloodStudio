@@ -8,7 +8,7 @@ pub struct Win32Window {
 
 pub extern service Win32Api {
     fn get_module_handle(lpModuleName: u64) -> u64 = "GetModuleHandleA"
-    fn create_window_ex(dwExStyle: u32, lpClassName: u64, lpWindowName: u64, dwStyle: u32,
+    fn create_window_ex(dwExStyle: u32, lpClassName: [u8], lpWindowName: [u8], dwStyle: u32,
         x: i32, y: i32, nWidth: i32, nHeight: i32,
         hWndParent: u64, hMenu: u64, hInstance: u64, lpParam: u64) -> u64 = "CreateWindowExA"
     fn show_window(hWnd: u64, nCmdShow: i32) -> i32 = "ShowWindow"
@@ -16,14 +16,15 @@ pub extern service Win32Api {
     fn destroy_window(hWnd: u64) -> i32 = "DestroyWindow"
     fn get_dc(hWnd: u64) -> u64 = "GetDC"
     fn release_dc(hWnd: u64, hDC: u64) -> i32 = "ReleaseDC"
-    fn peek_message(lpMsg: u64, hWnd: u64, wMsgFilterMin: u32, wMsgFilterMax: u32, wRemoveMsg: u32) -> i32 = "PeekMessageA"
-    fn translate_message(lpMsg: u64) -> i32 = "TranslateMessage"
-    fn dispatch_message(lpMsg: u64) -> i64 = "DispatchMessageA"
+    fn peek_message(lpMsg: [u8], hWnd: u64, wMsgFilterMin: u32, wMsgFilterMax: u32, wRemoveMsg: u32) -> i32 = "PeekMessageA"
+    fn translate_message(lpMsg: [u8]) -> i32 = "TranslateMessage"
+    fn dispatch_message(lpMsg: [u8]) -> i64 = "DispatchMessageA"
     fn sleep_ms(dwMilliseconds: u32) = "Sleep"
     fn get_async_key_state(vKey: i32) -> i16 = "GetAsyncKeyState"
     fn stretch_di_bits(hdc: u64, xDest: i32, yDest: i32, DestWidth: i32, DestHeight: i32,
         xSrc: i32, ySrc: i32, SrcWidth: i32, SrcHeight: i32,
         lpBits: [u8], lpbmi: [u8], iUsage: u32, rop: u32) -> i32 = "StretchDIBits"
+    fn message_box(hWnd: u64, lpText: [u8], lpCaption: [u8], uType: u32) -> i32 = "MessageBoxA"
 }
 
 pub fn win32_window_new(hwnd: u64, width: i32, height: i32) -> Win32Window {
@@ -41,7 +42,6 @@ pub fn key_down(vk: i32) -> bool needs { std.Unsafe, Win32Api } {
 
 pub fn present_frame(hwnd: u64, w: i32, h: i32, pixels: [u8], bmi: [u8]) needs { std.Unsafe, Win32Api } {
     let hdc = Win32Api.get_dc(hwnd)
-    // SRCCOPY 0x00CC0020, DIB_RGB_COLORS 0
     let _ = Win32Api.stretch_di_bits(hdc, 0, 0, w, h, 0, 0, w, h, pixels, bmi, 0u32, 0x00CC0020u32)
     let _ = Win32Api.release_dc(hwnd, hdc)
 }
