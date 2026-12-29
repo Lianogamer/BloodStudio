@@ -196,14 +196,25 @@ fn main() -> i32 {
         println_str("Wrote scene: bloodstudio_scene.bscene");
     }
 
-    print_str("Objects: ");
-    println_int(sc.objects.len() as i32);
-    print_str("Vertices: ");
-    println_int(scene.scene_total_vertices(&sc));
-    print_str("Faces: ");
-    println_int(scene.scene_total_faces(&sc));
-    print_str("Selected: ");
-    println_int(ed.selected);
+    println_str("=== Outliner ===");
+    let mut oi: usize = 0;
+    while oi < sc.objects.len() {
+        if editor.is_selected(&ed, oi as i32) { print_str("> "); } else { print_str("  "); }
+        print_int(oi as i32);
+        print_str(": ");
+        println_str(sc.objects[oi].mesh.name.as_str());
+        oi = oi + 1;
+    }
+    println_str("=== Properties ===");
+    let sel_obj = &sc.objects[ed.selected as usize];
+    print_str("Name: "); println_str(sel_obj.mesh.name.as_str());
+    print_str("Pos: ");
+    print_int(sel_obj.position.x as i32); print_str(", ");
+    print_int(sel_obj.position.y as i32); print_str(", ");
+    println_int(sel_obj.position.z as i32);
+    print_str("Vertices: "); println_int(scene.scene_total_vertices(&sc));
+    print_str("Faces: "); println_int(scene.scene_total_faces(&sc));
+    print_str("Selected: "); println_int(ed.selected);
     print_str("Frames: ");
     println_int(app_state.frame_count);
     print_str("Target FPS: ");
