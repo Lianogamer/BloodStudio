@@ -141,10 +141,30 @@ pub fn scene_to_bscene(sc: &scene.Scene) -> String {
         push_f64(&mut out, obj.rotation_y); out.push_str("\n");
         out.push_str("color ");
         push_u32_local(&mut out, obj.color); out.push_str("\n");
+        out.push_str("wireframe ");
+        if obj.wireframe { out.push_str("1\n"); } else { out.push_str("0\n"); }
         out.push_str("verts ");
         push_i32_local(&mut out, obj.mesh.vertices.len() as i32); out.push_str("\n");
+        let mut vi: usize = 0;
+        while vi < obj.mesh.vertices.len() {
+            let v = obj.mesh.vertices[vi];
+            out.push_str("v ");
+            push_f64(&mut out, v.x); out.push_str(" ");
+            push_f64(&mut out, v.y); out.push_str(" ");
+            push_f64(&mut out, v.z); out.push_str("\n");
+            vi = vi + 1;
+        }
         out.push_str("faces ");
         push_i32_local(&mut out, obj.mesh.faces.len() as i32); out.push_str("\n");
+        let mut fi: usize = 0;
+        while fi < obj.mesh.faces.len() {
+            let face = obj.mesh.faces[fi];
+            out.push_str("f ");
+            push_i32_local(&mut out, face.a as i32); out.push_str(" ");
+            push_i32_local(&mut out, face.b as i32); out.push_str(" ");
+            push_i32_local(&mut out, face.c as i32); out.push_str("\n");
+            fi = fi + 1;
+        }
         out.push_str("end\n");
         i = i + 1;
     }

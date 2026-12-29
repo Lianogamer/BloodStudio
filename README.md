@@ -30,7 +30,7 @@ Early Blood scaffold:
 - Platform-agnostic input command layer (orbit/select/move/rotate/toggles/quit) for desktop event mapping
 - Win32 keymap (VK -> command) for desktop input
 - OBJ export/import (.obj)
-- Simple scene snapshot format (.bscene)
+- Simple scene snapshot format (.bscene) with save/load
 - Native platform layer stub for Win32 desktop target (platform_win32.blood)
 - Real Win32 window+present module (win32_app.blood, bridge FFI)
 - Native Win32 entry point (main_win32.blood) with real window create/show/render/present/input loop (seed-check passes)

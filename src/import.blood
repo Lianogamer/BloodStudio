@@ -111,3 +111,90 @@ pub fn parse_obj(name: &str, source: &str) -> mesh.Mesh {
     n.push_str(name);
     mesh.Mesh { name: n, vertices: vertices, edges: edges, faces: faces }
 }
+fn parse_u32_simple(s: &str) -> u32 {
+    let bytes = s.as_bytes();
+    let mut i: usize = 0;
+    let mut val: u32 = 0u32;
+    while i < bytes.len() && bytes[i] >= 48u8 && bytes[i] <= 57u8 {
+        val = val * 10u32 + ((bytes[i] - 48u8) as u32);
+        i = i + 1;
+    }
+    val
+}
+
+pub fn parse_bscene(source: &str) -> scene.Scene {
+    let mut sc = scene.scene_new();
+    let bytes = source.as_bytes();
+    let mut i: usize = 0;
+    let len = bytes.len();
+
+    let mut cur_name = String.new();
+    let mut cur_pos = math.vec3(0.0, 0.0, 0.0);
+    let mut cur_rot: f64 = 0.0;
+    let mut cur_color: u32 = 0x00CCCCCCu32;
+    let mut cur_wire: bool = false;
+    let mut verts: Vec<math.Vec3> = Vec.new();
+    let mut faces: Vec<mesh.Face> = Vec.new();
+    let mut in_obj = false;
+
+    while i < len {
+        let start = i;
+        while i < len && bytes[i] != 10u8 { i = i + 1; }
+        let mut end = i;
+        if end > start && bytes[end - 1] == 13u8 { end = end - 1; }
+        if i < len { i = i + 1; }
+
+        // collect tokens
+        let mut parts: Vec<String> = Vec.new();
+        let mut p = start;
+        while p < end {
+            while p < end && (bytes[p] == 32u8 || bytes[p] == 9u8) { p = p + 1; }
+            let ps = p;
+            while p < end && bytes[p] != 32u8 && bytes[p] != 9u8 { p = p + 1; }
+            if p > ps {
+                let mut tok = String.new();
+                let mut t = ps;
+                while t < p { let mut tmp = String.new(); tmp.push(bytes[t] as char); tok.push_str(tmp.as_str()); t = t + 1; }
+                parts.push(tok);
+            }
+        }
+        if parts.len() == 0 { continue; }
+        let head = parts[0].as_str();
+
+        if head == "object" {
+            if parts.len() > 1 { cur_name = String.new(); cur_name.push_str(parts[1].as_str()); } else { cur_name = String.new(); cur_name.push_str("Object"); }
+            cur_pos = math.vec3(0.0,0.0,0.0); cur_rot = 0.0; cur_color = 0x00CCCCCCu32; cur_wire = false;
+            verts = Vec.new(); faces = Vec.new(); in_obj = true;
+        } else if head == "pos" && parts.len() >= 4 {
+            cur_pos = math.vec3(parse_f64_simple(parts[1].as_str()), parse_f64_simple(parts[2].as_str()), parse_f64_simple(parts[3].as_str()));
+        } else if head == "rot_y" && parts.len() >= 2 {
+            cur_rot = parse_f64_simple(parts[1].as_str());
+        } else if head == "color" && parts.len() >= 2 {
+            cur_color = parse_u32_simple(parts[1].as_str());
+        } else if head == "wireframe" && parts.len() >= 2 {
+            cur_wire = parse_i32_simple(parts[1].as_str()) != 0;
+        } else if head == "v" && parts.len() >= 4 {
+            verts.push(math.vec3(parse_f64_simple(parts[1].as_str()), parse_f64_simple(parts[2].as_str()), parse_f64_simple(parts[3].as_str())));
+        } else if head == "f" && parts.len() >= 4 {
+            let a = parse_i32_simple(parts[1].as_str()) as u32;
+            let b = parse_i32_simple(parts[2].as_str()) as u32;
+            let c = parse_i32_simple(parts[3].as_str()) as u32;
+            faces.push(mesh.Face { a: a, b: b, c: c });
+        } else if head == "end" && in_obj {
+            // rebuild edges from faces
+            let mut edges: Vec<(u32,u32)> = Vec.new();
+            let mut fi: usize = 0;
+            while fi < faces.len() {
+                let f = faces[fi];
+                edges.push((f.a, f.b)); edges.push((f.b, f.c)); edges.push((f.c, f.a));
+                fi = fi + 1;
+            }
+            let m = mesh.Mesh { name: cur_name, vertices: verts, edges: edges, faces: faces };
+            scene.scene_add(&mut sc, m, cur_pos, cur_rot, cur_color, cur_wire);
+            in_obj = false;
+            cur_name = String.new(); verts = Vec.new(); faces = Vec.new();
+        }
+    }
+
+    sc
+}
