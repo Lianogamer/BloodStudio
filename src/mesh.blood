@@ -167,3 +167,40 @@ pub fn make_cylinder(name: &str, radius: f64, height: f64, segments: i32) -> Mes
 
     Mesh { name: name_from(name), vertices: vertices, edges: edges, faces: faces }
 }
+pub fn make_cone(name: &str, radius: f64, height: f64, segments: i32) -> Mesh {
+    let mut vertices: Vec<math.Vec3> = Vec.new();
+    let mut edges: Vec<(u32, u32)> = Vec.new();
+    let mut faces: Vec<Face> = Vec.new();
+    let pi = 3.141592653589793;
+    let half = height * 0.5;
+
+    let mut i: i32 = 0;
+    while i < segments {
+        let u = (i as f64) / (segments as f64);
+        let a = u * 2.0 * pi;
+        let x = math.cos_f64(a) * radius;
+        let z = math.sin_f64(a) * radius;
+        vertices.push(math.vec3(x, 0.0 - half, z));
+        i = i + 1;
+    }
+    let apex = (segments as u32);
+    let bottom_center = (segments as u32) + 1u32;
+    vertices.push(math.vec3(0.0, half, 0.0));
+    vertices.push(math.vec3(0.0, 0.0 - half, 0.0));
+
+    let mut s: i32 = 0;
+    while s < segments {
+        let next = (s + 1) % segments;
+        let b0 = s as u32;
+        let b1 = next as u32;
+        edges.push((b0, b1));
+        edges.push((b0, apex));
+        // side
+        faces.push(Face { a: b0, b: b1, c: apex });
+        // bottom cap
+        faces.push(Face { a: bottom_center, b: b1, c: b0 });
+        s = s + 1;
+    }
+
+    Mesh { name: name_from(name), vertices: vertices, edges: edges, faces: faces }
+}
