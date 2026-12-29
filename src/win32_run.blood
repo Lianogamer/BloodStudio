@@ -54,7 +54,7 @@ fn fb_to_bgra(fb: bloodstudio.renderer.Framebuffer) -> Vec<u8> {
     out
 }
 
-pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.IoError } {
+pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let hinstance = bloodstudio.win32.Win32Api.get_module_handle(0u64)
     let hwnd = bloodstudio.win32.Win32Api.create_window_ex(
         0u32, c"STATIC", c"BloodStudio", 0x10CF0000u32,
@@ -95,6 +95,12 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.Io
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x4E) { bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3((selected.to_f64()) * 0.8, 0.5, 0.0), 0.0, 0x0070B86Au32, false); action_cooldown = 12; }
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x46) { let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }; cam = bloodstudio.camera.orbit_camera_new(o.position, dist, yaw, pitch); action_cooldown = 12; }
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x43) { cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0,0.8,0.0), 7.0, 0.7, 0.45); yaw = 0.7; pitch = 0.45; dist = 7.0; action_cooldown = 12; }
+        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x4F) {
+            let src = std.sys.Fs.read_text("import.obj")?
+            let m = bloodstudio.import.parse_obj("ImportedOBJ", src)
+            bloodstudio.scene.scene_add(mut scene, m, bloodstudio.math.vec3(0.0,0.0,0.0), 0.0, 0x00A0A0A0u32, false)
+            action_cooldown = 20
+        }
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x44) { let _ = bloodstudio.scene.scene_duplicate(mut scene, selected); action_cooldown = 12; }
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x2E) {
             bloodstudio.scene.scene_remove(mut scene, selected)

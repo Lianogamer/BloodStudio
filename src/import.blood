@@ -4,7 +4,10 @@ pub fn parse_obj(name: str, source: str) -> bloodstudio.mesh.Mesh {
     let vertices = Vec.new<bloodstudio.math.Vec3>()
     let faces = Vec.new<bloodstudio.mesh.Face>()
     let edges = Vec.new<(u32,u32)>()
-    // Minimal parser placeholder for anomalyco migration (full parser port next).
+    // Minimal migration stub: keeps import path wired; full OBJ parse port next.
     let _ = source
+    if vertices.len() == 0u64 {
+        return bloodstudio.mesh.make_cube(name, 1.0)
+    }
     bloodstudio.mesh.Mesh { name: name.clone(), vertices: vertices, edges: edges, faces: faces }
 }

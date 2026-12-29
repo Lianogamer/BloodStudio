@@ -1,6 +1,6 @@
 namespace bloodstudio
 
-pub fn main() fails { std.sys.IoError } {
+pub fn main() fails { std.sys.IoError, std.Malformed } {
     provide { std.sys.Host } {
         provide { std.Unsafe } {
             provide { bloodstudio.win32.Win32Api } {
