@@ -23,7 +23,7 @@ pub extern service Win32Api {
     fn get_async_key_state(vKey: i32) -> i16 = "GetAsyncKeyState"
     fn stretch_di_bits(hdc: u64, xDest: i32, yDest: i32, DestWidth: i32, DestHeight: i32,
         xSrc: i32, ySrc: i32, SrcWidth: i32, SrcHeight: i32,
-        lpBits: [u8], lpbmi: [u8], iUsage: u32, rop: u32) -> i32 = "StretchDIBits"
+        @ptr lpBits: [u8], @ptr lpbmi: [u8], iUsage: u32, rop: u32) -> i32 = "StretchDIBits"
     fn message_box(hWnd: u64, lpText: std.ffi.CStr, lpCaption: std.ffi.CStr, uType: u32) -> i32 = "MessageBoxA"
 }
 
@@ -39,9 +39,6 @@ pub fn key_down(vk: i32) -> bool needs { std.Unsafe, Win32Api } {
 
 pub fn present_frame(hwnd: u64, w: i32, h: i32, pixels: [u8], bmi: [u8]) needs { std.Unsafe, Win32Api } {
     let hdc = Win32Api.get_dc(hwnd)
-    // TODO: pass raw pointers (slice ABI mismatch) for real pixel present
-    // let _ = Win32Api.stretch_di_bits(hdc, 0, 0, w, h, 0, 0, w, h, pixels, bmi, 0u32, 0x00CC0020u32)
-    let _ = pixels
-    let _ = bmi
+    let _ = Win32Api.stretch_di_bits(hdc, 0, 0, w, h, 0, 0, w, h, pixels, bmi, 0u32, 0x00CC0020u32)
     let _ = Win32Api.release_dc(hwnd, hdc)
 }
