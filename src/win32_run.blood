@@ -64,6 +64,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.Io
     if hwnd != 0u64 {
         let _ = bloodstudio.win32.Win32Api.show_window(hwnd, 1)
         let _ = bloodstudio.win32.Win32Api.update_window(hwnd)
+        let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio (anomalyco/blood) - Win32")
     }
 
     let w = 960
