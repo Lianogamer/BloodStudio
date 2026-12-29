@@ -6,19 +6,20 @@ mod renderer;
 mod scene;
 mod export;
 mod platform_win32;
+mod camera;
 
-fn render_frame(fb: &mut renderer.Framebuffer, camera: &renderer.Camera, sc: &scene.Scene) {
+fn render_frame(fb: &mut renderer.Framebuffer, cam: &renderer.Camera, sc: &scene.Scene) {
     renderer.fb_clear(fb, 0x0011141Au32);
-    renderer.draw_grid(fb, camera, 12, 1.0, 0x002A333Du32);
+    renderer.draw_grid(fb, cam, 12, 1.0, 0x002A333Du32);
 
     let mut i: usize = 0;
     while i < sc.objects.len() {
         let obj = &sc.objects[i];
         if !obj.wireframe {
-            renderer.render_solid(fb, camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
-            renderer.render_wireframe(fb, camera, &obj.mesh, obj.position, obj.rotation_y, 0x00F2F2F2u32);
+            renderer.render_solid(fb, cam, &obj.mesh, obj.position, obj.rotation_y, obj.color);
+            renderer.render_wireframe(fb, cam, &obj.mesh, obj.position, obj.rotation_y, 0x00F2F2F2u32);
         } else {
-            renderer.render_wireframe(fb, camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
+            renderer.render_wireframe(fb, cam, &obj.mesh, obj.position, obj.rotation_y, obj.color);
         }
         i = i + 1;
     }
@@ -40,20 +41,20 @@ fn main() -> i32 {
     let height: i32 = cfg.height;
     let mut fb = renderer.fb_new(width, height);
 
-    let cam_x = math.cos_f64(0.75) * 7.5;
-    let cam_z = math.sin_f64(0.75) * 7.5;
-    let camera = renderer.camera_look_at(math.vec3(cam_x, 4.0, cam_z), math.vec3(0.0, 0.8, 0.0));
+    let orbit = camera.orbit_camera_new(math.vec3(0.0, 0.8, 0.0), 8.0, 0.75, 0.45);
+    let cam_pos = camera.orbit_camera_position(&orbit);
+    let cam = renderer.camera_look_at(cam_pos, orbit.target);
 
     let mut sc = scene.scene_new();
     scene.scene_add(&mut sc, mesh.make_cube("Cube", 2.0), math.vec3(0.0, 1.0, 0.0), 0.35, 0x00D86A3Au32, false);
-    scene.scene_add(&mut sc, mesh.make_cube("Cube.001", 1.2), math.vec3(2.4, 0.6, -1.4), 0.9, 0x004F8FD8u32, false);
-    scene.scene_add(&mut sc, mesh.make_cube("Cube.002", 0.8), math.vec3(-2.0, 0.4, 1.6), 0.2, 0x0070B86Au32, false);
+    scene.scene_add(&mut sc, mesh.make_cylinder("Cylinder", 0.7, 1.8, 16), math.vec3(2.6, 0.9, -1.2), 0.1, 0x004F8FD8u32, false);
+    scene.scene_add(&mut sc, mesh.make_uv_sphere("Sphere", 0.8, 16, 10), math.vec3(-2.1, 0.8, 1.5), 0.0, 0x0070B86Au32, false);
 
     // Desktop app loop: render frames into framebuffer (present via Win32 in platform layer).
     let mut frame: i32 = 0;
     let frame_count: i32 = 1;
     while frame < frame_count {
-        render_frame(&mut fb, &camera, &sc);
+        render_frame(&mut fb, &cam, &sc);
 
         let ppm = renderer.fb_to_ppm(&fb);
         let path = "bloodstudio_frame.ppm";

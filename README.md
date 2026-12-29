@@ -1,19 +1,19 @@
 # BloodStudio
 
-A mini, performance-first 3D editor inspired by Blender — built as a **native desktop app** (no web runtime).
+A mini, performance-first 3D editor inspired by Blender - built as a **native desktop app** (no web runtime).
 
 > **Goal:** deliver the core 3D modeling/viewing workflow in a tiny, fast, native desktop app.
 
 ## Language
 
-This project is written **100% in [Blood](https://github.com/jkindrix/blood)** (jkindrix/blood) — a systems programming language focused on no hidden costs, explicit effects, and memory safety (generational references).
+This project is written **100% in [Blood](https://github.com/jkindrix/blood)** (jkindrix/blood) - a systems programming language focused on no hidden costs, explicit effects, and memory safety (generational references).
 
 ## Principles
 
-- **Performance first** — low latency, high FPS, minimal memory overhead.
-- **Small surface area** — only the essentials: viewport, mesh primitives, transforms, selection.
-- **Native desktop** — real desktop app target (Win32 platform layer), no Electron/webview.
-- **Hackable** — clear module boundaries so features stay easy to add or remove.
+- **Performance first** - low latency, high FPS, minimal memory overhead.
+- **Small surface area** - only the essentials: viewport, mesh primitives, transforms, selection.
+- **Native desktop** - real desktop app target (Win32 platform layer), no Electron/webview.
+- **Hackable** - clear module boundaries so features stay easy to add or remove.
 
 ## Current status
 
@@ -21,8 +21,9 @@ Early Blood scaffold:
 - Desktop app entry + render loop (main.blood) with platform config
 - Software renderer: framebuffer + depth buffer, Bresenham lines, flat-shaded solid triangles + wire overlay
 - Minimal math: Vec3, dot/cross/normalize, trig, rotation helpers
-- Mesh primitives: cube, plane (vertices/edges/faces)
+- Mesh primitives: cube, plane, UV sphere, cylinder (vertices/edges/faces)
 - Scene/object composition with per-object transform (position + rotation)
+- Orbit camera helper
 - OBJ export (.obj)
 - Native platform layer stub for Win32 desktop target (platform_win32.blood)
 - Demo output: loodstudio_frame.ppm + loodstudio_scene.obj
@@ -60,6 +61,7 @@ src/
   mesh.blood            # mesh data + primitives (verts/edges/faces)
   renderer.blood        # software rasterizer (wireframe + solid + depth) + PPM output
   scene.blood           # scene/object composition
+  camera.blood          # orbit camera helper
   export.blood          # OBJ export
   platform_win32.blood  # native desktop platform layer (Win32 target)
 `

@@ -1,0 +1,23 @@
+module bloodstudio.camera;
+
+pub struct OrbitCamera {
+    pub target: math.Vec3,
+    pub distance: f64,
+    pub yaw: f64,
+    pub pitch: f64,
+}
+
+pub fn orbit_camera_new(target: math.Vec3, distance: f64, yaw: f64, pitch: f64) -> OrbitCamera {
+    OrbitCamera { target: target, distance: distance, yaw: yaw, pitch: pitch }
+}
+
+pub fn orbit_camera_position(cam: &OrbitCamera) -> math.Vec3 {
+    let cp = math.cos_f64(cam.pitch);
+    let sp = math.sin_f64(cam.pitch);
+    let cy = math.cos_f64(cam.yaw);
+    let sy = math.sin_f64(cam.yaw);
+    let x = cam.target.x + cam.distance * cp * cy;
+    let y = cam.target.y + cam.distance * sp;
+    let z = cam.target.z + cam.distance * cp * sy;
+    math.vec3(x, y, z)
+}
