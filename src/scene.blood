@@ -36,9 +36,9 @@ pub fn scene_duplicate(mut scene: Scene, index: u64) -> i64 {
         position: bloodstudio.math.vec3(0.0,0.0,0.0),
         rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true,
     }
-    // simple duplicate as cube copy (mesh clone not fully implemented in port yet)
+    let cloned = bloodstudio.mesh.mesh_clone(o.mesh)
     scene.objects.push(Object {
-        mesh: bloodstudio.mesh.make_cube("Duplicate", 1.0),
+        mesh: cloned,
         position: bloodstudio.math.vec3(o.position.x + 1.0, o.position.y, o.position.z),
         rotation_y: o.rotation_y,
         color: o.color,
