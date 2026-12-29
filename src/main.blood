@@ -1,0 +1,53 @@
+module bbs.main;
+
+mod math;
+mod mesh;
+mod renderer;
+
+use math.{vec3, cos_f64, sin_f64};
+use mesh.make_cube;
+use renderer.{fb_new, fb_clear, draw_grid, render_wireframe, camera_look_at, fb_to_ppm};
+
+fn main() -> i32 {
+    println_str("BBS - Blender but small");
+    println_str("Renderer: software wireframe (Blood)");
+    println_str("");
+
+    let width: i32 = 960;
+    let height: i32 = 540;
+    let mut fb = fb_new(width, height);
+    fb_clear(&mut fb, 0x0011141Au32);
+
+    // Camera: simple orbit position.
+    let angle: f64 = 0.7;
+    let radius: f64 = 7.0;
+    let cam_x = cos_f64(angle) * radius;
+    let cam_z = sin_f64(angle) * radius;
+    let camera = camera_look_at(vec3(cam_x, 3.5, cam_z), vec3(0.0, 0.5, 0.0));
+
+    // Floor grid for spatial reference.
+    draw_grid(&mut fb, &camera, 10, 1.0, 0x002A333Du32);
+
+    // Main cube.
+    let cube = make_cube("Cube", 2.0);
+    render_wireframe(&mut fb, &camera, &cube, vec3(0.0, 1.0, 0.0), 0x00FF8A3Du32);
+
+    // A smaller offset cube to show scene composition.
+    let cube2 = make_cube("Cube.001", 1.0);
+    render_wireframe(&mut fb, &camera, &cube2, vec3(2.2, 0.5, -1.2), 0x005AA0E0u32);
+
+    // Export frame as PPM (portable image).
+    let ppm = fb_to_ppm(&fb);
+    let path = "bbs_frame.ppm";
+    let ok = file_write_string(path, ppm.as_str());
+    if ok {
+        print_str("Wrote frame: ");
+        println_str(path);
+    } else {
+        println_str("ERROR: could not write frame");
+        return 1;
+    }
+
+    println_str("Done.");
+    0
+}

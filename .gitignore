@@ -1,5 +1,13 @@
-/target
-**/*.rs.bk
+# Build outputs
+/build/
+/target/
+*.ll
+*.o
+*.obj
+*.exe
+*.ppm
+
+# Editor/OS noise
 .DS_Store
 Thumbs.db
 *.swp

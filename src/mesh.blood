@@ -1,0 +1,53 @@
+module bbs.mesh;
+
+use crate.math.{Vec3, vec3};
+
+/// A minimal wireframe mesh: vertices + edges.
+/// Wireframe-first keeps the renderer simple and fast.
+pub struct Mesh {
+    pub name: String,
+    pub vertices: Vec<Vec3>,
+    pub edges: Vec<(u32, u32)>,
+}
+
+pub fn make_cube(name: &str, size: f64) -> Mesh {
+    let s = size * 0.5;
+    let mut vertices: Vec<Vec3> = Vec.new();
+    vertices.push(vec3(0.0 - s, 0.0 - s, 0.0 - s)); // 0
+    vertices.push(vec3(s,        0.0 - s, 0.0 - s)); // 1
+    vertices.push(vec3(s,        s,        0.0 - s)); // 2
+    vertices.push(vec3(0.0 - s,  s,        0.0 - s)); // 3
+    vertices.push(vec3(0.0 - s, 0.0 - s,  s));        // 4
+    vertices.push(vec3(s,        0.0 - s,  s));        // 5
+    vertices.push(vec3(s,        s,         s));       // 6
+    vertices.push(vec3(0.0 - s,  s,         s));       // 7
+
+    let mut edges: Vec<(u32, u32)> = Vec.new();
+    // back face
+    edges.push((0, 1)); edges.push((1, 2)); edges.push((2, 3)); edges.push((3, 0));
+    // front face
+    edges.push((4, 5)); edges.push((5, 6)); edges.push((6, 7)); edges.push((7, 4));
+    // sides
+    edges.push((0, 4)); edges.push((1, 5)); edges.push((2, 6)); edges.push((3, 7));
+
+    let mut n = String.new();
+    n.push_str(name);
+    Mesh { name: n, vertices: vertices, edges: edges }
+}
+
+pub fn make_plane(name: &str, size: f64) -> Mesh {
+    let s = size * 0.5;
+    let mut vertices: Vec<Vec3> = Vec.new();
+    vertices.push(vec3(0.0 - s, 0.0, 0.0 - s));
+    vertices.push(vec3(s,        0.0, 0.0 - s));
+    vertices.push(vec3(s,        0.0, s));
+    vertices.push(vec3(0.0 - s,  0.0, s));
+
+    let mut edges: Vec<(u32, u32)> = Vec.new();
+    edges.push((0, 1)); edges.push((1, 2)); edges.push((2, 3)); edges.push((3, 0));
+    edges.push((0, 2)); edges.push((1, 3));
+
+    let mut n = String.new();
+    n.push_str(name);
+    Mesh { name: n, vertices: vertices, edges: edges }
+}

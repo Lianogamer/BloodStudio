@@ -1,0 +1,243 @@
+module bbs.renderer;
+
+use crate.math.{Vec3, vec3, v_sub, v_add, v_scale, v_cross, v_normalize, v_dot};
+use crate.mesh.Mesh;
+
+pub struct Framebuffer {
+    pub width: i32,
+    pub height: i32,
+    pub pixels: Vec<u32>,
+}
+
+pub fn fb_new(width: i32, height: i32) -> Framebuffer {
+    let total = (width * height) as usize;
+    let mut pixels: Vec<u32> = Vec.new();
+    let mut i: usize = 0;
+    while i < total {
+        pixels.push(0x0011141Au32);
+        i = i + 1;
+    }
+    Framebuffer { width: width, height: height, pixels: pixels }
+}
+
+pub fn fb_clear(fb: &mut Framebuffer, color: u32) {
+    let total = (fb.width * fb.height) as usize;
+    let mut i: usize = 0;
+    while i < total {
+        fb.pixels[i] = color;
+        i = i + 1;
+    }
+}
+
+fn fb_put_pixel(fb: &mut Framebuffer, x: i32, y: i32, color: u32) {
+    if x < 0 || y < 0 || x >= fb.width || y >= fb.height {
+        return;
+    }
+    let idx = (y * fb.width + x) as usize;
+    fb.pixels[idx] = color;
+}
+
+fn abs_i32(v: i32) -> i32 {
+    if v < 0 { 0 - v } else { v }
+}
+
+/// Bresenham line drawing - cheap and predictable.
+pub fn draw_line(fb: &mut Framebuffer, x0: i32, y0: i32, x1: i32, y1: i32, color: u32) {
+    let mut cx = x0;
+    let mut cy = y0;
+    let dx = abs_i32(x1 - x0);
+    let sx = if x0 < x1 { 1 } else { 0 - 1 };
+    let dy = 0 - abs_i32(y1 - y0);
+    let sy = if y0 < y1 { 1 } else { 0 - 1 };
+    let mut err = dx + dy;
+
+    loop {
+        fb_put_pixel(fb, cx, cy, color);
+        if cx == x1 && cy == y1 {
+            break;
+        }
+        let e2 = 2 * err;
+        if e2 >= dy {
+            err = err + dy;
+            cx = cx + sx;
+        }
+        if e2 <= dx {
+            err = err + dx;
+            cy = cy + sy;
+        }
+    }
+}
+
+pub struct Camera {
+    pub position: Vec3,
+    pub target: Vec3,
+    pub up: Vec3,
+    pub fov_y: f64,
+    pub near: f64,
+    pub far: f64,
+}
+
+pub fn camera_look_at(position: Vec3, target: Vec3) -> Camera {
+    Camera {
+        position: position,
+        target: target,
+        up: vec3(0.0, 1.0, 0.0),
+        fov_y: 1.0471975512, // 60 degrees
+        near: 0.1,
+        far: 100.0,
+    }
+}
+
+struct Projected {
+    ok: bool,
+    x: i32,
+    y: i32,
+}
+
+fn project_point(v: Vec3, cam: &Camera, width: i32, height: i32) -> Projected {
+    let forward = v_normalize(v_sub(cam.target, cam.position));
+    let right = v_normalize(v_cross(forward, cam.up));
+    let up = v_cross(right, forward);
+
+    let rel = v_sub(v, cam.position);
+    let cx = v_dot(rel, right);
+    let cy = v_dot(rel, up);
+    let cz = v_dot(rel, forward);
+
+    if cz <= cam.near {
+        return Projected { ok: false, x: 0, y: 0 };
+    }
+
+    let aspect = (width as f64) / (height as f64);
+    let f = 1.0 / tan_f64(cam.fov_y * 0.5);
+    let ndc_x = (cx * f / aspect) / cz;
+    let ndc_y = (cy * f) / cz;
+
+    let sx = ((ndc_x * 0.5 + 0.5) * (width as f64)) as i32;
+    let sy = (((0.0 - ndc_y) * 0.5 + 0.5) * (height as f64)) as i32;
+    Projected { ok: true, x: sx, y: sy }
+}
+
+fn tan_f64(x: f64) -> f64 {
+    // tan(x) = sin(x)/cos(x)
+    let s = sin_f64(x);
+    let c = cos_f64(x);
+    if abs_f64(c) < 0.0000001 {
+        return 0.0;
+    }
+    s / c
+}
+
+fn sin_f64(x: f64) -> f64 {
+    crate.math.sin_f64(x)
+}
+
+fn cos_f64(x: f64) -> f64 {
+    crate.math.cos_f64(x)
+}
+
+fn abs_f64(x: f64) -> f64 {
+    crate.math.abs_f64(x)
+}
+
+pub fn render_wireframe(fb: &mut Framebuffer, cam: &Camera, mesh: &Mesh, offset: Vec3, color: u32) {
+    let mut i: usize = 0;
+    let edge_count = mesh.edges.len();
+    while i < edge_count {
+        let edge = mesh.edges[i];
+        let a_idx = edge.0 as usize;
+        let b_idx = edge.1 as usize;
+        let va = v_add(mesh.vertices[a_idx], offset);
+        let vb = v_add(mesh.vertices[b_idx], offset);
+        let pa = project_point(va, cam, fb.width, fb.height);
+        let pb = project_point(vb, cam, fb.width, fb.height);
+        if pa.ok && pb.ok {
+            draw_line(fb, pa.x, pa.y, pb.x, pb.y, color);
+        }
+        i = i + 1;
+    }
+}
+
+pub fn draw_grid(fb: &mut Framebuffer, cam: &Camera, size: i32, step: f64, color: u32) {
+    let mut i: i32 = 0 - size;
+    while i <= size {
+        let p = (i as f64) * step;
+        let extent = (size as f64) * step;
+
+        let a = project_point(vec3(0.0 - extent, 0.0, p), cam, fb.width, fb.height);
+        let b = project_point(vec3(extent, 0.0, p), cam, fb.width, fb.height);
+        if a.ok && b.ok {
+            draw_line(fb, a.x, a.y, b.x, b.y, color);
+        }
+
+        let c = project_point(vec3(p, 0.0, 0.0 - extent), cam, fb.width, fb.height);
+        let d = project_point(vec3(p, 0.0, extent), cam, fb.width, fb.height);
+        if c.ok && d.ok {
+            draw_line(fb, c.x, c.y, d.x, d.y, color);
+        }
+
+        i = i + 1;
+    }
+}
+
+/// Write framebuffer as ASCII PPM (P3) - simple, portable, no binary deps.
+pub fn fb_to_ppm(fb: &Framebuffer) -> String {
+    let mut out = String.new();
+    out.push_str("P3\n");
+    push_i32(&mut out, fb.width);
+    out.push_str(" ");
+    push_i32(&mut out, fb.height);
+    out.push_str("\n255\n");
+
+    let total = (fb.width * fb.height) as usize;
+    let mut i: usize = 0;
+    while i < total {
+        let px = fb.pixels[i];
+        let r = (px >> 16) & 0xFF;
+        let g = (px >> 8) & 0xFF;
+        let b = px & 0xFF;
+        push_u32(&mut out, r);
+        out.push_str(" ");
+        push_u32(&mut out, g);
+        out.push_str(" ");
+        push_u32(&mut out, b);
+        out.push_str("\n");
+        i = i + 1;
+    }
+    out
+}
+
+fn push_i32(s: &mut String, v: i32) {
+    if v < 0 {
+        s.push_str("-");
+        push_u32(s, (0 - v) as u32);
+    } else {
+        push_u32(s, v as u32);
+    }
+}
+
+fn push_u32(s: &mut String, v: u32) {
+    if v == 0 {
+        s.push_str("0");
+        return;
+    }
+    // build digits in reverse into a small buffer
+    let mut buf: [u8; 16] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    let mut n = v;
+    let mut len: usize = 0;
+    while n > 0 {
+        let digit = (n % 10) as u8;
+        buf[len] = 48 + digit; // '0'
+        n = n / 10;
+        len = len + 1;
+    }
+    // emit in correct order
+    let mut j: usize = len;
+    while j > 0 {
+        j = j - 1;
+        let ch = buf[j] as char;
+        let mut tmp = String.new();
+        tmp.push(ch);
+        s.push_str(tmp.as_str());
+    }
+}

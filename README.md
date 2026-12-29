@@ -4,23 +4,29 @@ A mini, performance-first 3D editor inspired by Blender.
 
 > **Goal:** deliver the core 3D modeling/viewing workflow in a tiny, fast, native app.
 
+## Language
+
+This project is written **100% in [Blood](https://github.com/jkindrix/blood)** (`jkindrix/blood`) — a systems programming language focused on no hidden costs, explicit effects, and memory safety (generational references).
+
 ## Principles
 
 - **Performance first** — low latency, high FPS, minimal memory overhead.
 - **Small surface area** — only the essentials: viewport, mesh primitives, transforms, selection.
-- **Native & simple** — Rust, minimal dependencies, predictable builds.
+- **Native & simple** — no runtime bloat, predictable builds.
 - **Hackable** — clear module boundaries so features stay easy to add or remove.
 
 ## Current status
 
-Early scaffold:
-- Software-rendered 3D viewport (wireframe) to validate the core loop.
-- Minimal math (`Vec3`, `Mat4`) and mesh primitives.
-- Window/input via `minifb` for a lightweight, dependency-light base.
+Early Blood scaffold:
+- Software wireframe renderer (framebuffer + Bresenham lines + grid)
+- Minimal math (`Vec3`, dot/cross/normalize, trig helpers)
+- Mesh primitives (cube, plane)
+- Headless demo render that writes `bbs_frame.ppm`
 
 ## Roadmap (short-term)
 
-- [ ] Interactive orbit/pan/zoom camera
+- [ ] Interactive windowed viewport (platform layer via Blood FFI)
+- [ ] Orbit/pan/zoom camera
 - [ ] Basic object selection & transform gizmos (move/rotate/scale)
 - [ ] Editable mesh data structure (verts/edges/faces)
 - [ ] Primitive creation (cube, plane, UV sphere, cylinder)
@@ -29,20 +35,24 @@ Early scaffold:
 
 ## Build & run
 
-Requires a Rust toolchain (`stable`).
+Requires a Blood toolchain (see the Blood repo for setup; LLVM 18 is required by the reference toolchain).
 
 ```bash
-cargo run --release
+# from src/
+blood build main.blood -o bbs
+./bbs
 ```
+
+The demo renders a wireframe scene and writes `bbs_frame.ppm`.
 
 ## Project layout
 
 ```
 src/
-  main.rs      # app loop & input
-  math.rs      # Vec3 / Mat4
-  mesh.rs      # mesh data + primitives
-  renderer.rs  # software rasterizer / wireframe
+  main.blood      # entry point / demo scene
+  math.blood      # Vec3 + math helpers
+  mesh.blood      # mesh data + primitives
+  renderer.blood  # software rasterizer / wireframe + PPM output
 ```
 
 ## License
