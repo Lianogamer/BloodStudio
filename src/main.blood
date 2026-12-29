@@ -30,7 +30,14 @@ pub fn main() fails { std.sys.IoError } {
         }
 
         bloodstudio.renderer.draw_crosshair(mut fb, 0x00FFD060u32)
+        let obj0 = scene.objects.get(0u64) ?? bloodstudio.scene.Object {
+            mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+            position: bloodstudio.math.vec3(0.0, 0.0, 0.0),
+            rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true,
+        }
+        let obj_text = bloodstudio.export.mesh_to_obj(obj0.mesh, obj0.position, obj0.rotation_y)
+        std.sys.write_text("bloodstudio_scene.obj", obj_text)?
         std.sys.write_text("bloodstudio_frame.ppm", bloodstudio.renderer.fb_to_ppm(fb))?
-        std.sys.Stdio.eprintln("BloodStudio (anomalyco/blood) - frame written: bloodstudio_frame.ppm")
+        std.sys.Stdio.eprintln("BloodStudio (anomalyco/blood) - frame+obj written")
     }
 }

@@ -1,0 +1,40 @@
+namespace bloodstudio.export
+
+pub fn mesh_to_obj(mesh: bloodstudio.mesh.Mesh, offset: bloodstudio.math.Vec3, rotation_y: f64) -> str {
+    let out = "o "
+    out.push(mesh.name)
+    out.push("\n")
+    let i = 0u64
+    while i < mesh.vertices.len() {
+        let v0 = mesh.vertices.get(i) ?? bloodstudio.math.vec3(0.0,0.0,0.0)
+        let vr = rotate_y(v0, rotation_y)
+        let v = bloodstudio.math.v_add(vr, offset)
+        out.push("v ")
+        std.text.push_i64(mut out, (v.x * 1000.0).to_i64())
+        out.push(" ")
+        std.text.push_i64(mut out, (v.y * 1000.0).to_i64())
+        out.push(" ")
+        std.text.push_i64(mut out, (v.z * 1000.0).to_i64())
+        out.push(" # scaled\n")
+        i = i + 1
+    }
+    let fi = 0u64
+    while fi < mesh.faces.len() {
+        let f = mesh.faces.get(fi) ?? bloodstudio.mesh.Face { a: 0u32, b: 0u32, c: 0u32 }
+        out.push("f ")
+        std.text.push_u64(mut out, (f.a + 1u32).to_u64())
+        out.push(" ")
+        std.text.push_u64(mut out, (f.b + 1u32).to_u64())
+        out.push(" ")
+        std.text.push_u64(mut out, (f.c + 1u32).to_u64())
+        out.push("\n")
+        fi = fi + 1
+    }
+    out
+}
+
+fn rotate_y(v: bloodstudio.math.Vec3, angle: f64) -> bloodstudio.math.Vec3 {
+    let c = angle.cos()
+    let s = angle.sin()
+    bloodstudio.math.vec3(v.x * c + v.z * s, v.y, (0.0 - v.x) * s + v.z * c)
+}
