@@ -78,16 +78,25 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.Io
     let running = true
     let frames = 0u64
     let angle = 0.0
+    let yaw: f64 = 0.7
+    let pitch: f64 = 0.45
+    let dist: f64 = 7.0
     while running && frames < 3600u64 {
+        if bloodstudio.win32.key_down(0x25) { yaw = yaw - 0.03; }
+        if bloodstudio.win32.key_down(0x27) { yaw = yaw + 0.03; }
+        if bloodstudio.win32.key_down(0x26) { pitch = pitch + 0.02; }
+        if bloodstudio.win32.key_down(0x28) { pitch = pitch - 0.02; }
+        if bloodstudio.win32.key_down(0x57) { dist = dist - 0.1; }
+        if bloodstudio.win32.key_down(0x53) { dist = dist + 0.1; }
         let pm = bloodstudio.win32.Win32Api.peek_message(msg.view_of(), hwnd, 0u32, 0u32, 1u32)
         if pm != 0 {
             let _ = bloodstudio.win32.Win32Api.translate_message(msg.view_of())
             let _ = bloodstudio.win32.Win32Api.dispatch_message(msg.view_of())
         }
         bloodstudio.renderer.fb_clear(mut fb, 0xFF11141Au32)
-        let cam_target = cam.target.clone()
-        let cam_pos = bloodstudio.camera.orbit_position(cam)
-        let cam3 = bloodstudio.renderer.Camera3D { pos: cam_pos, target: cam_target }
+        let cam2 = bloodstudio.camera.orbit_camera_new(cam.target.clone(), dist, yaw, pitch)
+        let cam_pos = bloodstudio.camera.orbit_position(cam2)
+        let cam3 = bloodstudio.renderer.Camera3D { pos: cam_pos, target: cam2.target }
         let obj = scene.objects.get(0u64) ?? bloodstudio.scene.Object {
             mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
             position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true
