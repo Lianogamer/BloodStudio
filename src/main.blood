@@ -148,6 +148,10 @@ fn main() -> i32 {
 
     print_str("Objects: ");
     println_int(sc.objects.len() as i32);
+    print_str("Vertices: ");
+    println_int(scene.scene_total_vertices(&sc));
+    print_str("Faces: ");
+    println_int(scene.scene_total_faces(&sc));
     print_str("Selected: ");
     println_int(ed.selected);
     println_str("Done.");

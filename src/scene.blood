@@ -38,3 +38,22 @@ pub fn scene_toggle_wireframe(scene: &mut Scene, index: usize) {
     let current = scene.objects[index].wireframe;
     scene.objects[index].wireframe = !current;
 }
+pub fn scene_total_faces(scene: &Scene) -> i32 {
+    let mut total: i32 = 0;
+    let mut i: usize = 0;
+    while i < scene.objects.len() {
+        total = total + (scene.objects[i].mesh.faces.len() as i32);
+        i = i + 1;
+    }
+    total
+}
+
+pub fn scene_total_vertices(scene: &Scene) -> i32 {
+    let mut total: i32 = 0;
+    let mut i: usize = 0;
+    while i < scene.objects.len() {
+        total = total + (scene.objects[i].mesh.vertices.len() as i32);
+        i = i + 1;
+    }
+    total
+}
