@@ -145,3 +145,16 @@ pub fn fb_to_ppm(fb: Framebuffer) -> str {
     }
     out
 }
+pub fn draw_grid(mut fb: Framebuffer, cam: Camera3D, half: i32, step: f64, color: u32) {
+    let i = 0 - half
+    while i <= half {
+        let p = i.to_f64() * step
+        let a1 = project_point(bloodstudio.math.vec3(p, 0.0, (0 - half).to_f64() * step), cam, fb.width, fb.height)
+        let b1 = project_point(bloodstudio.math.vec3(p, 0.0, half.to_f64() * step), cam, fb.width, fb.height)
+        if a1.ok && b1.ok { draw_line(mut fb, a1.x, a1.y, a1.z, b1.x, b1.y, b1.z, color); }
+        let a2 = project_point(bloodstudio.math.vec3((0 - half).to_f64() * step, 0.0, p), cam, fb.width, fb.height)
+        let b2 = project_point(bloodstudio.math.vec3(half.to_f64() * step, 0.0, p), cam, fb.width, fb.height)
+        if a2.ok && b2.ok { draw_line(mut fb, a2.x, a2.y, a2.z, b2.x, b2.y, b2.z, color); }
+        i = i + 1
+    }
+}

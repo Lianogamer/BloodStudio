@@ -84,6 +84,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     let dist: f64 = 7.0
     let selected: u64 = 0u64
     let action_cooldown: i32 = 0
+    let show_grid = true
     while running && frames < 3600u64 {
         if bloodstudio.win32.key_down(0x25) { yaw = yaw - 0.03; }
         if bloodstudio.win32.key_down(0x27) { yaw = yaw + 0.03; }
@@ -95,6 +96,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x4E) { bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3((selected.to_f64()) * 0.8, 0.5, 0.0), 0.0, 0x0070B86Au32, false); action_cooldown = 12; }
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x46) { let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }; cam = bloodstudio.camera.orbit_camera_new(o.position, dist, yaw, pitch); action_cooldown = 12; }
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x43) { cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0,0.8,0.0), 7.0, 0.7, 0.45); yaw = 0.7; pitch = 0.45; dist = 7.0; action_cooldown = 12; }
+        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x47) { show_grid = !show_grid; action_cooldown = 12; }
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x4F) {
             let src = std.sys.Fs.read_text("import.obj")?
             let m = bloodstudio.import.parse_obj("ImportedOBJ", src)
