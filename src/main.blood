@@ -105,6 +105,15 @@ fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut ed
             ed.selected = 0;
             println_str("New scene");
         }
+        input.Command.ImportObj => {
+            let path = "import.obj";
+            let src = file_read_to_string(path);
+            let m = import.parse_obj("ImportedOBJ", src);
+            let idx = sc.objects.len() as i32;
+            scene.scene_add(sc, m, math.vec3(0.0, 0.0, 0.0), 0.0, 0x00A0A0A0u32, false);
+            ed.selected = idx;
+            println_str("Imported OBJ: import.obj");
+        }
         input.Command.SaveScene => {
             let bscene = export.scene_to_bscene(sc);
             let _ok = file_write_string("bloodstudio_scene.bscene", bscene.as_str());
