@@ -85,6 +85,10 @@ fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut ed
             scene.scene_add(sc, mesh.make_cube("Duplicate", 1.0), np, src.rotation_y, src.color, src.wireframe);
             ed.selected = idx;
         }
+        input.Command.FocusSelected => {
+            let p = sc.objects[sel].position;
+            orbit.target = p;
+        }
         input.Command.ToggleWireframe => { scene.scene_toggle_wireframe(sc, sel); }
         input.Command.ResetCamera => { orbit.target = math.vec3(0.0, 0.8, 0.0); orbit.distance = 8.0; orbit.yaw = 0.75; orbit.pitch = 0.45; }
         input.Command.Quit => { ed.running = false; }
