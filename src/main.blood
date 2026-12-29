@@ -92,6 +92,13 @@ fn main() -> i32 {
     scene.scene_add(&mut sc, mesh.make_cylinder("Cylinder", 0.7, 1.8, 16), math.vec3(2.6, 0.9, -1.2), 0.1, 0x004F8FD8u32, false);
     scene.scene_add(&mut sc, mesh.make_uv_sphere("Sphere", 0.8, 16, 10), math.vec3(-2.1, 0.8, 1.5), 0.0, 0x0070B86Au32, false);
 
+    let mut li: usize = 0;
+    while li < sc.objects.len() {
+        print_str("Object: ");
+        println_str(sc.objects[li].mesh.name.as_str());
+        li = li + 1;
+    }
+
     let mut ed = editor.editor_new();
     editor.select_next(&mut ed, sc.objects.len() as i32);
 
@@ -133,10 +140,8 @@ fn main() -> i32 {
         frame = frame + 1;
     }
 
-    let sel = ed.selected as usize;
-    let obj0 = &sc.objects[sel];
-    let obj_text = export.mesh_to_obj(&obj0.mesh, obj0.position, obj0.rotation_y);
-    let ok2 = file_write_string("bloodstudio_scene.obj", obj_text.as_str());
+    let scene_text = export.scene_to_obj(&sc);
+    let ok2 = file_write_string("bloodstudio_scene.obj", scene_text.as_str());
     if ok2 {
         println_str("Wrote OBJ: bloodstudio_scene.obj");
     }

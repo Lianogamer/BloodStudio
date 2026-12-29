@@ -86,3 +86,44 @@ pub fn mesh_to_obj(m: &mesh.Mesh, offset: math.Vec3, rot_y: f64) -> String {
     }
     out
 }
+pub fn scene_to_obj(sc: &scene.Scene) -> String {
+    let mut out = String.new();
+    let mut vertex_offset: i32 = 0;
+    let mut oi: usize = 0;
+    while oi < sc.objects.len() {
+        let obj = &sc.objects[oi];
+        out.push_str("o ");
+        out.push_str(obj.mesh.name.as_str());
+        out.push_str("\n");
+
+        let mut i: usize = 0;
+        while i < obj.mesh.vertices.len() {
+            let v = math.v_add(math.rotate_y(obj.mesh.vertices[i], obj.rotation_y), obj.position);
+            out.push_str("v ");
+            push_f64(&mut out, v.x);
+            out.push_str(" ");
+            push_f64(&mut out, v.y);
+            out.push_str(" ");
+            push_f64(&mut out, v.z);
+            out.push_str("\n");
+            i = i + 1;
+        }
+
+        let mut fi: usize = 0;
+        while fi < obj.mesh.faces.len() {
+            let face = obj.mesh.faces[fi];
+            out.push_str("f ");
+            push_i32_local(&mut out, (face.a as i32) + 1 + vertex_offset);
+            out.push_str(" ");
+            push_i32_local(&mut out, (face.b as i32) + 1 + vertex_offset);
+            out.push_str(" ");
+            push_i32_local(&mut out, (face.c as i32) + 1 + vertex_offset);
+            out.push_str("\n");
+            fi = fi + 1;
+        }
+
+        vertex_offset = vertex_offset + (obj.mesh.vertices.len() as i32);
+        oi = oi + 1;
+    }
+    out
+}
