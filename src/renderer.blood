@@ -106,6 +106,10 @@ struct Projected {
     z: i64,
 }
 
+pub fn project_point_pub(v: math.Vec3, cam: &Camera, width: i32, height: i32) -> Projected {
+    project_point(v, cam, width, height)
+}
+
 fn project_point(v: math.Vec3, cam: &Camera, width: i32, height: i32) -> Projected {
     let forward = math.v_normalize(math.v_sub(cam.target, cam.position));
     let right = math.v_normalize(math.v_cross(forward, cam.up));
@@ -316,4 +320,14 @@ pub fn render_axis_gizmo(fb: &mut Framebuffer, cam: &Camera, origin: math.Vec3, 
     if o.ok && px.ok { draw_line(fb, o.x, o.y, px.x, px.y, 0x00FF5555u32); }
     if o.ok && py.ok { draw_line(fb, o.x, o.y, py.x, py.y, 0x0055FF55u32); }
     if o.ok && pz.ok { draw_line(fb, o.x, o.y, pz.x, pz.y, 0x005588FFu32); }
+}
+pub struct ScreenPoint {
+    pub ok: bool,
+    pub x: i32,
+    pub y: i32,
+}
+
+pub fn project_to_screen(v: math.Vec3, cam: &Camera, width: i32, height: i32) -> ScreenPoint {
+    let p = project_point(v, cam, width, height);
+    ScreenPoint { ok: p.ok, x: p.x, y: p.y }
 }

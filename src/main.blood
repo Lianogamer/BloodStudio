@@ -105,6 +105,28 @@ fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut ed
             ed.selected = 0;
             println_str("New scene");
         }
+        input.Command.PickCenter => {
+            let cx = vp.width / 2;
+            let cy = vp.height / 2;
+            let mut best: i32 = ed.selected;
+            let mut best_dist: i32 = 2147483647;
+            let mut i: usize = 0;
+            while i < sc.objects.len() {
+                let p = renderer.project_to_screen(sc.objects[i].position, &vp.camera, vp.width, vp.height);
+                if p.ok {
+                    let dx = p.x - cx;
+                    let dy = p.y - cy;
+                    let d = dx * dx + dy * dy;
+                    if d < best_dist {
+                        best_dist = d;
+                        best = i as i32;
+                    }
+                }
+                i = i + 1;
+            }
+            ed.selected = best;
+            println_str("Picked center object");
+        }
         input.Command.ImportObj => {
             let path = "import.obj";
             let src = file_read_to_string(path);

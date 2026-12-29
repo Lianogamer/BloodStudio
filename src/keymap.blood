@@ -29,6 +29,7 @@ pub fn command_from_vk(vk: u32) -> input.Command {
     if vk == 0x4Eu32 { return input.Command.AddCube; }
     if vk == 0x4Du32 { return input.Command.AddCone; }
     if vk == 0x4Fu32 { return input.Command.ImportObj; }
+    if vk == 0x50u32 { return input.Command.PickCenter; }
     if vk == 0x2Du32 { return input.Command.DuplicateSelected; } // Insert
     if vk == 0x56u32 { return input.Command.ToggleSnap; }
     if vk == 0x43u32 { return input.Command.ResetCamera; }
