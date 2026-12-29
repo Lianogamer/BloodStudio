@@ -219,7 +219,8 @@ pub fn render_solid(fb: &mut Framebuffer, cam: &Camera, mesh: &mesh.Mesh, offset
 
         let n = math.v_normalize(math.v_cross(math.v_sub(v1, v0), math.v_sub(v2, v0)));
         let ndotl = math.v_dot(n, light_dir);
-        let intensity = 0.25 + 0.75 * (if ndotl > 0.0 { ndotl } else { 0.0 });
+        let nd = if ndotl < 0.0 { 0.0 - ndotl } else { ndotl };
+        let intensity = 0.2 + 0.8 * nd;
         let shaded = shade_color(color, intensity);
 
         let p0 = project_point(v0, cam, fb.width, fb.height);

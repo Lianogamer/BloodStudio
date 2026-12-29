@@ -9,6 +9,8 @@ pub struct EditorState {
     pub mode: EditorMode,
     pub selected: i32,
     pub running: bool,
+    pub snap_enabled: bool,
+    pub snap_size: f64,
 }
 
 pub fn editor_new() -> EditorState {
@@ -16,6 +18,8 @@ pub fn editor_new() -> EditorState {
         mode: EditorMode.Object,
         selected: 0,
         running: true,
+        snap_enabled: false,
+        snap_size: 0.5,
     }
 }
 
