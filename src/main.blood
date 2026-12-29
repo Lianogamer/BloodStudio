@@ -99,6 +99,12 @@ fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut ed
         input.Command.ToolSelect => { ed.tool = editor.EditorTool.Select; }
         input.Command.ToolMove => { ed.tool = editor.EditorTool.Move; }
         input.Command.ToolRotate => { ed.tool = editor.EditorTool.Rotate; }
+        input.Command.NewScene => {
+            scene.scene_clear(sc);
+            scene.scene_add(sc, mesh.make_cube("Cube", 2.0), math.vec3(0.0, 1.0, 0.0), 0.0, 0x00D86A3Au32, false);
+            ed.selected = 0;
+            println_str("New scene");
+        }
         input.Command.SaveScene => {
             let bscene = export.scene_to_bscene(sc);
             let _ok = file_write_string("bloodstudio_scene.bscene", bscene.as_str());

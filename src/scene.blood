@@ -12,6 +12,10 @@ pub struct Scene {
     pub objects: Vec<Object>,
 }
 
+pub fn scene_clear(scene: &mut Scene) {
+    scene.objects = Vec.new();
+}
+
 pub fn scene_new() -> Scene {
     let objects: Vec<Object> = Vec.new();
     Scene { objects: objects }
