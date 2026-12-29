@@ -96,6 +96,13 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.Io
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x46) { let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }; cam = bloodstudio.camera.orbit_camera_new(o.position, dist, yaw, pitch); action_cooldown = 12; }
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x43) { cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0,0.8,0.0), 7.0, 0.7, 0.45); yaw = 0.7; pitch = 0.45; dist = 7.0; action_cooldown = 12; }
         if action_cooldown <= 0 && bloodstudio.win32.key_down(0x44) { let _ = bloodstudio.scene.scene_duplicate(mut scene, selected); action_cooldown = 12; }
+        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x2E) {
+            bloodstudio.scene.scene_remove(mut scene, selected)
+            if selected >= scene.objects.len() && scene.objects.len() > 0u64 {
+                selected = scene.objects.len() - 1u64
+            }
+            action_cooldown = 12
+        }
         if action_cooldown > 0 { action_cooldown = action_cooldown - 1; }
         let pm = bloodstudio.win32.Win32Api.peek_message(msg.view_of(), hwnd, 0u32, 0u32, 1u32)
         if pm != 0 {
