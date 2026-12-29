@@ -167,6 +167,7 @@ fn main() -> i32 {
     let cfg = platform_win32.default_window_config();
 
     println_str("BloodStudio - Blender but small (Desktop)");
+    println_str("Keys: Arrows orbit | W/S zoom | A/D/Q/E move/rot | Tab select | F focus | G/H/Z toggles | N/M add | Del delete | P pick | L load | F12 screenshot | Esc quit");
     print_str("Platform: ");
     println_str(platform_win32.platform_name());
     print_str("Window: ");
