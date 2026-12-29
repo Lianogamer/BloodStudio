@@ -32,7 +32,9 @@ Early Blood scaffold:
 - OBJ export/import (.obj)
 - Simple scene snapshot format (.bscene)
 - Native platform layer stub for Win32 desktop target (platform_win32.blood)
-- Real Win32 window+present module (win32_app.blood, bridge FFI; currently blocked by bootstrap compiler bridge crash)
+- Real Win32 window+present module (win32_app.blood, bridge FFI)
+- Native Win32 entry point (main_win32.blood) with real window create/show/render/present/input loop (seed-check passes)
+- Note: Windows bootstrap lood.exe currently crashes on ridge "C" parsing; seed compiler typechecks the Win32 path. Build/run blocked until bridge codegen works on Windows target.
 - BGRA bitmap preparation path for Win32 DIB present (present.blood)
 - Demo output: loodstudio_frame.ppm + loodstudio_scene.obj
 

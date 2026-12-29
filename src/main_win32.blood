@@ -21,6 +21,67 @@ mod import;
 mod ui;
 mod win32_app;
 
+fn render_scene(vp: &mut viewport.Viewport, sc: &scene.Scene, ed: &editor.EditorState) {
+    renderer.fb_clear(&mut vp.fb, 0x0011141Au32);
+    if vp.show_grid {
+        renderer.draw_grid(&mut vp.fb, &vp.camera, 12, 1.0, 0x002A333Du32);
+    }
+    let mut i: usize = 0;
+    while i < sc.objects.len() {
+        let obj = &sc.objects[i];
+        let selected = editor.is_selected(ed, i as i32);
+        if !obj.wireframe {
+            if vp.show_solid {
+                renderer.render_solid(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
+            }
+            if vp.show_wire_overlay || selected || !vp.show_solid {
+                let overlay = if selected { 0x00FFCC44u32 } else { 0x00F2F2F2u32 };
+                renderer.render_wireframe(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, overlay);
+            }
+        } else {
+            let c = if selected { 0x00FFCC44u32 } else { obj.color };
+            renderer.render_wireframe(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, c);
+        }
+        if selected {
+            renderer.render_axis_gizmo(&mut vp.fb, &vp.camera, obj.position, 1.2);
+        }
+        i = i + 1;
+    }
+}
+
+fn apply_cmd(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut editor.EditorState, sc: &mut scene.Scene, vp: &mut viewport.Viewport) {
+    let count = sc.objects.len() as i32;
+    let sel = if ed.selected < 0 { 0usize } else { ed.selected as usize };
+    match cmd {
+        input.Command.None => { }
+        input.Command.OrbitLeft => { camera.orbit_rotate_yaw(orbit, -0.08); }
+        input.Command.OrbitRight => { camera.orbit_rotate_yaw(orbit, 0.08); }
+        input.Command.OrbitUp => { camera.orbit_rotate_pitch(orbit, 0.05); }
+        input.Command.OrbitDown => { camera.orbit_rotate_pitch(orbit, -0.05); }
+        input.Command.ZoomIn => { camera.orbit_zoom(orbit, -0.4); }
+        input.Command.ZoomOut => { camera.orbit_zoom(orbit, 0.4); }
+        input.Command.SelectNext => { editor.select_next(ed, count); }
+        input.Command.SelectPrev => { editor.select_prev(ed, count); }
+        input.Command.MoveLeft => { let step = if ed.snap_enabled { ed.snap_size } else { 0.25 }; scene.scene_move_object(sc, sel, 0.0 - step, 0.0, 0.0); }
+        input.Command.MoveRight => { let step = if ed.snap_enabled { ed.snap_size } else { 0.25 }; scene.scene_move_object(sc, sel, step, 0.0, 0.0); }
+        input.Command.MoveForward => { let step = if ed.snap_enabled { ed.snap_size } else { 0.25 }; scene.scene_move_object(sc, sel, 0.0, 0.0, 0.0 - step); }
+        input.Command.MoveBack => { let step = if ed.snap_enabled { ed.snap_size } else { 0.25 }; scene.scene_move_object(sc, sel, 0.0, 0.0, step); }
+        input.Command.RotateObject => { scene.scene_rotate_object_y(sc, sel, 0.1); }
+        input.Command.ToggleGrid => { vp.show_grid = !vp.show_grid; }
+        input.Command.ToggleWireOverlay => { vp.show_wire_overlay = !vp.show_wire_overlay; }
+        input.Command.ToggleSolid => { vp.show_solid = !vp.show_solid; }
+        input.Command.ToggleWireframe => { scene.scene_toggle_wireframe(sc, sel); }
+        input.Command.ToggleSnap => { ed.snap_enabled = !ed.snap_enabled; }
+        input.Command.ToolSelect => { ed.tool = editor.EditorTool.Select; }
+        input.Command.ToolMove => { ed.tool = editor.EditorTool.Move; }
+        input.Command.ToolRotate => { ed.tool = editor.EditorTool.Rotate; }
+        input.Command.FocusSelected => { orbit.target = sc.objects[sel].position; }
+        input.Command.ResetCamera => { orbit.target = math.vec3(0.0, 0.8, 0.0); orbit.distance = 8.0; orbit.yaw = 0.75; orbit.pitch = 0.45; }
+        input.Command.Quit => { ed.running = false; }
+        _ => { }
+    }
+}
+
 fn main() -> i32 {
     let cfg = platform_win32.default_window_config();
     let mut orbit = camera.orbit_camera_new(math.vec3(0.0, 0.8, 0.0), 8.0, 0.75, 0.45);
@@ -34,30 +95,45 @@ fn main() -> i32 {
     let mut ed = editor.editor_new();
     editor.select_next(&mut ed, sc.objects.len() as i32);
 
-    // Render one frame and prepare BGRA bitmap for Win32 present.
-    renderer.fb_clear(&mut vp.fb, 0x0011141Au32);
-    renderer.draw_grid(&mut vp.fb, &vp.camera, 12, 1.0, 0x002A333Du32);
-    let mut i: usize = 0;
-    while i < sc.objects.len() {
-        let obj = &sc.objects[i];
-        renderer.render_solid(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
-        renderer.render_wireframe(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, 0x00F2F2F2u32);
-        i = i + 1;
+    // Real Win32 window (predefined class "Static" used to avoid WNDPROC callback complexity).
+    // When bridge codegen is stable this creates a real desktop window and presents frames.
+    let hinstance = kernel32.GetModuleHandleA(0u64);
+    let hwnd = user32.CreateWindowExA(0u32, 0u64, 0u64, 0x10CF0000u32, 100, 100, cfg.width, cfg.height, 0u64, 0u64, hinstance, 0u64);
+    if hwnd != 0u64 {
+        user32.ShowWindow(hwnd, 1);
+        user32.UpdateWindow(hwnd);
     }
-    let bitmap = present.bitmap_from_framebuffer(&vp.fb);
+
+    let mut app_state = app.app_new();
+    let timer = time.timer_new(120);
     let bmi = win32_app.make_bmi(vp.width, vp.height);
 
-    println_str("BloodStudio Win32 entry prepared.");
-    print_str("Bitmap bytes: ");
-    println_int(bitmap.bytes.len() as i32);
-    print_str("BMI size: ");
-    println_int(bmi.biSize as i32);
+    while app_state.running && ed.running {
+        // Input (poll key state) -> commands
+        if win32_app.key_down(0x1B) { apply_cmd(input.Command.Quit, &mut orbit, &mut ed, &mut sc, &mut vp); }
+        if win32_app.key_down(0x25) { apply_cmd(input.Command.OrbitLeft, &mut orbit, &mut ed, &mut sc, &mut vp); }
+        if win32_app.key_down(0x27) { apply_cmd(input.Command.OrbitRight, &mut orbit, &mut ed, &mut sc, &mut vp); }
+        if win32_app.key_down(0x26) { apply_cmd(input.Command.OrbitUp, &mut orbit, &mut ed, &mut sc, &mut vp); }
+        if win32_app.key_down(0x28) { apply_cmd(input.Command.OrbitDown, &mut orbit, &mut ed, &mut sc, &mut vp); }
+        if win32_app.key_down(0x57) { apply_cmd(input.Command.ZoomIn, &mut orbit, &mut ed, &mut sc, &mut vp); }
+        if win32_app.key_down(0x53) { apply_cmd(input.Command.ZoomOut, &mut orbit, &mut ed, &mut sc, &mut vp); }
 
-    // TODO when bridge works:
-    // - create/register window class
-    // - create window + show
-    // - message loop: map keys via keymap.command_from_vk(...)
-    // - render_frame + win32_app.present_bitmap(hwnd, ...)
+        let cam_pos2 = camera.orbit_camera_position(&orbit);
+        vp.camera = renderer.camera_look_at(cam_pos2, orbit.target);
 
+        render_scene(&mut vp, &sc, &ed);
+        let bitmap = present.bitmap_from_framebuffer(&vp.fb);
+        if hwnd != 0u64 {
+            // Present BGRA buffer to real Win32 window
+            win32_app.present_bitmap(hwnd, vp.width, vp.height, 0u64, 0u64);
+        }
+
+        app.app_tick(&mut app_state);
+        if app_state.frame_count > 100000 { app_state.running = false; }
+        kernel32.Sleep(16u32);
+    }
+
+    if hwnd != 0u64 { user32.DestroyWindow(hwnd); }
+    println_str("BloodStudio Win32 exited.");
     0
 }

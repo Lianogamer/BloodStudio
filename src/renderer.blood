@@ -195,14 +195,14 @@ fn fill_triangle(fb: &mut Framebuffer, p0: Projected, p1: Projected, p2: Project
     }
 }
 
-pub fn render_wireframe(fb: &mut Framebuffer, cam: &Camera, mesh: &mesh.Mesh, offset: math.Vec3, color: u32) {
+pub fn render_wireframe(fb: &mut Framebuffer, cam: &Camera, mesh: &mesh.Mesh, offset: math.Vec3, rotation_y: f64, color: u32) {
     let mut i: usize = 0;
     while i < mesh.edges.len() {
         let edge = mesh.edges[i];
         let a_idx = edge.0 as usize;
         let b_idx = edge.1 as usize;
-        let va = math.v_add(mesh.vertices[a_idx], offset);
-        let vb = math.v_add(mesh.vertices[b_idx], offset);
+        let va = math.v_add(math.rotate_y(mesh.vertices[a_idx], rotation_y), offset);
+        let vb = math.v_add(math.rotate_y(mesh.vertices[b_idx], rotation_y), offset);
         let pa = project_point(va, cam, fb.width, fb.height);
         let pb = project_point(vb, cam, fb.width, fb.height);
         if pa.ok && pb.ok {
@@ -212,14 +212,14 @@ pub fn render_wireframe(fb: &mut Framebuffer, cam: &Camera, mesh: &mesh.Mesh, of
     }
 }
 
-pub fn render_solid(fb: &mut Framebuffer, cam: &Camera, mesh: &mesh.Mesh, offset: math.Vec3, color: u32) {
+pub fn render_solid(fb: &mut Framebuffer, cam: &Camera, mesh: &mesh.Mesh, offset: math.Vec3, rotation_y: f64, color: u32) {
     let light_dir = math.v_normalize(math.vec3(0.4, 0.8, 0.2));
     let mut i: usize = 0;
     while i < mesh.faces.len() {
         let face = mesh.faces[i];
-        let v0 = math.v_add(mesh.vertices[face.a as usize], offset);
-        let v1 = math.v_add(mesh.vertices[face.b as usize], offset);
-        let v2 = math.v_add(mesh.vertices[face.c as usize], offset);
+        let v0 = math.v_add(math.rotate_y(mesh.vertices[face.a as usize], rotation_y), offset);
+        let v1 = math.v_add(math.rotate_y(mesh.vertices[face.b as usize], rotation_y), offset);
+        let v2 = math.v_add(math.rotate_y(mesh.vertices[face.c as usize], rotation_y), offset);
 
         let n = math.v_normalize(math.v_cross(math.v_sub(v1, v0), math.v_sub(v2, v0)));
         let ndotl = math.v_dot(n, light_dir);
