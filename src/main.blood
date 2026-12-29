@@ -1,109 +1,34 @@
 namespace bloodstudio
 
-fn put_px(mut pixels: Vec<u32>, w: i32, h: i32, x: i32, y: i32, c: u32) {
-    if x < 0 || y < 0 || x >= w || y >= h { return; }
-    let idx = (y * w + x).to_u64()
-    try { pixels.set(idx, c)? } catch { std.NotFound { .. } => () }
-}
-
-fn draw_line(mut pixels: Vec<u32>, w: i32, h: i32, x0: i32, y0: i32, x1: i32, y1: i32, c: u32) {
-    let dx = if x1 > x0 { x1 - x0 } else { x0 - x1 }
-    let sx = if x0 < x1 { 1 } else { 0 - 1 }
-    let dy_raw = if y1 > y0 { y1 - y0 } else { y0 - y1 }
-    let dy = 0 - dy_raw
-    let sy = if y0 < y1 { 1 } else { 0 - 1 }
-    let err = dx + dy
-    let x = x0
-    let y = y0
-    let done = false
-    while !done {
-        put_px(mut pixels, w, h, x, y, c)
-        if x == x1 && y == y1 { done = true; } else {
-            let e2 = err + err
-            if e2 >= dy { err = err + dy; x = x + sx; }
-            if e2 <= dx { err = err + dx; y = y + sy; }
-        }
-    }
-}
-
-fn project(v: bloodstudio.math.Vec3, cam_pos: bloodstudio.math.Vec3, target: bloodstudio.math.Vec3, w: i32, h: i32) -> Option<(i32, i32)> {
-    let forward = bloodstudio.math.v_norm(bloodstudio.math.v_sub(target, cam_pos))
-    let right = bloodstudio.math.v_norm(bloodstudio.math.v_cross(forward, bloodstudio.math.vec3(0.0, 1.0, 0.0)))
-    let up = bloodstudio.math.v_cross(right, forward)
-    let rel = bloodstudio.math.v_sub(v, cam_pos)
-    let cx = bloodstudio.math.v_dot(rel, right)
-    let cy = bloodstudio.math.v_dot(rel, up)
-    let cz = bloodstudio.math.v_dot(rel, forward)
-    if cz <= 0.1 { return .None }
-    let aspect = w.to_f64() / h.to_f64()
-    let f = 1.2
-    let sx = (cx / (cz * f * aspect) * 0.5 + 0.5) * w.to_f64()
-    let sy = (0.5 - (cy / (cz * f)) * 0.5) * h.to_f64()
-    .Some((sx.to_i32(), sy.to_i32()))
-}
-
-fn ppm(mut pixels: Vec<u32>, w: i32, h: i32) -> str {
-    let out = "P3\n"
-    std.text.push_i64(mut out, w.to_i64())
-    out.push(" ")
-    std.text.push_i64(mut out, h.to_i64())
-    out.push("\n255\n")
-    let y = 0
-    while y < h {
-        let x = 0
-        while x < w {
-            let p = pixels.get((y * w + x).to_u64()) ?? 0u32
-            let r = ((p >> 16) & 255u32).to_u64()
-            let g = ((p >> 8) & 255u32).to_u64()
-            let b = (p & 255u32).to_u64()
-            std.text.push_u64(mut out, r); out.push(" ")
-            std.text.push_u64(mut out, g); out.push(" ")
-            std.text.push_u64(mut out, b); out.push(" ")
-            x = x + 1
-        }
-        out.push("\n")
-        y = y + 1
-    }
-    out
-}
-
 pub fn main() fails { std.sys.IoError } {
     provide { std.sys.Host } {
         let w = 640
         let h = 360
-        let pixels = Vec.filled<u32>((w * h).to_u64(), 0x0011141Au32)
+        let fb = bloodstudio.renderer.fb_new(w, h)
+        bloodstudio.renderer.fb_clear(mut fb, 0xFF11141Au32)
 
         let scene = bloodstudio.scene.scene_new()
         bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("Cube", 2.0), bloodstudio.math.vec3(0.0, 1.0, 0.0), 0.0, 0x00D86A3Au32, false)
 
         let cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0, 0.8, 0.0), 7.0, 0.7, 0.45)
         let cam_pos = bloodstudio.camera.orbit_position(cam)
+        let cam3 = bloodstudio.renderer.Camera3D { pos: cam_pos, target: cam.target }
 
-        // draw first object's edges
-        let obj = scene.objects.get(0u64) ?? bloodstudio.scene.Object {
-            mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
-            position: bloodstudio.math.vec3(0.0, 0.0, 0.0),
-            rotation_y: 0.0,
-            color: 0x00FFFFFFu32,
-            wireframe: true,
-        }
-        let ei = 0u64
-        while ei < obj.mesh.edges.len() {
-            let edge = obj.mesh.edges.get(ei) ?? (0u32, 0u32)
-            let va = bloodstudio.math.v_add(obj.mesh.vertices.get(edge.0.to_u64()) ?? bloodstudio.math.vec3(0.0,0.0,0.0), obj.position)
-            let vb = bloodstudio.math.v_add(obj.mesh.vertices.get(edge.1.to_u64()) ?? bloodstudio.math.vec3(0.0,0.0,0.0), obj.position)
-            let pa = project(va, cam_pos, cam.target, w, h)
-            let pb = project(vb, cam_pos, cam.target, w, h)
-            if pa is .Some(a) && pb is .Some(b) {
-                draw_line(mut pixels, w, h, a.0, a.1, b.0, b.1, obj.color)
+        let i = 0u64
+        while i < scene.objects.len() {
+            let obj = scene.objects.get(i) ?? bloodstudio.scene.Object {
+                mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+                position: bloodstudio.math.vec3(0.0, 0.0, 0.0),
+                rotation_y: 0.0,
+                color: 0x00FFFFFFu32,
+                wireframe: true,
             }
-            ei = ei + 1
+            bloodstudio.renderer.render_wireframe(mut fb, cam3, obj.mesh, obj.position, obj.rotation_y, obj.color)
+            i = i + 1
         }
 
-        draw_line(mut pixels, w, h, w / 2 - 8, h / 2, w / 2 + 8, h / 2, 0x00FFD060u32)
-        draw_line(mut pixels, w, h, w / 2, h / 2 - 8, w / 2, h / 2 + 8, 0x00FFD060u32)
-
-        std.sys.write_text("bloodstudio_frame.ppm", ppm(mut pixels, w, h))?
+        bloodstudio.renderer.draw_crosshair(mut fb, 0x00FFD060u32)
+        std.sys.write_text("bloodstudio_frame.ppm", bloodstudio.renderer.fb_to_ppm(fb))?
         std.sys.Stdio.eprintln("BloodStudio (anomalyco/blood) - frame written: bloodstudio_frame.ppm")
     }
 }

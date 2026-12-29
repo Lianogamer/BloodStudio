@@ -1,0 +1,147 @@
+namespace bloodstudio.renderer
+
+pub struct Framebuffer {
+    pub width: i32,
+    pub height: i32,
+    pub pixels: Vec<u32>,
+    pub depth: Vec<i64>,
+}
+
+pub fn fb_new(width: i32, height: i32) -> Framebuffer {
+    let total = (width * height).to_u64()
+    Framebuffer {
+        width: width,
+        height: height,
+        pixels: Vec.filled<u32>(total, 0xFF11141Au32),
+        depth: Vec.filled<i64>(total, 9223372036854775807i64),
+    }
+}
+
+pub fn fb_clear(mut fb: Framebuffer, color: u32) {
+    let total = (fb.width * fb.height).to_u64()
+    let i = 0u64
+    while i < total {
+        try { fb.pixels.set(i, color)? } catch { std.NotFound { .. } => () }
+        try { fb.depth.set(i, 9223372036854775807i64)? } catch { std.NotFound { .. } => () }
+        i = i + 1
+    }
+}
+
+fn fb_put(mut fb: Framebuffer, x: i32, y: i32, z: i64, color: u32) {
+    if x < 0 || y < 0 || x >= fb.width || y >= fb.height { return; }
+    let idx = (y * fb.width + x).to_u64()
+    let d = fb.depth.get(idx) ?? 9223372036854775807i64
+    if z <= d {
+        try { fb.depth.set(idx, z)? } catch { std.NotFound { .. } => () }
+        try { fb.pixels.set(idx, color)? } catch { std.NotFound { .. } => () }
+    }
+}
+
+pub fn draw_line(mut fb: Framebuffer, x0: i32, y0: i32, z0: i64, x1: i32, y1: i32, z1: i64, color: u32) {
+    let dx = if x1 > x0 { x1 - x0 } else { x0 - x1 }
+    let sx = if x0 < x1 { 1 } else { 0 - 1 }
+    let dy_raw = if y1 > y0 { y1 - y0 } else { y0 - y1 }
+    let dy = 0 - dy_raw
+    let sy = if y0 < y1 { 1 } else { 0 - 1 }
+    let err: i32 = dx + dy
+    let x = x0
+    let y = y0
+    let steps = if dx > (0 - dy) { dx } else { 0 - dy }
+    let step = 0i32
+    let done = false
+    while !done {
+        let t_num = step.to_i64()
+        let t_den = if steps == 0 { 1i64 } else { steps.to_i64() }
+        let z = z0 + ((z1 - z0) * t_num) / t_den
+        fb_put(mut fb, x, y, z, color)
+        if x == x1 && y == y1 { done = true; } else {
+            let e2 = err + err
+            if e2 >= dy { err = err + dy; x = x + sx; }
+            if e2 <= dx { err = err + dx; y = y + sy; }
+            step = step + 1
+        }
+    }
+}
+
+pub struct Camera3D { pub pos: bloodstudio.math.Vec3, pub target: bloodstudio.math.Vec3 }
+pub struct Proj { pub ok: bool, pub x: i32, pub y: i32, pub z: i64 }
+
+pub fn project_point(v: bloodstudio.math.Vec3, cam: Camera3D, width: i32, height: i32) -> Proj {
+    let forward = bloodstudio.math.v_norm(bloodstudio.math.v_sub(cam.target, cam.pos))
+    let right = bloodstudio.math.v_norm(bloodstudio.math.v_cross(forward, bloodstudio.math.vec3(0.0, 1.0, 0.0)))
+    let up = bloodstudio.math.v_cross(right, forward)
+    let rel = bloodstudio.math.v_sub(v, cam.pos)
+    let cx = bloodstudio.math.v_dot(rel, right)
+    let cy = bloodstudio.math.v_dot(rel, up)
+    let cz = bloodstudio.math.v_dot(rel, forward)
+    if cz <= 0.1 { return Proj { ok: false, x: 0, y: 0, z: 0i64 }; }
+    let aspect = width.to_f64() / height.to_f64()
+    let f = 1.2
+    let sx = (cx / (cz * f * aspect) * 0.5 + 0.5) * width.to_f64()
+    let sy = (0.5 - (cy / (cz * f)) * 0.5) * height.to_f64()
+    let z = (cz * 1000.0).to_i64()
+    Proj { ok: true, x: sx.to_i32(), y: sy.to_i32(), z: z }
+}
+
+pub fn render_wireframe(mut fb: Framebuffer, cam: Camera3D, mesh: bloodstudio.mesh.Mesh, offset: bloodstudio.math.Vec3, rotation_y: f64, color: u32) {
+    let i = 0u64
+    while i < mesh.edges.len() {
+        let edge = mesh.edges.get(i) ?? (0u32, 0u32)
+        let va0 = mesh.vertices.get(edge.0.to_u64()) ?? bloodstudio.math.vec3(0.0,0.0,0.0)
+        let vb0 = mesh.vertices.get(edge.1.to_u64()) ?? bloodstudio.math.vec3(0.0,0.0,0.0)
+        let va = bloodstudio.math.v_add(rotate_y(va0, rotation_y), offset)
+        let vb = bloodstudio.math.v_add(rotate_y(vb0, rotation_y), offset)
+        let pa = project_point(va, cam, fb.width, fb.height)
+        let pb = project_point(vb, cam, fb.width, fb.height)
+        if pa.ok && pb.ok {
+            draw_line(mut fb, pa.x, pa.y, pa.z, pb.x, pb.y, pb.z, color)
+        }
+        i = i + 1
+    }
+}
+
+fn rotate_y(v: bloodstudio.math.Vec3, angle: f64) -> bloodstudio.math.Vec3 {
+    let c = angle.cos()
+    let s = angle.sin()
+    bloodstudio.math.vec3(v.x * c + v.z * s, v.y, (0.0 - v.x) * s + v.z * c)
+}
+
+pub fn draw_crosshair(mut fb: Framebuffer, color: u32) {
+    let cx = fb.width / 2
+    let cy = fb.height / 2
+    let x = cx - 8
+    while x <= cx + 8 {
+        fb_put(mut fb, x, cy, 0i64, color)
+        x = x + 1
+    }
+    let y = cy - 8
+    while y <= cy + 8 {
+        fb_put(mut fb, cx, y, 0i64, color)
+        y = y + 1
+    }
+}
+
+pub fn fb_to_ppm(fb: Framebuffer) -> str {
+    let out = "P3\n"
+    std.text.push_i64(mut out, fb.width.to_i64())
+    out.push(" ")
+    std.text.push_i64(mut out, fb.height.to_i64())
+    out.push("\n255\n")
+    let y = 0
+    while y < fb.height {
+        let x = 0
+        while x < fb.width {
+            let p = fb.pixels.get((y * fb.width + x).to_u64()) ?? 0u32
+            let r = ((p >> 16) & 255u32).to_u64()
+            let g = ((p >> 8) & 255u32).to_u64()
+            let b = (p & 255u32).to_u64()
+            std.text.push_u64(mut out, r); out.push(" ")
+            std.text.push_u64(mut out, g); out.push(" ")
+            std.text.push_u64(mut out, b); out.push(" ")
+            x = x + 1
+        }
+        out.push("\n")
+        y = y + 1
+    }
+    out
+}
