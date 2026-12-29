@@ -38,3 +38,62 @@ pub fn bitmap_from_framebuffer(fb: &renderer.Framebuffer) -> BitmapBuffer {
     }
     out
 }
+pub fn fb_to_bmp_bytes(fb: &renderer.Framebuffer) -> Vec<u8> {
+    let width = fb.width;
+    let height = fb.height;
+    let row_bytes = width * 4;
+    let pixel_bytes = row_bytes * height;
+    let file_size: u32 = (54 + pixel_bytes) as u32;
+
+    let mut out: Vec<u8> = Vec.new();
+    // BITMAPFILEHEADER
+    out.push(66u8); out.push(77u8); // BM
+    push_u32_le(&mut out, file_size);
+    push_u16_le(&mut out, 0u16); push_u16_le(&mut out, 0u16);
+    push_u32_le(&mut out, 54u32); // pixel offset
+
+    // BITMAPINFOHEADER
+    push_u32_le(&mut out, 40u32);
+    push_i32_le(&mut out, width);
+    push_i32_le(&mut out, height); // bottom-up
+    push_u16_le(&mut out, 1u16); // planes
+    push_u16_le(&mut out, 32u16); // bpp
+    push_u32_le(&mut out, 0u32); // BI_RGB
+    push_u32_le(&mut out, pixel_bytes as u32);
+    push_i32_le(&mut out, 2835); // ppm
+    push_i32_le(&mut out, 2835);
+    push_u32_le(&mut out, 0u32);
+    push_u32_le(&mut out, 0u32);
+
+    // pixels bottom-up BGRA
+    let mut y: i32 = height - 1;
+    while y >= 0 {
+        let mut x: i32 = 0;
+        while x < width {
+            let px = fb.pixels[(y * width + x) as usize];
+            let r = ((px >> 16) & 0xFF) as u8;
+            let g = ((px >> 8) & 0xFF) as u8;
+            let b = (px & 0xFF) as u8;
+            out.push(b); out.push(g); out.push(r); out.push(255u8);
+            x = x + 1;
+        }
+        y = y - 1;
+    }
+    out
+}
+
+fn push_u16_le(out: &mut Vec<u8>, v: u16) {
+    out.push((v & 0xFFu16) as u8);
+    out.push(((v >> 8) & 0xFFu16) as u8);
+}
+
+fn push_u32_le(out: &mut Vec<u8>, v: u32) {
+    out.push((v & 0xFFu32) as u8);
+    out.push(((v >> 8) & 0xFFu32) as u8);
+    out.push(((v >> 16) & 0xFFu32) as u8);
+    out.push(((v >> 24) & 0xFFu32) as u8);
+}
+
+fn push_i32_le(out: &mut Vec<u8>, v: i32) {
+    push_u32_le(out, v as u32);
+}

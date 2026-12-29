@@ -172,11 +172,14 @@ fn main() -> i32 {
         render_frame(&mut vp, &sc, &ed);
 
         let bitmap = present.bitmap_from_framebuffer(&vp.fb);
+        let bmp_bytes = present.fb_to_bmp_bytes(&vp.fb);
         let ppm = renderer.fb_to_ppm(&vp.fb);
         let ok = file_write_string("bloodstudio_frame.ppm", ppm.as_str());
         if ok {
             print_str("Wrote frame: bloodstudio_frame.ppm (bitmap bytes: ");
             print_int(bitmap.bytes.len() as i32);
+            print_str(", bmp bytes: ");
+            print_int(bmp_bytes.len() as i32);
             println_str(")");
         } else {
             println_str("ERROR: could not write frame");
