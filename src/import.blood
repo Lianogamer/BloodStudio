@@ -1,0 +1,10 @@
+namespace bloodstudio.import
+
+pub fn parse_obj(name: str, source: str) -> bloodstudio.mesh.Mesh {
+    let vertices = Vec.new<bloodstudio.math.Vec3>()
+    let faces = Vec.new<bloodstudio.mesh.Face>()
+    let edges = Vec.new<(u32,u32)>()
+    // Minimal parser placeholder for anomalyco migration (full parser port next).
+    let _ = source
+    bloodstudio.mesh.Mesh { name: name.clone(), vertices: vertices, edges: edges, faces: faces }
+}
