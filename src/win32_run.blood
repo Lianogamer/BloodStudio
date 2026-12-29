@@ -77,7 +77,8 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.Io
     let msg = Vec.filled<u8>(64u64, 0u8)
     let running = true
     let frames = 0u64
-    while running && frames < 600u64 {
+    let angle = 0.0
+    while running && frames < 3600u64 {
         let pm = bloodstudio.win32.Win32Api.peek_message(msg.view_of(), hwnd, 0u32, 0u32, 1u32)
         if pm != 0 {
             let _ = bloodstudio.win32.Win32Api.translate_message(msg.view_of())
@@ -91,7 +92,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.Io
             mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
             position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true
         }
-        bloodstudio.renderer.render_wireframe(mut fb, cam3, obj.mesh, obj.position, obj.rotation_y, obj.color)
+        bloodstudio.renderer.render_wireframe(mut fb, cam3, obj.mesh, obj.position, angle, obj.color)
         bloodstudio.renderer.draw_crosshair(mut fb, 0x00FFD060u32)
 
         let bgra = fb_to_bgra(fb)
@@ -102,6 +103,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.Io
         if bloodstudio.win32.key_down(0x1B) { running = false; }
         bloodstudio.win32.Win32Api.sleep_ms(16u32)
         frames = frames + 1u64
+        angle = angle + 0.02
     }
 
     if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.destroy_window(hwnd); }
