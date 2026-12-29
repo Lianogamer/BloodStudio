@@ -6,6 +6,7 @@ module bloodstudio.win32_app;
 bridge "C" kernel32 {
     fn GetModuleHandleA(lpModuleName: u64) -> u64;
     fn Sleep(dwMilliseconds: u32);
+    fn GetLastError() -> u32;
 }
 
 bridge "C" user32 {
@@ -14,8 +15,8 @@ bridge "C" user32 {
         x: i32, y: i32, nWidth: i32, nHeight: i32,
         hWndParent: u64, hMenu: u64, hInstance: u64, lpParam: u64) -> u64;
     fn ShowWindow(hWnd: u64, nCmdShow: i32) -> i32;
+    fn UpdateWindow(hWnd: u64) -> i32;
     fn PeekMessageA(lpMsg: u64, hWnd: u64, wMsgFilterMin: u32, wMsgFilterMax: u32, wRemoveMsg: u32) -> i32;
-    fn GetMessageA(lpMsg: u64, hWnd: u64, wMsgFilterMin: u32, wMsgFilterMax: u32) -> i32;
     fn TranslateMessage(lpMsg: u64) -> i32;
     fn DispatchMessageA(lpMsg: u64) -> i64;
     fn DefWindowProcA(hWnd: u64, Msg: u32, wParam: u64, lParam: u64) -> i64;
@@ -37,6 +38,7 @@ pub struct Win32Window {
     pub hdc: u64,
     pub width: i32,
     pub height: i32,
+    pub running: bool,
 }
 
 // BITMAPINFOHEADER (40 bytes) for 32-bit top-down DIB.
@@ -55,14 +57,13 @@ pub struct BitmapInfoHeader {
 }
 
 pub fn make_bmi(width: i32, height: i32) -> BitmapInfoHeader {
-    // Negative height = top-down DIB.
     BitmapInfoHeader {
         biSize: 40u32,
         biWidth: width,
-        biHeight: 0 - height,
+        biHeight: 0 - height, // top-down
         biPlanes: 1u16,
         biBitCount: 32u16,
-        biCompression: 0u32,
+        biCompression: 0u32, // BI_RGB
         biSizeImage: 0u32,
         biXPelsPerMeter: 0,
         biYPelsPerMeter: 0,
@@ -71,19 +72,29 @@ pub fn make_bmi(width: i32, height: i32) -> BitmapInfoHeader {
     }
 }
 
-pub fn present_bitmap(hwnd: u64, hdc: u64, width: i32, height: i32, pixels_ptr: u64, bmi_ptr: u64) {
-    // SRCCOPY = 0x00CC0020
+pub fn present_bitmap(hwnd: u64, width: i32, height: i32, pixels_ptr: u64, bmi_ptr: u64) {
+    let hdc = user32.GetDC(hwnd);
+    // SRCCOPY = 0x00CC0020, DIB_RGB_COLORS = 0
     gdi32.StretchDIBits(hdc, 0, 0, width, height, 0, 0, width, height, pixels_ptr, bmi_ptr, 0u32, 0x00CC0020u32);
     user32.ReleaseDC(hwnd, hdc);
 }
 
-// Desktop message loop skeleton (to be wired once bridge codegen is stable).
-// Intended flow:
-// 1) RegisterClassA + CreateWindowExA + ShowWindow
-// 2) loop: PeekMessageA -> TranslateMessage/DispatchMessageA
-// 3) render frame into BGRA buffer
-// 4) present_bitmap(...)
-pub fn desktop_loop_step(hwnd: u64, width: i32, height: i32, pixels_ptr: u64, bmi_ptr: u64) {
-    let hdc = user32.GetDC(hwnd);
-    present_bitmap(hwnd, hdc, width, height, pixels_ptr, bmi_ptr);
+// Full desktop app flow (to be wired when bridge codegen is stable):
+// - register window class (WNDCLASSA with DefWindowProcA)
+// - CreateWindowExA("BloodStudio", "BloodStudio", WS_OVERLAPPEDWINDOW, ...)
+// - ShowWindow/UpdateWindow
+// - loop:
+//   - PeekMessageA/TranslateMessage/DispatchMessageA
+//   - render_frame -> BGRA bitmap
+//   - present_bitmap(hwnd, w, h, pixels_ptr, bmi_ptr)
+//   - Sleep(1)
+pub fn run_windowed_stub(hwnd: u64, width: i32, height: i32, pixels_ptr: u64, bmi_ptr: u64) {
+    let mut running = true;
+    let mut frames: i32 = 0;
+    while running && frames < 600 {
+        present_bitmap(hwnd, width, height, pixels_ptr, bmi_ptr);
+        kernel32.Sleep(16u32);
+        frames = frames + 1;
+        if frames >= 600 { running = false; }
+    }
 }
