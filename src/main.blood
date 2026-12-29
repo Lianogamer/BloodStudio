@@ -30,7 +30,9 @@ fn render_frame(fb: &mut renderer.Framebuffer, cam: &renderer.Camera, sc: &scene
     }
 }
 
-fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut editor.EditorState, object_count: i32) {
+fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut editor.EditorState, sc: &mut scene.Scene) {
+    let count = sc.objects.len() as i32;
+    let sel = if ed.selected < 0 { 0usize } else { ed.selected as usize };
     match cmd {
         input.Command.None => { }
         input.Command.OrbitLeft => { camera.orbit_rotate_yaw(orbit, -0.12); }
@@ -39,8 +41,13 @@ fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut ed
         input.Command.OrbitDown => { camera.orbit_rotate_pitch(orbit, -0.08); }
         input.Command.ZoomIn => { camera.orbit_zoom(orbit, -0.5); }
         input.Command.ZoomOut => { camera.orbit_zoom(orbit, 0.5); }
-        input.Command.SelectNext => { editor.select_next(ed, object_count); }
-        input.Command.SelectPrev => { editor.select_prev(ed, object_count); }
+        input.Command.SelectNext => { editor.select_next(ed, count); }
+        input.Command.SelectPrev => { editor.select_prev(ed, count); }
+        input.Command.MoveLeft => { scene.scene_move_object(sc, sel, -0.25, 0.0, 0.0); }
+        input.Command.MoveRight => { scene.scene_move_object(sc, sel, 0.25, 0.0, 0.0); }
+        input.Command.MoveForward => { scene.scene_move_object(sc, sel, 0.0, 0.0, -0.25); }
+        input.Command.MoveBack => { scene.scene_move_object(sc, sel, 0.0, 0.0, 0.25); }
+        input.Command.RotateObject => { scene.scene_rotate_object_y(sc, sel, 0.2); }
         input.Command.Quit => { ed.running = false; }
     }
 }
@@ -77,10 +84,12 @@ fn main() -> i32 {
     commands.push(input.Command.OrbitRight);
     commands.push(input.Command.OrbitUp);
     commands.push(input.Command.SelectNext);
+    commands.push(input.Command.MoveRight);
+    commands.push(input.Command.RotateObject);
 
     let mut ci: usize = 0;
     while ci < commands.len() {
-        apply_command(commands[ci], &mut orbit, &mut ed, sc.objects.len() as i32);
+        apply_command(commands[ci], &mut orbit, &mut ed, &mut sc);
         ci = ci + 1;
     }
 

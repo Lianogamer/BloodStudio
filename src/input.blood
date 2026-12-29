@@ -10,6 +10,11 @@ pub enum Command {
     ZoomOut,
     SelectNext,
     SelectPrev,
+    MoveLeft,
+    MoveRight,
+    MoveForward,
+    MoveBack,
+    RotateObject,
     Quit,
 }
 
@@ -24,6 +29,11 @@ pub fn command_name(cmd: Command) -> &'static str {
         Command.ZoomOut => "zoom_out",
         Command.SelectNext => "select_next",
         Command.SelectPrev => "select_prev",
+        Command.MoveLeft => "move_left",
+        Command.MoveRight => "move_right",
+        Command.MoveForward => "move_forward",
+        Command.MoveBack => "move_back",
+        Command.RotateObject => "rotate_object",
         Command.Quit => "quit",
     }
 }

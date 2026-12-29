@@ -26,3 +26,11 @@ pub fn scene_add(scene: &mut Scene, m: mesh.Mesh, position: math.Vec3, rotation_
         wireframe: wireframe,
     });
 }
+pub fn scene_move_object(scene: &mut Scene, index: usize, dx: f64, dy: f64, dz: f64) {
+    let p = scene.objects[index].position;
+    scene.objects[index].position = math.vec3(p.x + dx, p.y + dy, p.z + dz);
+}
+
+pub fn scene_rotate_object_y(scene: &mut Scene, index: usize, delta: f64) {
+    scene.objects[index].rotation_y = scene.objects[index].rotation_y + delta;
+}
