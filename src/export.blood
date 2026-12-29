@@ -46,10 +46,7 @@ fn push_u32_local(s: &mut String, v: u32) {
     let mut j: usize = len;
     while j > 0 {
         j = j - 1;
-        let ch = buf[j] as char;
-        let mut tmp = String.new();
-        tmp.push(ch);
-        s.push_str(tmp.as_str());
+        s.push(buf[j] as char);
     }
 }
 
