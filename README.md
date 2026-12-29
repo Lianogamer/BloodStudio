@@ -1,64 +1,68 @@
-# BBS â€” Blender but small
+# BloodStudio
 
-A mini, performance-first 3D editor inspired by Blender.
+A mini, performance-first 3D editor inspired by Blender — built as a **native desktop app** (no web runtime).
 
-> **Goal:** deliver the core 3D modeling/viewing workflow in a tiny, fast, native **desktop** app (no web runtime).
+> **Goal:** deliver the core 3D modeling/viewing workflow in a tiny, fast, native desktop app.
 
 ## Language
 
-This project is written **100% in [Blood](https://github.com/jkindrix/blood)** (`jkindrix/blood`) â€” a systems programming language focused on no hidden costs, explicit effects, and memory safety (generational references).
+This project is written **100% in [Blood](https://github.com/jkindrix/blood)** (jkindrix/blood) — a systems programming language focused on no hidden costs, explicit effects, and memory safety (generational references).
 
 ## Principles
 
-- **Performance first** â€” low latency, high FPS, minimal memory overhead.
-- **Small surface area** â€” only the essentials: viewport, mesh primitives, transforms, selection.
-- **Native & simple** â€” no runtime bloat, predictable builds.
-- **Hackable** â€” clear module boundaries so features stay easy to add or remove.
+- **Performance first** — low latency, high FPS, minimal memory overhead.
+- **Small surface area** — only the essentials: viewport, mesh primitives, transforms, selection.
+- **Native desktop** — real desktop app target (Win32 platform layer), no Electron/webview.
+- **Hackable** — clear module boundaries so features stay easy to add or remove.
 
 ## Current status
 
 Early Blood scaffold:
-- Software renderer (framebuffer + depth buffer, Bresenham lines, flat-shaded solid triangles)
-- Minimal math (`Vec3`, dot/cross/normalize, trig, rotate helpers)
-- Mesh primitives (cube, plane) with vertices/edges/faces
-- Simple scene/object composition with per-object transform (position + rotation)
-- OBJ export (mesh -> `.obj`)
-- Headless demo render that writes `bloodstudio_frame.ppm` and exports `bloodstudio_scene.obj`
+- Desktop app entry + render loop (main.blood) with platform config
+- Software renderer: framebuffer + depth buffer, Bresenham lines, flat-shaded solid triangles + wire overlay
+- Minimal math: Vec3, dot/cross/normalize, trig, rotation helpers
+- Mesh primitives: cube, plane (vertices/edges/faces)
+- Scene/object composition with per-object transform (position + rotation)
+- OBJ export (.obj)
+- Native platform layer stub for Win32 desktop target (platform_win32.blood)
+- Demo output: loodstudio_frame.ppm + loodstudio_scene.obj
 
 ## Roadmap (short-term)
 
-- [ ] Interactive windowed viewport (platform layer via Blood FFI)
+- [ ] Win32 window + real-time viewport presentation (FFI bridge)
 - [ ] Orbit/pan/zoom camera
 - [ ] Basic object selection & transform gizmos (move/rotate/scale)
 - [ ] Editable mesh data structure (verts/edges/faces)
-- [ ] Primitive creation (cube, plane, UV sphere, cylinder)
-- [ ] Solid/wireframe shading + depth buffer
-- [ ] Import/export (OBJ)
+- [ ] More primitives (UV sphere, cylinder, cone)
+- [ ] Import/export improvements (OBJ import, scene save)
+- [ ] Input handling (mouse/keyboard) for editor interaction
 
 ## Build & run
 
-Requires a Blood toolchain (see the Blood repo for setup; LLVM 18 is required by the reference toolchain).
+Requires a Blood toolchain (see [jkindrix/blood](https://github.com/jkindrix/blood)).
 
-```bash
+`ash
 # from src/
 blood build main.blood -o bloodstudio
 ./bloodstudio
-```
+`
 
-The demo renders a wireframe scene and writes `bloodstudio_frame.ppm`.
+Current demo renders a solid+wireframe scene and writes loodstudio_frame.ppm and loodstudio_scene.obj.
+
+> Note: the Win32 FFI bridge is staged in platform_win32.blood; full native window wiring depends on stable bridge/FFI support in the active toolchain.
 
 ## Project layout
 
-```
+`	ext
 src/
   main.blood            # desktop app entry point / app loop
   math.blood            # Vec3 + math helpers
   mesh.blood            # mesh data + primitives (verts/edges/faces)
   renderer.blood        # software rasterizer (wireframe + solid + depth) + PPM output
-  scene.blood           # simple scene/object composition
+  scene.blood           # scene/object composition
   export.blood          # OBJ export
   platform_win32.blood  # native desktop platform layer (Win32 target)
-```
+`
 
 ## License
 
