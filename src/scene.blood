@@ -1,0 +1,31 @@
+namespace bloodstudio.scene
+
+pub struct Object {
+    pub mesh: bloodstudio.mesh.Mesh,
+    pub position: bloodstudio.math.Vec3,
+    pub rotation_y: f64,
+    pub color: u32,
+    pub wireframe: bool,
+}
+
+pub struct Scene {
+    pub objects: Vec<Object>,
+}
+
+pub fn scene_new() -> Scene {
+    Scene { objects: Vec.new<Object>() }
+}
+
+pub fn scene_add(mut scene: Scene, move mesh: bloodstudio.mesh.Mesh, move position: bloodstudio.math.Vec3, rotation_y: f64, color: u32, wireframe: bool) {
+    scene.objects.push(Object {
+        mesh: mesh,
+        position: position,
+        rotation_y: rotation_y,
+        color: color,
+        wireframe: wireframe,
+    })
+}
+
+pub fn scene_object_count(scene: Scene) -> u64 {
+    scene.objects.len()
+}

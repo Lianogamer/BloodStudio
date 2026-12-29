@@ -1,0 +1,20 @@
+namespace bloodstudio.camera
+
+pub struct OrbitCamera {
+    pub target: bloodstudio.math.Vec3,
+    pub distance: f64,
+    pub yaw: f64,
+    pub pitch: f64,
+}
+
+pub fn orbit_camera_new(target: bloodstudio.math.Vec3, distance: f64, yaw: f64, pitch: f64) -> OrbitCamera {
+    OrbitCamera { target: target.clone(), distance: distance, yaw: yaw, pitch: pitch }
+}
+
+pub fn orbit_position(cam: OrbitCamera) -> bloodstudio.math.Vec3 {
+    let cos_pitch = cam.pitch.cos()
+    let x = cam.target.x + cam.distance * cos_pitch * cam.yaw.sin()
+    let y = cam.target.y + cam.distance * cam.pitch.sin()
+    let z = cam.target.z + cam.distance * cos_pitch * cam.yaw.cos()
+    bloodstudio.math.vec3(x, y, z)
+}
