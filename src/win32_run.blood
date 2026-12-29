@@ -1,0 +1,49 @@
+namespace bloodstudio.win32_run
+
+pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.IoError } {
+    // Minimal Win32 desktop loop (anomalyco/blood FFI).
+    // Uses predefined "STATIC" class to avoid WNDPROC registration callback.
+    let hinstance = bloodstudio.win32.Win32Api.get_module_handle(0u64)
+    let hwnd = bloodstudio.win32.Win32Api.create_window_ex(
+        0u32, 0u64, 0u64, 0x10CF0000u32,
+        100, 100, 960, 540,
+        0u64, 0u64, hinstance, 0u64
+    )
+    if hwnd != 0u64 {
+        let _ = bloodstudio.win32.Win32Api.show_window(hwnd, 1)
+        let _ = bloodstudio.win32.Win32Api.update_window(hwnd)
+    }
+
+    let w = 960
+    let h = 540
+    let fb = bloodstudio.renderer.fb_new(w, h)
+    let scene = bloodstudio.scene.scene_new()
+    bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("Cube", 2.0), bloodstudio.math.vec3(0.0, 1.0, 0.0), 0.0, 0x00D86A3Au32, false)
+    let cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0, 0.8, 0.0), 7.0, 0.7, 0.45)
+
+    let running = true
+    let frames = 0u64
+    while running && frames < 600u64 {
+        bloodstudio.renderer.fb_clear(mut fb, 0xFF11141Au32)
+        let cam_target = cam.target.clone()
+        let cam_pos = bloodstudio.camera.orbit_position(cam)
+        let cam3 = bloodstudio.renderer.Camera3D { pos: cam_pos, target: cam_target }
+        let obj = scene.objects.get(0u64) ?? bloodstudio.scene.Object {
+            mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+            position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true
+        }
+        bloodstudio.renderer.render_wireframe(mut fb, cam3, obj.mesh, obj.position, obj.rotation_y, obj.color)
+        bloodstudio.renderer.draw_crosshair(mut fb, 0x00FFD060u32)
+
+        // TODO: pass real BGRA+bmi pointers via std.Unsafe/ffi pointer interop
+        if hwnd != 0u64 {
+            bloodstudio.win32.present_frame(hwnd, w, h, 0u64, 0u64)
+        }
+
+        if bloodstudio.win32.key_down(0x1B) { running = false; }
+        bloodstudio.win32.Win32Api.sleep_ms(16u32)
+        frames = frames + 1u64
+    }
+
+    if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.destroy_window(hwnd); }
+}
