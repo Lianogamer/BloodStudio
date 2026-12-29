@@ -1,0 +1,17 @@
+namespace bloodstudio.keymap
+
+pub fn command_from_vk(vk: u32) -> bloodstudio.input.Command {
+    if vk == 0x25u32 { return bloodstudio.input.Command.OrbitLeft; }
+    if vk == 0x27u32 { return bloodstudio.input.Command.OrbitRight; }
+    if vk == 0x26u32 { return bloodstudio.input.Command.OrbitUp; }
+    if vk == 0x28u32 { return bloodstudio.input.Command.OrbitDown; }
+    if vk == 0x57u32 { return bloodstudio.input.Command.ZoomIn; }
+    if vk == 0x53u32 { return bloodstudio.input.Command.ZoomOut; }
+    if vk == 0x09u32 { return bloodstudio.input.Command.SelectNext; }
+    if vk == 0x47u32 { return bloodstudio.input.Command.ToggleGrid; }
+    if vk == 0x48u32 { return bloodstudio.input.Command.ToggleWireOverlay; }
+    if vk == 0x5Au32 { return bloodstudio.input.Command.ToggleSolid; }
+    if vk == 0x4Eu32 { return bloodstudio.input.Command.AddCube; }
+    if vk == 0x1Bu32 { return bloodstudio.input.Command.Quit; }
+    bloodstudio.input.Command.None
+}
