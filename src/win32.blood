@@ -25,6 +25,7 @@ pub extern service Win32Api {
         xSrc: i32, ySrc: i32, SrcWidth: i32, SrcHeight: i32,
         @ptr lpBits: [u8], @ptr lpbmi: [u8], iUsage: u32, rop: u32) -> i32 = "StretchDIBits"
     fn message_box(hWnd: u64, lpText: std.ffi.CStr, lpCaption: std.ffi.CStr, uType: u32) -> i32 = "MessageBoxA"
+    fn is_window(hWnd: u64) -> i32 = "IsWindow"
 }
 
 pub fn win32_window_new(hwnd: u64, width: i32, height: i32) -> Win32Window {

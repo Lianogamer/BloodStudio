@@ -101,6 +101,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.Io
         }
 
         if bloodstudio.win32.key_down(0x1B) { running = false; }
+        if hwnd != 0u64 && bloodstudio.win32.Win32Api.is_window(hwnd) == 0 { running = false; }
         bloodstudio.win32.Win32Api.sleep_ms(16u32)
         frames = frames + 1u64
         angle = angle + 0.02
