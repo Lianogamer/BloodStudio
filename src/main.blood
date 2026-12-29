@@ -12,27 +12,31 @@ mod input;
 mod viewport;
 mod present;
 
-fn render_frame(fb: &mut renderer.Framebuffer, cam: &renderer.Camera, sc: &scene.Scene, ed: &editor.EditorState) {
-    renderer.fb_clear(fb, 0x0011141Au32);
-    renderer.draw_grid(fb, cam, 12, 1.0, 0x002A333Du32);
+fn render_frame(vp: &mut viewport.Viewport, sc: &scene.Scene, ed: &editor.EditorState) {
+    renderer.fb_clear(&mut vp.fb, 0x0011141Au32);
+    if vp.show_grid {
+        renderer.draw_grid(&mut vp.fb, &vp.camera, 12, 1.0, 0x002A333Du32);
+    }
 
     let mut i: usize = 0;
     while i < sc.objects.len() {
         let obj = &sc.objects[i];
         let selected = editor.is_selected(ed, i as i32);
         if !obj.wireframe {
-            renderer.render_solid(fb, cam, &obj.mesh, obj.position, obj.rotation_y, obj.color);
-            let overlay = if selected { 0x00FFCC44u32 } else { 0x00F2F2F2u32 };
-            renderer.render_wireframe(fb, cam, &obj.mesh, obj.position, obj.rotation_y, overlay);
+            renderer.render_solid(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, obj.color);
+            if vp.show_wire_overlay || selected {
+                let overlay = if selected { 0x00FFCC44u32 } else { 0x00F2F2F2u32 };
+                renderer.render_wireframe(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, overlay);
+            }
         } else {
             let c = if selected { 0x00FFCC44u32 } else { obj.color };
-            renderer.render_wireframe(fb, cam, &obj.mesh, obj.position, obj.rotation_y, c);
+            renderer.render_wireframe(&mut vp.fb, &vp.camera, &obj.mesh, obj.position, obj.rotation_y, c);
         }
         i = i + 1;
     }
 }
 
-fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut editor.EditorState, sc: &mut scene.Scene) {
+fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut editor.EditorState, sc: &mut scene.Scene, vp: &mut viewport.Viewport) {
     let count = sc.objects.len() as i32;
     let sel = if ed.selected < 0 { 0usize } else { ed.selected as usize };
     match cmd {
@@ -50,6 +54,8 @@ fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut ed
         input.Command.MoveForward => { scene.scene_move_object(sc, sel, 0.0, 0.0, -0.25); }
         input.Command.MoveBack => { scene.scene_move_object(sc, sel, 0.0, 0.0, 0.25); }
         input.Command.RotateObject => { scene.scene_rotate_object_y(sc, sel, 0.2); }
+        input.Command.ToggleGrid => { vp.show_grid = !vp.show_grid; }
+        input.Command.ToggleWireOverlay => { vp.show_wire_overlay = !vp.show_wire_overlay; }
         input.Command.Quit => { ed.running = false; }
     }
 }
@@ -79,7 +85,6 @@ fn main() -> i32 {
     let mut ed = editor.editor_new();
     editor.select_next(&mut ed, sc.objects.len() as i32);
 
-    // Simulated desktop input commands (Win32 messages will map here later).
     let mut commands: Vec<input.Command> = Vec.new();
     commands.push(input.Command.OrbitRight);
     commands.push(input.Command.OrbitRight);
@@ -90,22 +95,19 @@ fn main() -> i32 {
 
     let mut ci: usize = 0;
     while ci < commands.len() {
-        apply_command(commands[ci], &mut orbit, &mut ed, &mut sc);
+        apply_command(commands[ci], &mut orbit, &mut ed, &mut sc, &mut vp);
         ci = ci + 1;
     }
 
     let cam_pos2 = camera.orbit_camera_position(&orbit);
     vp.camera = renderer.camera_look_at(cam_pos2, orbit.target);
 
-    // Desktop app loop: render frames into framebuffer (present via Win32 in platform layer).
     let mut frame: i32 = 0;
     let frame_count: i32 = 1;
     while frame < frame_count && ed.running {
-        render_frame(&mut vp.fb, &vp.camera, &sc, &ed);
+        render_frame(&mut vp, &sc, &ed);
 
-        // Prepare native desktop bitmap (BGRA) for Win32 StretchDIBits present.
         let bitmap = present.bitmap_from_framebuffer(&vp.fb);
-
         let ppm = renderer.fb_to_ppm(&vp.fb);
         let ok = file_write_string("bloodstudio_frame.ppm", ppm.as_str());
         if ok {

@@ -3,13 +3,22 @@ module bloodstudio.viewport;
 pub struct Viewport {
     pub width: i32,
     pub height: i32,
+    pub show_grid: bool,
+    pub show_wire_overlay: bool,
     pub fb: renderer.Framebuffer,
     pub camera: renderer.Camera,
 }
 
 pub fn viewport_new(width: i32, height: i32, cam: renderer.Camera) -> Viewport {
     let fb = renderer.fb_new(width, height);
-    Viewport { width: width, height: height, fb: fb, camera: cam }
+    Viewport {
+        width: width,
+        height: height,
+        show_grid: true,
+        show_wire_overlay: true,
+        fb: fb,
+        camera: cam,
+    }
 }
 
 pub fn viewport_resize(vp: &mut Viewport, width: i32, height: i32) {
