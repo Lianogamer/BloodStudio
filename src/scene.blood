@@ -1,0 +1,29 @@
+module bbs.scene;
+
+use crate.math.Vec3;
+use crate.mesh.Mesh;
+
+pub struct Object {
+    pub mesh: Mesh,
+    pub position: Vec3,
+    pub color: u32,
+    pub wireframe: bool,
+}
+
+pub struct Scene {
+    pub objects: Vec<Object>,
+}
+
+pub fn scene_new() -> Scene {
+    let objects: Vec<Object> = Vec.new();
+    Scene { objects: objects }
+}
+
+pub fn scene_add(scene: &mut Scene, mesh: Mesh, position: Vec3, color: u32, wireframe: bool) {
+    scene.objects.push(Object {
+        mesh: mesh,
+        position: position,
+        color: color,
+        wireframe: wireframe,
+    });
+}

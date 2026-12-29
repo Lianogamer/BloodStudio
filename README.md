@@ -18,9 +18,10 @@ This project is written **100% in [Blood](https://github.com/jkindrix/blood)** (
 ## Current status
 
 Early Blood scaffold:
-- Software wireframe renderer (framebuffer + Bresenham lines + grid)
+- Software renderer (framebuffer + depth buffer, Bresenham lines, flat-shaded solid triangles)
 - Minimal math (`Vec3`, dot/cross/normalize, trig helpers)
-- Mesh primitives (cube, plane)
+- Mesh primitives (cube, plane) with vertices/edges/faces
+- Simple scene/object composition
 - Headless demo render that writes `bbs_frame.ppm`
 
 ## Roadmap (short-term)
@@ -51,8 +52,9 @@ The demo renders a wireframe scene and writes `bbs_frame.ppm`.
 src/
   main.blood      # entry point / demo scene
   math.blood      # Vec3 + math helpers
-  mesh.blood      # mesh data + primitives
-  renderer.blood  # software rasterizer / wireframe + PPM output
+  mesh.blood      # mesh data + primitives (verts/edges/faces)
+  renderer.blood  # software rasterizer (wireframe + solid + depth) + PPM output
+  scene.blood     # simple scene/object composition
 ```
 
 ## License
