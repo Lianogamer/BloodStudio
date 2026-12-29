@@ -1,7 +1,5 @@
 module bbs.mesh;
 
-use crate.math.{Vec3, vec3};
-
 pub struct Face {
     pub a: u32,
     pub b: u32,
@@ -11,7 +9,7 @@ pub struct Face {
 /// Mesh data: vertices + edges (wireframe) + triangle faces (solid).
 pub struct Mesh {
     pub name: String,
-    pub vertices: Vec<Vec3>,
+    pub vertices: Vec<math.Vec3>,
     pub edges: Vec<(u32, u32)>,
     pub faces: Vec<Face>,
 }
@@ -24,20 +22,20 @@ fn name_from(s: &str) -> String {
 
 pub fn make_cube(name: &str, size: f64) -> Mesh {
     let s = size * 0.5;
-    let mut vertices: Vec<Vec3> = Vec.new();
-    vertices.push(vec3(0.0 - s, 0.0 - s, 0.0 - s)); // 0
-    vertices.push(vec3(s,        0.0 - s, 0.0 - s)); // 1
-    vertices.push(vec3(s,        s,        0.0 - s)); // 2
-    vertices.push(vec3(0.0 - s,  s,        0.0 - s)); // 3
-    vertices.push(vec3(0.0 - s, 0.0 - s,  s));        // 4
-    vertices.push(vec3(s,        0.0 - s,  s));        // 5
-    vertices.push(vec3(s,        s,         s));       // 6
-    vertices.push(vec3(0.0 - s,  s,         s));       // 7
+    let mut vertices: Vec<math.Vec3> = Vec.new();
+    vertices.push(math.vec3(0.0 - s, 0.0 - s, 0.0 - s)); // 0
+    vertices.push(math.vec3(s,        0.0 - s, 0.0 - s)); // 1
+    vertices.push(math.vec3(s,        s,        0.0 - s)); // 2
+    vertices.push(math.vec3(0.0 - s,  s,        0.0 - s)); // 3
+    vertices.push(math.vec3(0.0 - s, 0.0 - s,  s));        // 4
+    vertices.push(math.vec3(s,        0.0 - s,  s));        // 5
+    vertices.push(math.vec3(s,        s,         s));       // 6
+    vertices.push(math.vec3(0.0 - s,  s,         s));       // 7
 
     let mut edges: Vec<(u32, u32)> = Vec.new();
-    edges.push((0, 1)); edges.push((1, 2)); edges.push((2, 3)); edges.push((3, 0));
-    edges.push((4, 5)); edges.push((5, 6)); edges.push((6, 7)); edges.push((7, 4));
-    edges.push((0, 4)); edges.push((1, 5)); edges.push((2, 6)); edges.push((3, 7));
+    edges.push((0u32, 1u32)); edges.push((1u32, 2u32)); edges.push((2u32, 3u32)); edges.push((3u32, 0u32));
+    edges.push((4u32, 5u32)); edges.push((5u32, 6u32)); edges.push((6u32, 7u32)); edges.push((7u32, 4u32));
+    edges.push((0u32, 4u32)); edges.push((1u32, 5u32)); edges.push((2u32, 6u32)); edges.push((3u32, 7u32));
 
     let mut faces: Vec<Face> = Vec.new();
     // back (-Z)
@@ -58,14 +56,14 @@ pub fn make_cube(name: &str, size: f64) -> Mesh {
 
 pub fn make_plane(name: &str, size: f64) -> Mesh {
     let s = size * 0.5;
-    let mut vertices: Vec<Vec3> = Vec.new();
-    vertices.push(vec3(0.0 - s, 0.0, 0.0 - s));
-    vertices.push(vec3(s,        0.0, 0.0 - s));
-    vertices.push(vec3(s,        0.0, s));
-    vertices.push(vec3(0.0 - s,  0.0, s));
+    let mut vertices: Vec<math.Vec3> = Vec.new();
+    vertices.push(math.vec3(0.0 - s, 0.0, 0.0 - s));
+    vertices.push(math.vec3(s,        0.0, 0.0 - s));
+    vertices.push(math.vec3(s,        0.0, s));
+    vertices.push(math.vec3(0.0 - s,  0.0, s));
 
     let mut edges: Vec<(u32, u32)> = Vec.new();
-    edges.push((0, 1)); edges.push((1, 2)); edges.push((2, 3)); edges.push((3, 0));
+    edges.push((0u32, 1u32)); edges.push((1u32, 2u32)); edges.push((2u32, 3u32)); edges.push((3u32, 0u32));
 
     let mut faces: Vec<Face> = Vec.new();
     faces.push(Face { a: 0, b: 2, c: 1 });

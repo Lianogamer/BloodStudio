@@ -1,11 +1,9 @@
 module bbs.scene;
 
-use crate.math.Vec3;
-use crate.mesh.Mesh;
 
 pub struct Object {
-    pub mesh: Mesh,
-    pub position: Vec3,
+    pub mesh: mesh.Mesh,
+    pub position: math.Vec3,
     pub color: u32,
     pub wireframe: bool,
 }
@@ -19,7 +17,7 @@ pub fn scene_new() -> Scene {
     Scene { objects: objects }
 }
 
-pub fn scene_add(scene: &mut Scene, mesh: Mesh, position: Vec3, color: u32, wireframe: bool) {
+pub fn scene_add(scene: &mut Scene, mesh: mesh.Mesh, position: math.Vec3, color: u32, wireframe: bool) {
     scene.objects.push(Object {
         mesh: mesh,
         position: position,

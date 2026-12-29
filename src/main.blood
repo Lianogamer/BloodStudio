@@ -5,11 +5,6 @@ mod mesh;
 mod renderer;
 mod scene;
 
-use math.{vec3, cos_f64, sin_f64};
-use mesh.make_cube;
-use renderer.{fb_new, fb_clear, draw_grid, render_wireframe, render_solid, camera_look_at, fb_to_ppm};
-use scene.{scene_new, scene_add};
-
 fn main() -> i32 {
     println_str("BBS - Blender but small");
     println_str("Renderer: software solid+wireframe (Blood)");
@@ -17,40 +12,39 @@ fn main() -> i32 {
 
     let width: i32 = 1280;
     let height: i32 = 720;
-    let mut fb = fb_new(width, height);
-    fb_clear(&mut fb, 0x0011141Au32);
+    let mut fb = renderer.fb_new(width, height);
+    renderer.fb_clear(&mut fb, 0x0011141Au32);
 
     // Camera orbit.
     let angle: f64 = 0.75;
     let radius: f64 = 7.5;
-    let cam_x = cos_f64(angle) * radius;
-    let cam_z = sin_f64(angle) * radius;
-    let camera = camera_look_at(vec3(cam_x, 4.0, cam_z), vec3(0.0, 0.8, 0.0));
+    let cam_x = math.cos_f64(angle) * radius;
+    let cam_z = math.sin_f64(angle) * radius;
+    let camera = renderer.camera_look_at(math.vec3(cam_x, 4.0, cam_z), math.vec3(0.0, 0.8, 0.0));
 
     // Floor grid.
-    draw_grid(&mut fb, &camera, 12, 1.0, 0x002A333Du32);
+    renderer.draw_grid(&mut fb, &camera, 12, 1.0, 0x002A333Du32);
 
     // Scene.
-    let mut sc = scene_new();
-    scene_add(&mut sc, make_cube("Cube", 2.0), vec3(0.0, 1.0, 0.0), 0x00D86A3Au32, false);
-    scene_add(&mut sc, make_cube("Cube.001", 1.2), vec3(2.4, 0.6, -1.4), 0x004F8FD8u32, false);
-    scene_add(&mut sc, make_cube("Cube.002", 0.8), vec3(-2.0, 0.4, 1.6), 0x0070B86Au32, false);
+    let mut sc = scene.scene_new();
+    scene.scene_add(&mut sc, mesh.make_cube("Cube", 2.0), math.vec3(0.0, 1.0, 0.0), 0x00D86A3Au32, false);
+    scene.scene_add(&mut sc, mesh.make_cube("Cube.001", 1.2), math.vec3(2.4, 0.6, -1.4), 0x004F8FD8u32, false);
+    scene.scene_add(&mut sc, mesh.make_cube("Cube.002", 0.8), math.vec3(-2.0, 0.4, 1.6), 0x0070B86Au32, false);
 
-    // Render pass: solid then wireframe overlay for selected-like look.
+    // Render pass: solid then wireframe overlay.
     let mut i: usize = 0;
     while i < sc.objects.len() {
         let obj = &sc.objects[i];
         if !obj.wireframe {
-            render_solid(&mut fb, &camera, &obj.mesh, obj.position, obj.color);
-            // wire overlay for readability
-            render_wireframe(&mut fb, &camera, &obj.mesh, obj.position, 0x00F2F2F2u32);
+            renderer.render_solid(&mut fb, &camera, &obj.mesh, obj.position, obj.color);
+            renderer.render_wireframe(&mut fb, &camera, &obj.mesh, obj.position, 0x00F2F2F2u32);
         } else {
-            render_wireframe(&mut fb, &camera, &obj.mesh, obj.position, obj.color);
+            renderer.render_wireframe(&mut fb, &camera, &obj.mesh, obj.position, obj.color);
         }
         i = i + 1;
     }
 
-    let ppm = fb_to_ppm(&fb);
+    let ppm = renderer.fb_to_ppm(&fb);
     let path = "bbs_frame.ppm";
     let ok = file_write_string(path, ppm.as_str());
     if ok {
