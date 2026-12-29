@@ -77,6 +77,7 @@ fn apply_cmd(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut editor
         input.Command.ToolRotate => { ed.tool = editor.EditorTool.Rotate; }
         input.Command.FocusSelected => { orbit.target = sc.objects[sel].position; }
         input.Command.ResetCamera => { orbit.target = math.vec3(0.0, 0.8, 0.0); orbit.distance = 8.0; orbit.yaw = 0.75; orbit.pitch = 0.45; }
+        input.Command.DeleteSelected => { scene.scene_remove(sc, sel); let max = (sc.objects.len() as i32) - 1; if ed.selected > max { ed.selected = max; } if ed.selected < 0 { ed.selected = 0; } }
         input.Command.Quit => { ed.running = false; }
         _ => { }
     }

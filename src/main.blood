@@ -127,6 +127,13 @@ fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut ed
             ed.selected = best;
             println_str("Picked center object");
         }
+        input.Command.DeleteSelected => {
+            scene.scene_remove(sc, sel);
+            let max = (sc.objects.len() as i32) - 1;
+            if ed.selected > max { ed.selected = max; }
+            if ed.selected < 0 { ed.selected = 0; }
+            println_str("Deleted selected");
+        }
         input.Command.ImportObj => {
             let path = "import.obj";
             let src = file_read_to_string(path);

@@ -42,6 +42,33 @@ pub fn scene_toggle_wireframe(scene: &mut Scene, index: usize) {
     let current = scene.objects[index].wireframe;
     scene.objects[index].wireframe = !current;
 }
+
+pub fn scene_remove(scene: &mut Scene, index: usize) {
+    if scene.objects.len() <= 1 { return; }
+    if index >= scene.objects.len() { return; }
+    let mut out: Vec<Object> = Vec.new();
+    let mut i: usize = 0;
+    while i < scene.objects.len() {
+        if i != index {
+            let o = &scene.objects[i];
+            let mut name = String.new();
+            name.push_str(o.mesh.name.as_str());
+            let mut verts: Vec<math.Vec3> = Vec.new();
+            let mut vi: usize = 0;
+            while vi < o.mesh.vertices.len() { verts.push(o.mesh.vertices[vi]); vi = vi + 1; }
+            let mut edges: Vec<(u32,u32)> = Vec.new();
+            let mut ei: usize = 0;
+            while ei < o.mesh.edges.len() { edges.push(o.mesh.edges[ei]); ei = ei + 1; }
+            let mut faces: Vec<mesh.Face> = Vec.new();
+            let mut fi: usize = 0;
+            while fi < o.mesh.faces.len() { faces.push(o.mesh.faces[fi]); fi = fi + 1; }
+            let m = mesh.Mesh { name: name, vertices: verts, edges: edges, faces: faces };
+            out.push(Object { mesh: m, position: o.position, rotation_y: o.rotation_y, color: o.color, wireframe: o.wireframe });
+        }
+        i = i + 1;
+    }
+    scene.objects = out;
+}
 pub fn scene_total_faces(scene: &Scene) -> i32 {
     let mut total: i32 = 0;
     let mut i: usize = 0;
