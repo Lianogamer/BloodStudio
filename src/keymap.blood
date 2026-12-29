@@ -32,6 +32,11 @@ pub fn command_from_vk(vk: u32) -> input.Command {
     if vk == 0x56u32 { return input.Command.ToggleSnap; }
     if vk == 0x43u32 { return input.Command.ResetCamera; }
 
+    // 1/2/3 tools
+    if vk == 0x31u32 { return input.Command.ToolSelect; }
+    if vk == 0x32u32 { return input.Command.ToolMove; }
+    if vk == 0x33u32 { return input.Command.ToolRotate; }
+
     // ESC quit
     if vk == 0x1Bu32 { return input.Command.Quit; }
 

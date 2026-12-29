@@ -5,8 +5,15 @@ pub enum EditorMode {
     Edit,
 }
 
+pub enum EditorTool {
+    Select,
+    Move,
+    Rotate,
+}
+
 pub struct EditorState {
     pub mode: EditorMode,
+    pub tool: EditorTool,
     pub selected: i32,
     pub running: bool,
     pub snap_enabled: bool,
@@ -16,6 +23,7 @@ pub struct EditorState {
 pub fn editor_new() -> EditorState {
     EditorState {
         mode: EditorMode.Object,
+        tool: EditorTool.Select,
         selected: 0,
         running: true,
         snap_enabled: false,

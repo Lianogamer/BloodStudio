@@ -96,6 +96,9 @@ fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut ed
             orbit.target = p;
         }
         input.Command.ToggleSnap => { ed.snap_enabled = !ed.snap_enabled; }
+        input.Command.ToolSelect => { ed.tool = editor.EditorTool.Select; }
+        input.Command.ToolMove => { ed.tool = editor.EditorTool.Move; }
+        input.Command.ToolRotate => { ed.tool = editor.EditorTool.Rotate; }
         input.Command.SaveScene => {
             let bscene = export.scene_to_bscene(sc);
             let _ok = file_write_string("bloodstudio_scene.bscene", bscene.as_str());
@@ -211,6 +214,9 @@ fn main() -> i32 {
         oi = oi + 1;
     }
     println_str("=== Properties ===");
+    print_str("Tool: ");
+    let tool_name = match ed.tool { editor.EditorTool.Select => "Select", editor.EditorTool.Move => "Move", editor.EditorTool.Rotate => "Rotate" };
+    println_str(tool_name);
     let sel_obj = &sc.objects[ed.selected as usize];
     print_str("Name: "); println_str(sel_obj.mesh.name.as_str());
     print_str("Pos: ");
