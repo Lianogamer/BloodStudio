@@ -1,0 +1,20 @@
+namespace bloodstudio.editor
+
+pub enum Tool { Select, Move, Rotate }
+
+pub struct EditorState {
+    pub selected: i64,
+    pub running: bool,
+    pub snap_enabled: bool,
+    pub snap_size: f64,
+    pub tool: Tool,
+}
+
+pub fn editor_new() -> EditorState {
+    EditorState { selected: 0i64, running: true, snap_enabled: false, snap_size: 0.5, tool: Tool.Select }
+}
+
+pub fn select_next(mut ed: EditorState, count: i64) {
+    if count <= 0 { ed.selected = 0i64 - 1i64; return; }
+    ed.selected = (ed.selected + 1i64) % count
+}

@@ -1,0 +1,16 @@
+namespace bloodstudio.input
+
+pub enum Command {
+    None,
+    OrbitLeft, OrbitRight, OrbitUp, OrbitDown,
+    ZoomIn, ZoomOut,
+    SelectNext,
+    MoveLeft, MoveRight, MoveForward, MoveBack,
+    RotateObject,
+    ToggleGrid, ToggleWireOverlay, ToggleSolid,
+    AddCube, AddCone,
+    DuplicateSelected, DeleteSelected,
+    FocusSelected, ResetCamera,
+    SaveScene, LoadScene, Screenshot,
+    Quit,
+}
