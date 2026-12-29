@@ -66,6 +66,13 @@ fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut ed
             scene.scene_add(sc, mesh.make_cube(name.as_str(), 1.0), math.vec3(0.0, 0.5, 0.0), 0.0, 0x00C07AD8u32, false);
             ed.selected = idx;
         }
+        input.Command.AddCone => {
+            let idx = sc.objects.len() as i32;
+            let mut name = String.new();
+            name.push_str("Cone.new");
+            scene.scene_add(sc, mesh.make_cone(name.as_str(), 0.7, 1.6, 16), math.vec3(0.0, 0.8, 0.0), 0.0, 0x00E0C050u32, false);
+            ed.selected = idx;
+        }
         input.Command.ToggleWireframe => { scene.scene_toggle_wireframe(sc, sel); }
         input.Command.ResetCamera => { orbit.target = math.vec3(0.0, 0.8, 0.0); orbit.distance = 8.0; orbit.yaw = 0.75; orbit.pitch = 0.45; }
         input.Command.Quit => { ed.running = false; }
@@ -113,6 +120,7 @@ fn main() -> i32 {
     commands.push(input.Command.MoveRight);
     commands.push(input.Command.RotateObject);
     commands.push(input.Command.AddCube);
+    commands.push(input.Command.AddCone);
 
     let mut ci: usize = 0;
     while ci < commands.len() {
