@@ -1,107 +1,22 @@
 namespace bloodstudio.math
 
-pub struct Vec3 {
-    pub x: f64,
-    pub y: f64,
-    pub z: f64,
-}
+pub struct Vec3 { pub x: f64, pub y: f64, pub z: f64 }
 
-pub fn vec3(x: f64, y: f64, z: f64) -> Vec3 {
-    Vec3 { x: x, y: y, z: z }
-}
+pub fn vec3(x: f64, y: f64, z: f64) -> Vec3 { Vec3 { x: x, y: y, z: z } }
 
-pub fn v_add(a: Vec3, b: Vec3) -> Vec3 {
-    Vec3 { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }
-}
-
-pub fn v_sub(a: Vec3, b: Vec3) -> Vec3 {
-    Vec3 { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }
-}
-
-pub fn v_scale(v: Vec3, s: f64) -> Vec3 {
-    Vec3 { x: v.x * s, y: v.y * s, z: v.z * s }
-}
-
-pub fn v_dot(a: Vec3, b: Vec3) -> f64 {
-    a.x * b.x + a.y * b.y + a.z * b.z
-}
-
+pub fn v_add(a: Vec3, b: Vec3) -> Vec3 { vec3(a.x + b.x, a.y + b.y, a.z + b.z) }
+pub fn v_sub(a: Vec3, b: Vec3) -> Vec3 { vec3(a.x - b.x, a.y - b.y, a.z - b.z) }
+pub fn v_scale(a: Vec3, s: f64) -> Vec3 { vec3(a.x * s, a.y * s, a.z * s) }
+pub fn v_dot(a: Vec3, b: Vec3) -> f64 { a.x * b.x + a.y * b.y + a.z * b.z }
 pub fn v_cross(a: Vec3, b: Vec3) -> Vec3 {
-    Vec3 {
-        x: a.y * b.z - a.z * b.y,
-        y: a.z * b.x - a.x * b.z,
-        z: a.x * b.y - a.y * b.x,
-    }
+    vec3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x)
+}
+pub fn v_len(a: Vec3) -> f64 { v_dot(a, a).sqrt() }
+pub fn v_norm(a: Vec3) -> Vec3 {
+    let l = v_len(a)
+    if l <= 0.0000001 { vec3(0.0, 0.0, 0.0) } else { v_scale(a, 1.0 / l) }
 }
 
-pub fn v_length(v: Vec3) -> f64 {
-    sqrt_f64(v_dot(v, v))
-}
-
-pub fn v_normalize(v: Vec3) -> Vec3 {
-    let len = v_length(v);
-    if len > 0.0000001 {
-        v_scale(v, 1.0 / len)
-    } else {
-        v
-    }
-}
-
-// Newton's method sqrt for f64 (no stdlib float math dependency).
-pub fn sqrt_f64(x: f64) -> f64 {
-    if x <= 0.0 {
-        return 0.0;
-    }
-    let guess = x;
-    let i: i32 = 0;
-    while i < 20 {
-        guess = 0.5 * (guess + x / guess);
-        i = i + 1;
-    }
-    guess
-}
-
-pub fn abs_f64(x: f64) -> f64 {
-    if x < 0.0 { 0.0 - x } else { x }
-}
-
-// Taylor-series sin/cos (sufficient for renderer demo).
-pub fn sin_f64(x: f64) -> f64 {
-    // normalize to [-pi, pi]
-    let pi = 3.141592653589793;
-    let v = x;
-    while v > pi {
-        v = v - 2.0 * pi;
-    }
-    while v < 0.0 - pi {
-        v = v + 2.0 * pi;
-    }
-    let x2 = v * v;
-    let term = v;
-    let sum = v;
-    let n: i32 = 1;
-    while n < 10 {
-        let denom = ((2 * n) * (2 * n + 1)).to_f64();
-        term = (0.0 - term) * x2 / denom;
-        sum = sum + term;
-        n = n + 1;
-    }
-    sum
-}
-
-pub fn cos_f64(x: f64) -> f64 {
-    let pi = 3.141592653589793;
-    sin_f64(x + pi / 2.0)
-}
-
-pub fn rotate_y(v: Vec3, angle: f64) -> Vec3 {
-    let c = cos_f64(angle);
-    let s = sin_f64(angle);
-    Vec3 { x: v.x * c + v.z * s, y: v.y, z: (0.0 - v.x) * s + v.z * c }
-}
-
-pub fn rotate_x(v: Vec3, angle: f64) -> Vec3 {
-    let c = cos_f64(angle);
-    let s = sin_f64(angle);
-    Vec3 { x: v.x, y: v.y * c - v.z * s, z: v.y * s + v.z * c }
+pub fn clamp_f64(v: f64, lo: f64, hi: f64) -> f64 {
+    if v < lo { lo } else if v > hi { hi } else { v }
 }

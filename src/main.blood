@@ -1,21 +1,6 @@
 namespace bloodstudio
 
-struct Vec3 { x: f64, y: f64, z: f64 }
-struct Camera { pos: Vec3, target: Vec3 }
-
-fn v3(x: f64, y: f64, z: f64) -> Vec3 { Vec3 { x: x, y: y, z: z } }
-fn v_add(a: Vec3, b: Vec3) -> Vec3 { v3(a.x + b.x, a.y + b.y, a.z + b.z) }
-fn v_sub(a: Vec3, b: Vec3) -> Vec3 { v3(a.x - b.x, a.y - b.y, a.z - b.z) }
-fn v_dot(a: Vec3, b: Vec3) -> f64 { a.x * b.x + a.y * b.y + a.z * b.z }
-fn v_cross(a: Vec3, b: Vec3) -> Vec3 {
-    v3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x)
-}
-fn v_scale(a: Vec3, s: f64) -> Vec3 { v3(a.x * s, a.y * s, a.z * s) }
-fn v_len(a: Vec3) -> f64 { (v_dot(a, a)).sqrt() }
-fn v_norm(a: Vec3) -> Vec3 {
-    let l = v_len(a)
-    if l <= 0.0000001 { v3(0.0, 0.0, 0.0) } else { v_scale(a, 1.0 / l) }
-}
+struct Camera { pos: bloodstudio.math.Vec3, target: bloodstudio.math.Vec3 }
 
 fn clamp_i32(v: i32, lo: i32, hi: i32) -> i32 {
     if v < lo { lo } else if v > hi { hi } else { v }
@@ -47,14 +32,14 @@ fn draw_line(mut pixels: Vec<u32>, w: i32, h: i32, x0: i32, y0: i32, x1: i32, y1
     }
 }
 
-fn project(v: Vec3, cam: Camera, w: i32, h: i32) -> Option<(i32, i32)> {
-    let forward = v_norm(v_sub(cam.target, cam.pos))
-    let right = v_norm(v_cross(forward, v3(0.0, 1.0, 0.0)))
-    let up = v_cross(right, forward)
-    let rel = v_sub(v, cam.pos)
-    let cx = v_dot(rel, right)
-    let cy = v_dot(rel, up)
-    let cz = v_dot(rel, forward)
+fn project(v: bloodstudio.math.Vec3, cam: Camera, w: i32, h: i32) -> Option<(i32, i32)> {
+    let forward = bloodstudio.math.v_norm(bloodstudio.math.v_sub(cam.target, cam.pos))
+    let right = bloodstudio.math.v_norm(bloodstudio.math.v_cross(forward, bloodstudio.math.vec3(0.0, 1.0, 0.0)))
+    let up = bloodstudio.math.v_cross(right, forward)
+    let rel = bloodstudio.math.v_sub(v, cam.pos)
+    let cx = bloodstudio.math.v_dot(rel, right)
+    let cy = bloodstudio.math.v_dot(rel, up)
+    let cz = bloodstudio.math.v_dot(rel, forward)
     if cz <= 0.1 { return .None }
     let aspect = w.to_f64() / h.to_f64()
     let f = 1.2
@@ -93,13 +78,12 @@ pub fn main() fails { std.sys.IoError } {
         let w = 640
         let h = 360
         let pixels = Vec.filled<u32>((w * h).to_u64(), 0x0011141Au32)
-        let cam = Camera { pos: v3(4.0, 3.0, 6.0), target: v3(0.0, 0.8, 0.0) }
+        let cam = Camera { pos: bloodstudio.math.vec3(4.0, 3.0, 6.0), target: bloodstudio.math.vec3(0.0, 0.8, 0.0) }
 
-        // cube
         let s = 1.0
         let pts = [
-            v3(0.0 - s, 0.0, 0.0 - s), v3(s, 0.0, 0.0 - s), v3(s, 0.0, s), v3(0.0 - s, 0.0, s),
-            v3(0.0 - s, 2.0, 0.0 - s), v3(s, 2.0, 0.0 - s), v3(s, 2.0, s), v3(0.0 - s, 2.0, s)
+            bloodstudio.math.vec3(0.0 - s, 0.0, 0.0 - s), bloodstudio.math.vec3(s, 0.0, 0.0 - s), bloodstudio.math.vec3(s, 0.0, s), bloodstudio.math.vec3(0.0 - s, 0.0, s),
+            bloodstudio.math.vec3(0.0 - s, 2.0, 0.0 - s), bloodstudio.math.vec3(s, 2.0, 0.0 - s), bloodstudio.math.vec3(s, 2.0, s), bloodstudio.math.vec3(0.0 - s, 2.0, s)
         ]
         let edges = [
             (0u64,1u64),(1u64,2u64),(2u64,3u64),(3u64,0u64),
@@ -118,7 +102,6 @@ pub fn main() fails { std.sys.IoError } {
             i = i + 1
         }
 
-        // crosshair
         draw_line(mut pixels, w, h, w / 2 - 8, h / 2, w / 2 + 8, h / 2, 0x00FFD060u32)
         draw_line(mut pixels, w, h, w / 2, h / 2 - 8, w / 2, h / 2 + 8, 0x00FFD060u32)
 
