@@ -7,19 +7,23 @@ mod scene;
 mod export;
 mod platform_win32;
 mod camera;
+mod editor;
 
-fn render_frame(fb: &mut renderer.Framebuffer, cam: &renderer.Camera, sc: &scene.Scene) {
+fn render_frame(fb: &mut renderer.Framebuffer, cam: &renderer.Camera, sc: &scene.Scene, ed: &editor.EditorState) {
     renderer.fb_clear(fb, 0x0011141Au32);
     renderer.draw_grid(fb, cam, 12, 1.0, 0x002A333Du32);
 
     let mut i: usize = 0;
     while i < sc.objects.len() {
         let obj = &sc.objects[i];
+        let selected = editor.is_selected(ed, i as i32);
         if !obj.wireframe {
             renderer.render_solid(fb, cam, &obj.mesh, obj.position, obj.rotation_y, obj.color);
-            renderer.render_wireframe(fb, cam, &obj.mesh, obj.position, obj.rotation_y, 0x00F2F2F2u32);
+            let overlay = if selected { 0x00FFCC44u32 } else { 0x00F2F2F2u32 };
+            renderer.render_wireframe(fb, cam, &obj.mesh, obj.position, obj.rotation_y, overlay);
         } else {
-            renderer.render_wireframe(fb, cam, &obj.mesh, obj.position, obj.rotation_y, obj.color);
+            let c = if selected { 0x00FFCC44u32 } else { obj.color };
+            renderer.render_wireframe(fb, cam, &obj.mesh, obj.position, obj.rotation_y, c);
         }
         i = i + 1;
     }
@@ -50,11 +54,14 @@ fn main() -> i32 {
     scene.scene_add(&mut sc, mesh.make_cylinder("Cylinder", 0.7, 1.8, 16), math.vec3(2.6, 0.9, -1.2), 0.1, 0x004F8FD8u32, false);
     scene.scene_add(&mut sc, mesh.make_uv_sphere("Sphere", 0.8, 16, 10), math.vec3(-2.1, 0.8, 1.5), 0.0, 0x0070B86Au32, false);
 
+    let mut ed = editor.editor_new();
+    editor.select_next(&mut ed, sc.objects.len() as i32); // select first object
+
     // Desktop app loop: render frames into framebuffer (present via Win32 in platform layer).
     let mut frame: i32 = 0;
     let frame_count: i32 = 1;
     while frame < frame_count {
-        render_frame(&mut fb, &cam, &sc);
+        render_frame(&mut fb, &cam, &sc, &ed);
 
         let ppm = renderer.fb_to_ppm(&fb);
         let path = "bloodstudio_frame.ppm";
@@ -70,7 +77,8 @@ fn main() -> i32 {
         frame = frame + 1;
     }
 
-    let obj0 = &sc.objects[0];
+    let sel = ed.selected as usize;
+    let obj0 = &sc.objects[sel];
     let obj_text = export.mesh_to_obj(&obj0.mesh, obj0.position, obj0.rotation_y);
     let ok2 = file_write_string("bloodstudio_scene.obj", obj_text.as_str());
     if ok2 {
@@ -79,6 +87,8 @@ fn main() -> i32 {
 
     print_str("Objects: ");
     println_int(sc.objects.len() as i32);
+    print_str("Selected: ");
+    println_int(ed.selected);
     println_str("Done.");
     0
 }

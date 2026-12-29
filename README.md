@@ -24,6 +24,7 @@ Early Blood scaffold:
 - Mesh primitives: cube, plane, UV sphere, cylinder (vertices/edges/faces)
 - Scene/object composition with per-object transform (position + rotation)
 - Orbit camera helper
+- Basic editor state (object/edit mode, selection)
 - OBJ export (.obj)
 - Native platform layer stub for Win32 desktop target (platform_win32.blood)
 - Demo output: loodstudio_frame.ppm + loodstudio_scene.obj
@@ -62,6 +63,7 @@ src/
   renderer.blood        # software rasterizer (wireframe + solid + depth) + PPM output
   scene.blood           # scene/object composition
   camera.blood          # orbit camera helper
+  editor.blood          # editor state / selection
   export.blood          # OBJ export
   platform_win32.blood  # native desktop platform layer (Win32 target)
 `

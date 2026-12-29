@@ -1,0 +1,44 @@
+module bloodstudio.editor;
+
+pub enum EditorMode {
+    Object,
+    Edit,
+}
+
+pub struct EditorState {
+    pub mode: EditorMode,
+    pub selected: i32,
+    pub running: bool,
+}
+
+pub fn editor_new() -> EditorState {
+    EditorState {
+        mode: EditorMode.Object,
+        selected: 0,
+        running: true,
+    }
+}
+
+pub fn select_next(state: &mut EditorState, object_count: i32) {
+    if object_count <= 0 {
+        state.selected = -1;
+        return;
+    }
+    state.selected = (state.selected + 1) % object_count;
+}
+
+pub fn select_prev(state: &mut EditorState, object_count: i32) {
+    if object_count <= 0 {
+        state.selected = -1;
+        return;
+    }
+    let mut next = state.selected - 1;
+    if next < 0 {
+        next = object_count - 1;
+    }
+    state.selected = next;
+}
+
+pub fn is_selected(state: &EditorState, index: i32) -> bool {
+    state.selected == index
+}
