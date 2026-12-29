@@ -11,6 +11,7 @@ mod editor;
 mod input;
 mod viewport;
 mod present;
+mod app;
 
 fn render_frame(vp: &mut viewport.Viewport, sc: &scene.Scene, ed: &editor.EditorState) {
     renderer.fb_clear(&mut vp.fb, 0x0011141Au32);
@@ -100,6 +101,7 @@ fn main() -> i32 {
         li = li + 1;
     }
 
+    let mut app_state = app.app_new();
     let mut ed = editor.editor_new();
     editor.select_next(&mut ed, sc.objects.len() as i32);
 
@@ -121,9 +123,8 @@ fn main() -> i32 {
     let cam_pos2 = camera.orbit_camera_position(&orbit);
     vp.camera = renderer.camera_look_at(cam_pos2, orbit.target);
 
-    let mut frame: i32 = 0;
-    let frame_count: i32 = 1;
-    while frame < frame_count && ed.running {
+    let frame_limit: i32 = 1;
+    while app_state.frame_count < frame_limit && ed.running && app_state.running {
         render_frame(&mut vp, &sc, &ed);
 
         let bitmap = present.bitmap_from_framebuffer(&vp.fb);
@@ -138,7 +139,7 @@ fn main() -> i32 {
             return 1;
         }
 
-        frame = frame + 1;
+        app.app_tick(&mut app_state);
     }
 
     let scene_text = export.scene_to_obj(&sc);
