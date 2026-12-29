@@ -82,6 +82,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.Io
     let pitch: f64 = 0.45
     let dist: f64 = 7.0
     let selected: u64 = 0u64
+    let action_cooldown: i32 = 0
     while running && frames < 3600u64 {
         if bloodstudio.win32.key_down(0x25) { yaw = yaw - 0.03; }
         if bloodstudio.win32.key_down(0x27) { yaw = yaw + 0.03; }
@@ -89,8 +90,9 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.Io
         if bloodstudio.win32.key_down(0x28) { pitch = pitch - 0.02; }
         if bloodstudio.win32.key_down(0x57) { dist = dist - 0.1; }
         if bloodstudio.win32.key_down(0x53) { dist = dist + 0.1; }
-        if bloodstudio.win32.key_down(0x09) { selected = (selected + 1u64) % (if scene.objects.len() == 0u64 { 1u64 } else { scene.objects.len() }); }
-        if bloodstudio.win32.key_down(0x4E) { bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3(frames.to_f64() * 0.01, 0.5, 0.0), 0.0, 0x0070B86Au32, false); }
+        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x09) { selected = (selected + 1u64) % (if scene.objects.len() == 0u64 { 1u64 } else { scene.objects.len() }); action_cooldown = 12; }
+        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x4E) { bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3((selected.to_f64()) * 0.8, 0.5, 0.0), 0.0, 0x0070B86Au32, false); action_cooldown = 12; }
+        if action_cooldown > 0 { action_cooldown = action_cooldown - 1; }
         let pm = bloodstudio.win32.Win32Api.peek_message(msg.view_of(), hwnd, 0u32, 0u32, 1u32)
         if pm != 0 {
             let _ = bloodstudio.win32.Win32Api.translate_message(msg.view_of())
