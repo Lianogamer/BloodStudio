@@ -25,6 +25,7 @@ Early Blood scaffold:
 - Scene/object composition with per-object transform (position + rotation)
 - Orbit camera helper
 - Basic editor state (object/edit mode, selection)
+- Platform-agnostic input command layer (orbit/select/quit) for desktop event mapping
 - OBJ export (.obj)
 - Native platform layer stub for Win32 desktop target (platform_win32.blood)
 - Demo output: loodstudio_frame.ppm + loodstudio_scene.obj
@@ -64,6 +65,7 @@ src/
   scene.blood           # scene/object composition
   camera.blood          # orbit camera helper
   editor.blood          # editor state / selection
+  input.blood           # platform-agnostic desktop input commands
   export.blood          # OBJ export
   platform_win32.blood  # native desktop platform layer (Win32 target)
 `

@@ -8,6 +8,7 @@ mod export;
 mod platform_win32;
 mod camera;
 mod editor;
+mod input;
 
 fn render_frame(fb: &mut renderer.Framebuffer, cam: &renderer.Camera, sc: &scene.Scene, ed: &editor.EditorState) {
     renderer.fb_clear(fb, 0x0011141Au32);
@@ -29,6 +30,21 @@ fn render_frame(fb: &mut renderer.Framebuffer, cam: &renderer.Camera, sc: &scene
     }
 }
 
+fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut editor.EditorState, object_count: i32) {
+    match cmd {
+        input.Command.None => { }
+        input.Command.OrbitLeft => { camera.orbit_rotate_yaw(orbit, -0.12); }
+        input.Command.OrbitRight => { camera.orbit_rotate_yaw(orbit, 0.12); }
+        input.Command.OrbitUp => { camera.orbit_rotate_pitch(orbit, 0.08); }
+        input.Command.OrbitDown => { camera.orbit_rotate_pitch(orbit, -0.08); }
+        input.Command.ZoomIn => { camera.orbit_zoom(orbit, -0.5); }
+        input.Command.ZoomOut => { camera.orbit_zoom(orbit, 0.5); }
+        input.Command.SelectNext => { editor.select_next(ed, object_count); }
+        input.Command.SelectPrev => { editor.select_prev(ed, object_count); }
+        input.Command.Quit => { ed.running = false; }
+    }
+}
+
 fn main() -> i32 {
     let cfg = platform_win32.default_window_config();
 
@@ -45,9 +61,7 @@ fn main() -> i32 {
     let height: i32 = cfg.height;
     let mut fb = renderer.fb_new(width, height);
 
-    let orbit = camera.orbit_camera_new(math.vec3(0.0, 0.8, 0.0), 8.0, 0.75, 0.45);
-    let cam_pos = camera.orbit_camera_position(&orbit);
-    let cam = renderer.camera_look_at(cam_pos, orbit.target);
+    let mut orbit = camera.orbit_camera_new(math.vec3(0.0, 0.8, 0.0), 8.0, 0.75, 0.45);
 
     let mut sc = scene.scene_new();
     scene.scene_add(&mut sc, mesh.make_cube("Cube", 2.0), math.vec3(0.0, 1.0, 0.0), 0.35, 0x00D86A3Au32, false);
@@ -55,12 +69,28 @@ fn main() -> i32 {
     scene.scene_add(&mut sc, mesh.make_uv_sphere("Sphere", 0.8, 16, 10), math.vec3(-2.1, 0.8, 1.5), 0.0, 0x0070B86Au32, false);
 
     let mut ed = editor.editor_new();
-    editor.select_next(&mut ed, sc.objects.len() as i32); // select first object
+    editor.select_next(&mut ed, sc.objects.len() as i32); // select Cube
+
+    // Simulated desktop input commands (Win32 messages will map here later).
+    let mut commands: Vec<input.Command> = Vec.new();
+    commands.push(input.Command.OrbitRight);
+    commands.push(input.Command.OrbitRight);
+    commands.push(input.Command.OrbitUp);
+    commands.push(input.Command.SelectNext);
+
+    let mut ci: usize = 0;
+    while ci < commands.len() {
+        apply_command(commands[ci], &mut orbit, &mut ed, sc.objects.len() as i32);
+        ci = ci + 1;
+    }
+
+    let cam_pos = camera.orbit_camera_position(&orbit);
+    let cam = renderer.camera_look_at(cam_pos, orbit.target);
 
     // Desktop app loop: render frames into framebuffer (present via Win32 in platform layer).
     let mut frame: i32 = 0;
     let frame_count: i32 = 1;
-    while frame < frame_count {
+    while frame < frame_count && ed.running {
         render_frame(&mut fb, &cam, &sc, &ed);
 
         let ppm = renderer.fb_to_ppm(&fb);

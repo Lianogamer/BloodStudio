@@ -1,0 +1,29 @@
+module bloodstudio.input;
+
+pub enum Command {
+    None,
+    OrbitLeft,
+    OrbitRight,
+    OrbitUp,
+    OrbitDown,
+    ZoomIn,
+    ZoomOut,
+    SelectNext,
+    SelectPrev,
+    Quit,
+}
+
+pub fn command_name(cmd: Command) -> &'static str {
+    match cmd {
+        Command.None => "none",
+        Command.OrbitLeft => "orbit_left",
+        Command.OrbitRight => "orbit_right",
+        Command.OrbitUp => "orbit_up",
+        Command.OrbitDown => "orbit_down",
+        Command.ZoomIn => "zoom_in",
+        Command.ZoomOut => "zoom_out",
+        Command.SelectNext => "select_next",
+        Command.SelectPrev => "select_prev",
+        Command.Quit => "quit",
+    }
+}
