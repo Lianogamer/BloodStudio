@@ -85,12 +85,8 @@ fn apply_command(cmd: input.Command, orbit: &mut camera.OrbitCamera, ed: &mut ed
             ed.selected = idx;
         }
         input.Command.DuplicateSelected => {
-            let src = &sc.objects[sel];
-            let p = src.position;
-            let np = math.vec3(p.x + 1.0, p.y, p.z);
-            let idx = sc.objects.len() as i32;
-            scene.scene_add(sc, mesh.make_cube("Duplicate", 1.0), np, src.rotation_y, src.color, src.wireframe);
-            ed.selected = idx;
+            let idx = scene.scene_duplicate_object(sc, sel);
+            if idx >= 0 { ed.selected = idx; }
         }
         input.Command.FocusSelected => {
             let p = sc.objects[sel].position;

@@ -88,3 +88,24 @@ pub fn scene_total_vertices(scene: &Scene) -> i32 {
     }
     total
 }
+pub fn scene_duplicate_object(scene: &mut Scene, index: usize) -> i32 {
+    if index >= scene.objects.len() { return 0 - 1; }
+    let o = &scene.objects[index];
+    let mut name = String.new();
+    name.push_str(o.mesh.name.as_str());
+    name.push_str(".dup");
+    let mut verts: Vec<math.Vec3> = Vec.new();
+    let mut vi: usize = 0;
+    while vi < o.mesh.vertices.len() { verts.push(o.mesh.vertices[vi]); vi = vi + 1; }
+    let mut edges: Vec<(u32,u32)> = Vec.new();
+    let mut ei: usize = 0;
+    while ei < o.mesh.edges.len() { edges.push(o.mesh.edges[ei]); ei = ei + 1; }
+    let mut faces: Vec<mesh.Face> = Vec.new();
+    let mut fi: usize = 0;
+    while fi < o.mesh.faces.len() { faces.push(o.mesh.faces[fi]); fi = fi + 1; }
+    let m = mesh.Mesh { name: name, vertices: verts, edges: edges, faces: faces };
+    let p = o.position;
+    let np = math.vec3(p.x + 1.0, p.y, p.z);
+    scene.objects.push(Object { mesh: m, position: np, rotation_y: o.rotation_y, color: o.color, wireframe: o.wireframe });
+    (scene.objects.len() as i32) - 1
+}
