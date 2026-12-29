@@ -1,5 +1,8 @@
 Package {
     name: "bloodstudio"
     entry: "bloodstudio.main"
-    ffi: Ffi { symbols: ["GetModuleHandleA", "CreateWindowExA", "ShowWindow", "UpdateWindow", "PeekMessageA", "TranslateMessage", "DispatchMessageA", "DefWindowProcA", "DestroyWindow", "GetDC", "ReleaseDC", "GetAsyncKeyState", "Sleep", "StretchDIBits", "MessageBoxA"] }
+    ffi: Ffi {
+        symbols: ["GetModuleHandleA", "CreateWindowExA", "ShowWindow", "UpdateWindow", "DestroyWindow", "GetDC", "ReleaseDC", "PeekMessageA", "TranslateMessage", "DispatchMessageA", "Sleep", "GetAsyncKeyState", "StretchDIBits", "MessageBoxA"]
+        windows: Link { libs: ["user32", "gdi32", "kernel32"] }
+    }
 }

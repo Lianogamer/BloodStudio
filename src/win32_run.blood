@@ -55,11 +55,9 @@ fn fb_to_bgra(fb: bloodstudio.renderer.Framebuffer) -> Vec<u8> {
 }
 
 pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api } fails { std.sys.IoError } {
-    let class_name = cstr_static()
-    let title = cstr_title()
     let hinstance = bloodstudio.win32.Win32Api.get_module_handle(0u64)
     let hwnd = bloodstudio.win32.Win32Api.create_window_ex(
-        0u32, class_name.view_of(), title.view_of(), 0x10CF0000u32,
+        0u32, c"STATIC", c"BloodStudio", 0x10CF0000u32,
         100, 100, 960, 540,
         0u64, 0u64, hinstance, 0u64
     )
