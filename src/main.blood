@@ -156,6 +156,8 @@ fn main() -> i32 {
     println_int(scene.scene_total_faces(&sc));
     print_str("Selected: ");
     println_int(ed.selected);
+    print_str("Frames: ");
+    println_int(app_state.frame_count);
     println_str("Done.");
     0
 }

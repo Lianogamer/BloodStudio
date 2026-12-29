@@ -61,6 +61,7 @@ Current demo renders a solid+wireframe scene and writes loodstudio_frame.ppm an
 `	ext
 src/
   main.blood            # desktop app entry point / app loop
+  app.blood             # app lifecycle state
   math.blood            # Vec3 + math helpers
   mesh.blood            # mesh data + primitives (verts/edges/faces)
   renderer.blood        # software rasterizer (wireframe + solid + depth) + PPM output
