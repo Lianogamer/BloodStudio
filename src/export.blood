@@ -127,3 +127,29 @@ pub fn scene_to_obj(sc: &scene.Scene) -> String {
     }
     out
 }
+pub fn scene_to_bscene(sc: &scene.Scene) -> String {
+    let mut out = String.new();
+    out.push_str("BSCENE 1\n");
+    let mut i: usize = 0;
+    while i < sc.objects.len() {
+        let obj = &sc.objects[i];
+        out.push_str("object ");
+        out.push_str(obj.mesh.name.as_str());
+        out.push_str("\n");
+        out.push_str("pos ");
+        push_f64(&mut out, obj.position.x); out.push_str(" ");
+        push_f64(&mut out, obj.position.y); out.push_str(" ");
+        push_f64(&mut out, obj.position.z); out.push_str("\n");
+        out.push_str("rot_y ");
+        push_f64(&mut out, obj.rotation_y); out.push_str("\n");
+        out.push_str("color ");
+        push_u32_local(&mut out, obj.color); out.push_str("\n");
+        out.push_str("verts ");
+        push_i32_local(&mut out, obj.mesh.vertices.len() as i32); out.push_str("\n");
+        out.push_str("faces ");
+        push_i32_local(&mut out, obj.mesh.faces.len() as i32); out.push_str("\n");
+        out.push_str("end\n");
+        i = i + 1;
+    }
+    out
+}

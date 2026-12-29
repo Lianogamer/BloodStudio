@@ -184,6 +184,12 @@ fn main() -> i32 {
         println_str("Wrote OBJ: bloodstudio_scene.obj");
     }
 
+    let bscene = export.scene_to_bscene(&sc);
+    let ok3 = file_write_string("bloodstudio_scene.bscene", bscene.as_str());
+    if ok3 {
+        println_str("Wrote scene: bloodstudio_scene.bscene");
+    }
+
     print_str("Objects: ");
     println_int(sc.objects.len() as i32);
     print_str("Vertices: ");
