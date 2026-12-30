@@ -197,6 +197,12 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
 
     let w = 960
     let h = 540
+    if hwnd != 0u64 {
+        let sz = bloodstudio.win32.get_client_size(hwnd)
+        let cw = sz.0
+        let ch = sz.1
+        if cw > 0 && ch > 0 { w = cw; h = ch; }
+    }
     let fb = bloodstudio.renderer.fb_new(w, h)
     let scene = bloodstudio.scene.scene_new()
     bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("Cube", 2.0), bloodstudio.math.vec3(0.0, 1.0, 0.0), 0.0, 0x00D86A3Au32, false)

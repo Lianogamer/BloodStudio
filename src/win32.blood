@@ -25,6 +25,7 @@ pub extern service Win32Api {
     fn get_foreground_window() -> u64 = "GetForegroundWindow"
     fn get_dc(hWnd: u64) -> u64 = "GetDC"
     fn release_dc(hWnd: u64, hDC: u64) -> i32 = "ReleaseDC"
+    fn get_client_rect(hWnd: u64, @ptr lpRect: [u8]) -> i32 = "GetClientRect"
     fn peek_message(@ptr lpMsg: [u8], hWnd: u64, wMsgFilterMin: u32, wMsgFilterMax: u32, wRemoveMsg: u32) -> i32 = "PeekMessageA"
     fn translate_message(@ptr lpMsg: [u8]) -> i32 = "TranslateMessage"
     fn dispatch_message(@ptr lpMsg: [u8]) -> i64 = "DispatchMessageA"
@@ -47,9 +48,23 @@ pub fn key_down(vk: i32) -> bool needs { std.Unsafe, Win32Api } {
     Win32Api.get_async_key_state(vk).to_i32() < 0
 }
 
-pub fn present_frame(hwnd: u64, w: i32, h: i32, pixels: [u8], bmi: [u8]) needs { std.Unsafe, Win32Api } {
+pub fn get_client_size(hwnd: u64) -> (i32, i32) needs { std.Unsafe, Win32Api } {
+    let rect: Vec<u8> = [0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8]
+    let _ = Win32Api.get_client_rect(hwnd, rect.view_of())
+    let dw = (rect.get(8) ?? 0u8).to_i32() | ((rect.get(9) ?? 0u8).to_i32() << 8) | ((rect.get(10) ?? 0u8).to_i32() << 16) | ((rect.get(11) ?? 0u8).to_i32() << 24)
+    let dh = (rect.get(12) ?? 0u8).to_i32() | ((rect.get(13) ?? 0u8).to_i32() << 8) | ((rect.get(14) ?? 0u8).to_i32() << 16) | ((rect.get(15) ?? 0u8).to_i32() << 24)
+    (dw, dh)
+}
+
+pub fn present_frame(hwnd: u64, src_w: i32, src_h: i32, pixels: [u8], bmi: [u8]) needs { std.Unsafe, Win32Api } {
     let hdc = Win32Api.get_dc(hwnd)
-    let _ = Win32Api.stretch_di_bits(hdc, 0, 0, w, h, 0, 0, w, h, pixels, bmi, 0u32, 0x00CC0020u32)
+    let rect: Vec<u8> = [0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8]
+    let _ = Win32Api.get_client_rect(hwnd, rect.view_of())
+    let dw = (rect.get(8) ?? 0u8).to_i32() | ((rect.get(9) ?? 0u8).to_i32() << 8) | ((rect.get(10) ?? 0u8).to_i32() << 16) | ((rect.get(11) ?? 0u8).to_i32() << 24)
+    let dh = (rect.get(12) ?? 0u8).to_i32() | ((rect.get(13) ?? 0u8).to_i32() << 8) | ((rect.get(14) ?? 0u8).to_i32() << 16) | ((rect.get(15) ?? 0u8).to_i32() << 24)
+    let dst_w = if dw > 0 { dw } else { src_w }
+    let dst_h = if dh > 0 { dh } else { src_h }
+    let _ = Win32Api.stretch_di_bits(hdc, 0, 0, dst_w, dst_h, 0, 0, src_w, src_h, pixels, bmi, 0u32, 0x00CC0020u32)
     let _ = Win32Api.release_dc(hwnd, hdc)
 }
 @export("BloodWndProc")
