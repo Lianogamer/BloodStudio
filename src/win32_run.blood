@@ -321,6 +321,12 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                         if src.len() > 0u64 { bloodstudio.import.parse_obj_into_scene(mut scene, src, "ImportedOBJ"); }
                     } else if my >= 6 && my < 28 && mx >= 310 && mx < 364 {
                         cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0,0.8,0.0), 7.0, 0.7, 0.45); yaw = 0.7; pitch = 0.45; dist = 7.0
+                    } else if my >= 6 && my < 28 && mx >= 370 && mx < 424 {
+                        let ni = bloodstudio.scene.scene_duplicate(mut scene, selected)
+                        if ni >= 0i64 { selected = ni.to_u64(); }
+                    } else if my >= 6 && my < 28 && mx >= 430 && mx < 484 {
+                        bloodstudio.scene.scene_remove(mut scene, selected)
+                        if selected >= scene.objects.len() && scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
                     } else if mx >= 6 && mx < 40 && my >= 44 && my < 72 {
                         // select tool (no-op, default)
                         let _ = 0i32
@@ -536,6 +542,8 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.fill_rect(mut fb, bx + 180, 6, 54, 22, 0xFF2E4E72u32)
         bloodstudio.renderer.fill_rect(mut fb, bx + 240, 6, 54, 22, 0xFF6A3E2Au32)
         bloodstudio.renderer.fill_rect(mut fb, bx + 300, 6, 54, 22, 0xFF3A3A3Au32)
+        bloodstudio.renderer.fill_rect(mut fb, bx + 360, 6, 54, 22, 0xFF4A6640u32) // dup
+        bloodstudio.renderer.fill_rect(mut fb, bx + 420, 6, 54, 22, 0xFF664040u32) // del
         // button icons (simple glyphs)
         bloodstudio.renderer.draw_rect_outline(mut fb, bx + 8, 10, 12, 12, 0xFFD7E2EEu32)   // grid
         bloodstudio.renderer.draw_rect_outline(mut fb, bx + 68, 10, 12, 12, 0xFFD7E2EEu32)  // snap
@@ -543,6 +551,8 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.fill_rect(mut fb, bx + 194, 11, 12, 12, 0xFFD7E2EEu32)          // save
         bloodstudio.renderer.fill_rect(mut fb, bx + 254, 11, 12, 12, 0xFFD7E2EEu32)          // import
         bloodstudio.renderer.draw_rect_outline(mut fb, bx + 314, 11, 12, 12, 0xFFD7E2EEu32)  // reset
+        bloodstudio.renderer.fill_rect(mut fb, bx + 374, 11, 10, 10, 0xFFD7E2EEu32)          // dup
+        bloodstudio.renderer.fill_rect(mut fb, bx + 434, 16, 12, 2, 0xFFD7E2EEu32)           // del
 
         // left tool rail
         bloodstudio.renderer.fill_rect(mut fb, 6, 44, 34, 28, 0xFF334155u32) // select
