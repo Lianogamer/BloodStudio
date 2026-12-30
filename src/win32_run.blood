@@ -71,6 +71,45 @@ fn fb_to_bgra(fb: bloodstudio.renderer.Framebuffer) -> Vec<u8> {
     out
 }
 
+fn push_u64_le(mut out: Vec<u8>, v: u64) {
+    push_u32_le(mut out, (v & 0xFFFFFFFFu64).to_u32())
+    push_u32_le(mut out, ((v >> 32) & 0xFFFFFFFFu64).to_u32())
+}
+
+fn cstr_bloodstudio_wnd() -> Vec<u8> {
+    let out = Vec.new<u8>()
+    // "BloodStudioWnd\0"
+    out.push(66u8); out.push(108u8); out.push(111u8); out.push(111u8); out.push(100u8)
+    out.push(83u8); out.push(116u8); out.push(117u8); out.push(100u8); out.push(105u8); out.push(111u8)
+    out.push(87u8); out.push(110u8); out.push(100u8); out.push(0u8)
+    out
+}
+
+fn register_bloodstudio_class(hinstance: u64) -> u16 needs { std.Unsafe, bloodstudio.win32.Win32Api } {
+    let user32 = bloodstudio.win32.Win32Api.load_library(c"user32.dll")
+    let wndproc = bloodstudio.win32.Win32Api.get_proc_address(user32, c"DefWindowProcA")
+    let name_bytes = cstr_bloodstudio_wnd()
+    let name_ptr = bloodstudio.win32.Win32Api.virtual_alloc(0u64, 64u64, 0x3000u32, 0x04u32)
+    if name_ptr != 0u64 {
+        bloodstudio.win32.Win32Api.rtl_move_memory(name_ptr, name_bytes.view_of(), name_bytes.len())
+    }
+
+    let wc = Vec.new<u8>()
+    push_u32_le(mut wc, 80u32)        // cbSize
+    push_u32_le(mut wc, 0x0003u32)    // style CS_HREDRAW|CS_VREDRAW
+    push_u64_le(mut wc, wndproc)       // lpfnWndProc
+    push_i32_le(mut wc, 0)             // cbClsExtra
+    push_i32_le(mut wc, 0)             // cbWndExtra
+    push_u64_le(mut wc, hinstance)     // hInstance
+    push_u64_le(mut wc, 0u64)          // hIcon
+    push_u64_le(mut wc, 0u64)          // hCursor
+    push_u64_le(mut wc, 0u64)          // hbrBackground
+    push_u64_le(mut wc, 0u64)          // lpszMenuName
+    push_u64_le(mut wc, name_ptr)      // lpszClassName
+    push_u64_le(mut wc, 0u64)          // hIconSm
+    bloodstudio.win32.Win32Api.register_class_ex(wc.view_of())
+}
+
 fn key_pressed(vk: u32, down_now: bool, was_down: bool) -> bool { down_now && !was_down }
 
 fn pick_object(scene: bloodstudio.scene.Scene, cam: bloodstudio.renderer.Camera3D, w: i32, h: i32, mx: i32, my: i32) -> u64 {
@@ -96,11 +135,20 @@ fn pick_object(scene: bloodstudio.scene.Scene, cam: bloodstudio.renderer.Camera3
 
 pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let hinstance = bloodstudio.win32.Win32Api.get_module_handle(0u64)
-    let hwnd = bloodstudio.win32.Win32Api.create_window_ex(
-        0u32, c"STATIC", c"BloodStudio", 0x10CF0000u32,
-        100, 100, 960, 540,
-        0u64, 0u64, hinstance, 0u64
-    )
+    let atom = register_bloodstudio_class(hinstance)
+    let hwnd = if atom != 0u16 {
+        bloodstudio.win32.Win32Api.create_window_ex(
+            0u32, c"BloodStudioWnd", c"BloodStudio", 0x10CF0000u32,
+            100, 100, 960, 540,
+            0u64, 0u64, hinstance, 0u64
+        )
+    } else {
+        bloodstudio.win32.Win32Api.create_window_ex(
+            0u32, c"STATIC", c"BloodStudio", 0x10CF0000u32,
+            100, 100, 960, 540,
+            0u64, 0u64, hinstance, 0u64
+        )
+    }
     if hwnd != 0u64 {
         let _ = bloodstudio.win32.Win32Api.show_window(hwnd, 1)
         let _ = bloodstudio.win32.Win32Api.update_window(hwnd)
