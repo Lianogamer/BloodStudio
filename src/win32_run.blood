@@ -364,19 +364,23 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         if key_pressed(0x4Fu32, o_down, prev_o) {
             let src = std.sys.Fs.read_text("import.obj")?
             bloodstudio.import.parse_obj_into_scene(mut scene, src, "ImportedOBJ")
+            if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - OBJ imported"); }
         }
         if key_pressed(0x74u32, f5_down, prev_f5) {
             let bscene = bloodstudio.export.scene_to_bscene(scene)
             std.sys.write_text("bloodstudio_scene.bscene", bscene)?
+            if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - BScene saved (F5)"); }
         }
         if key_pressed(0x75u32, f6_down, prev_f6) {
             let obj = bloodstudio.export.scene_to_obj(scene)
             std.sys.write_text("bloodstudio_scene.obj", obj)?
+            if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - OBJ exported (F6)"); }
         }
         if key_pressed(0x78u32, f9_down, prev_f9) {
             let src = std.sys.Fs.read_text("bloodstudio_scene.bscene")?
             scene = bloodstudio.import.parse_bscene(src)
             selected = 0u64
+            if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - BScene loaded (F9)"); }
         }
 
         prev_tab = tab_down; prev_n = n_down; prev_f = f_down; prev_c = c_down; prev_d = d_down; prev_del = del_down;
