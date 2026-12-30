@@ -22,6 +22,7 @@ pub extern service Win32Api {
     fn destroy_window(hWnd: u64) -> i32 = "DestroyWindow"
     fn is_window(hWnd: u64) -> i32 = "IsWindow"
     fn set_window_text(hWnd: u64, lpString: std.ffi.CStr) -> i32 = "SetWindowTextA"
+    fn get_foreground_window() -> u64 = "GetForegroundWindow"
     fn get_dc(hWnd: u64) -> u64 = "GetDC"
     fn release_dc(hWnd: u64, hDC: u64) -> i32 = "ReleaseDC"
     fn peek_message(@ptr lpMsg: [u8], hWnd: u64, wMsgFilterMin: u32, wMsgFilterMax: u32, wRemoveMsg: u32) -> i32 = "PeekMessageA"

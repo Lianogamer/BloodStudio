@@ -183,3 +183,127 @@ pub fn draw_axes(mut fb: Framebuffer, cam: Camera3D, size: f64) {
     if po.ok && py.ok { draw_line(mut fb, po.x, po.y, po.z, py.x, py.y, py.z, 0x0060D060u32); } // Y green
     if po.ok && pz.ok { draw_line(mut fb, po.x, po.y, po.z, pz.x, pz.y, pz.z, 0x006090D0u32); } // Z blue
 }
+fn edge_fn(ax: i32, ay: i32, bx: i32, by: i32, cx: i32, cy: i32) -> i64 {
+    ((cx - ax).to_i64() * (by - ay).to_i64()) - ((cy - ay).to_i64() * (bx - ax).to_i64())
+}
+
+pub fn fill_triangle(mut fb: Framebuffer, x0: i32, y0: i32, z0: i64, x1: i32, y1: i32, z1: i64, x2: i32, y2: i32, z2: i64, color: u32) {
+    let minx0 = if x0 < x1 { x0 } else { x1 }
+    let minx = if minx0 < x2 { minx0 } else { x2 }
+    let miny0 = if y0 < y1 { y0 } else { y1 }
+    let miny = if miny0 < y2 { miny0 } else { y2 }
+    let maxx0 = if x0 > x1 { x0 } else { x1 }
+    let maxx = if maxx0 > x2 { maxx0 } else { x2 }
+    let maxy0 = if y0 > y1 { y0 } else { y1 }
+    let maxy = if maxy0 > y2 { maxy0 } else { y2 }
+
+    let minx2 = if minx < 0 { 0 } else { minx }
+    let miny2 = if miny < 0 { 0 } else { miny }
+    let maxx2 = if maxx >= fb.width { fb.width - 1 } else { maxx }
+    let maxy2 = if maxy >= fb.height { fb.height - 1 } else { maxy }
+
+    let area = edge_fn(x0, y0, x1, y1, x2, y2)
+    if area == 0i64 { return; }
+
+    let py = miny2
+    while py <= maxy2 {
+        let px = minx2
+        while px <= maxx2 {
+            let w0 = edge_fn(x1, y1, x2, y2, px, py)
+            let w1 = edge_fn(x2, y2, x0, y0, px, py)
+            let w2 = edge_fn(x0, y0, x1, y1, px, py)
+            let inside = if area > 0i64 { w0 >= 0i64 && w1 >= 0i64 && w2 >= 0i64 } else { w0 <= 0i64 && w1 <= 0i64 && w2 <= 0i64 }
+            if inside {
+                // depth interpolate in i64 space
+                let z = (z0 * w0 + z1 * w1 + z2 * w2) / area
+                fb_put(mut fb, px, py, z, color)
+            }
+            px = px + 1
+        }
+        py = py + 1
+    }
+}
+
+fn shade_color(color: u32, factor: f64) -> u32 {
+    let r = (((color >> 16) & 255u32).to_f64() * factor).to_i32()
+    let g = (((color >> 8) & 255u32).to_f64() * factor).to_i32()
+    let b = ((color & 255u32).to_f64() * factor).to_i32()
+    let rr = if r < 0 { 0u32 } else if r > 255 { 255u32 } else { r.to_u32() }
+    let gg = if g < 0 { 0u32 } else if g > 255 { 255u32 } else { g.to_u32() }
+    let bb = if b < 0 { 0u32 } else if b > 255 { 255u32 } else { b.to_u32() }
+    0xFF000000u32 | (rr << 16) | (gg << 8) | bb
+}
+
+pub fn render_solid(mut fb: Framebuffer, cam: Camera3D, mesh: bloodstudio.mesh.Mesh, pos: bloodstudio.math.Vec3, rot_y: f64, color: u32) {
+    // draw filled faces
+    let fi = 0u64
+    while fi < mesh.faces.len() {
+        let f = mesh.faces.get(fi) ?? bloodstudio.mesh.Face { a: 0u32, b: 0u32, c: 0u32 }
+        let va = mesh.vertices.get(f.a.to_u64()) ?? bloodstudio.math.vec3(0.0,0.0,0.0)
+        let vb = mesh.vertices.get(f.b.to_u64()) ?? bloodstudio.math.vec3(0.0,0.0,0.0)
+        let vc = mesh.vertices.get(f.c.to_u64()) ?? bloodstudio.math.vec3(0.0,0.0,0.0)
+
+        let ra = rotate_y(va, rot_y)
+        let rb = rotate_y(vb, rot_y)
+        let rc = rotate_y(vc, rot_y)
+
+        let wa = bloodstudio.math.v_add(ra, pos)
+        let wb = bloodstudio.math.v_add(rb, pos)
+        let wc = bloodstudio.math.v_add(rc, pos)
+
+        // simple face shading from world normal
+        let n = bloodstudio.math.v_norm(bloodstudio.math.v_cross(bloodstudio.math.v_sub(wb, wa), bloodstudio.math.v_sub(wc, wa)))
+        let light = 0.35 + 0.65 * (if n.y < 0.0 { 0.0 - n.y } else { n.y * 0.3 + 0.2 })
+        let shaded = shade_color(color, if light > 1.0 { 1.0 } else { light })
+
+        let pa = project_point(wa, cam, fb.width, fb.height)
+        let pb = project_point(wb, cam, fb.width, fb.height)
+        let pc = project_point(wc, cam, fb.width, fb.height)
+        if pa.ok && pb.ok && pc.ok {
+            fill_triangle(mut fb, pa.x, pa.y, pa.z, pb.x, pb.y, pb.z, pc.x, pc.y, pc.z, shaded)
+        }
+        fi = fi + 1
+    }
+
+    // outline on top for readability
+    let i = 0u64
+    while i < mesh.edges.len() {
+        let e = mesh.edges.get(i) ?? (0u32, 0u32)
+        let va = mesh.vertices.get(e.0.to_u64()) ?? bloodstudio.math.vec3(0.0,0.0,0.0)
+        let vb = mesh.vertices.get(e.1.to_u64()) ?? bloodstudio.math.vec3(0.0,0.0,0.0)
+        let wa = bloodstudio.math.v_add(rotate_y(va, rot_y), pos)
+        let wb = bloodstudio.math.v_add(rotate_y(vb, rot_y), pos)
+        let pa = project_point(wa, cam, fb.width, fb.height)
+        let pb = project_point(wb, cam, fb.width, fb.height)
+        if pa.ok && pb.ok {
+            draw_line(mut fb, pa.x, pa.y, pa.z - 1i64, pb.x, pb.y, pb.z - 1i64, 0xFF202020u32)
+        }
+        i = i + 1
+    }
+}
+pub fn fill_rect(mut fb: Framebuffer, x: i32, y: i32, w: i32, h: i32, color: u32) {
+    let yy = 0
+    while yy < h {
+        let xx = 0
+        while xx < w {
+            fb_put(mut fb, x + xx, y + yy, 0i64, color)
+            xx = xx + 1
+        }
+        yy = yy + 1
+    }
+}
+
+pub fn draw_rect_outline(mut fb: Framebuffer, x: i32, y: i32, w: i32, h: i32, color: u32) {
+    let xx = 0
+    while xx < w {
+        fb_put(mut fb, x + xx, y, 0i64, color)
+        fb_put(mut fb, x + xx, y + h - 1, 0i64, color)
+        xx = xx + 1
+    }
+    let yy = 0
+    while yy < h {
+        fb_put(mut fb, x, y + yy, 0i64, color)
+        fb_put(mut fb, x + w - 1, y + yy, 0i64, color)
+        yy = yy + 1
+    }
+}
