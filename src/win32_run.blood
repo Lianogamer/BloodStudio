@@ -73,6 +73,27 @@ fn fb_to_bgra(fb: bloodstudio.renderer.Framebuffer) -> Vec<u8> {
 
 fn key_pressed(vk: u32, down_now: bool, was_down: bool) -> bool { down_now && !was_down }
 
+fn pick_object(scene: bloodstudio.scene.Scene, cam: bloodstudio.renderer.Camera3D, w: i32, h: i32, mx: i32, my: i32) -> u64 {
+    let best = 0u64
+    let best_d = 100000000.0
+    let i = 0u64
+    while i < scene.objects.len() {
+        let obj = scene.objects.get(i) ?? bloodstudio.scene.Object {
+            mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+            position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true
+        }
+        let p = bloodstudio.renderer.project_point(obj.position, cam, w, h)
+        if p.ok {
+            let dx = (p.x - mx).to_f64()
+            let dy = (p.y - my).to_f64()
+            let d = dx * dx + dy * dy
+            if d < best_d { best_d = d; best = i; }
+        }
+        i = i + 1
+    }
+    best
+}
+
 pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let hinstance = bloodstudio.win32.Win32Api.get_module_handle(0u64)
     let hwnd = bloodstudio.win32.Win32Api.create_window_ex(
@@ -179,6 +200,15 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                     let wp = read_u64_le(msg.view_of(), 16u64)
                     let delta = i16_from_u16(((wp >> 16) & 0xFFFFu64).to_u16())
                     if delta > 0 { dist = dist - 0.4; } else if delta < 0 { dist = dist + 0.4; }
+                } else if msg_id == 0x0201u32 {
+                    // WM_LBUTTONDOWN -> pick selection
+                    let lp = read_u64_le(msg.view_of(), 24u64)
+                    let mx = i16_from_u16((lp & 0xFFFFu64).to_u16())
+                    let my = i16_from_u16(((lp >> 16) & 0xFFFFu64).to_u16())
+                    let cam_pick = bloodstudio.camera.orbit_camera_new(cam.target.clone(), dist, yaw, pitch)
+                    let cam_pos_pick = bloodstudio.camera.orbit_position(cam_pick)
+                    let cam3_pick = bloodstudio.renderer.Camera3D { pos: cam_pos_pick, target: cam_pick.target }
+                    selected = pick_object(scene, cam3_pick, w, h, mx, my)
                 }
                 let _ = bloodstudio.win32.Win32Api.translate_message(msg.view_of())
                 let _ = bloodstudio.win32.Win32Api.dispatch_message(msg.view_of())
