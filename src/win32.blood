@@ -71,10 +71,12 @@ pub fn present_frame(hwnd: u64, src_w: i32, src_h: i32, pixels: [u8], bmi: [u8])
     let ox = (dst_w - draw_w) / 2
     let oy = (dst_h - draw_h) / 2
 
-    // clear bars with 1x1 black pixel
-    let black: Vec<u8> = [0u8, 0u8, 0u8, 0u8]
-    let black_bmi: Vec<u8> = [40u8,0u8,0u8,0u8, 1u8,0u8,0u8,0u8, 1u8,0u8,0u8,0u8, 1u8,0u8,32u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8]
-    let _ = Win32Api.stretch_di_bits(hdc, 0, 0, dst_w, dst_h, 0, 0, 1, 1, black.view_of(), black_bmi.view_of(), 0u32, 0x00CC0020u32)
+    if ox > 0 || oy > 0 {
+        // clear bars only when needed
+        let black: Vec<u8> = [0u8, 0u8, 0u8, 0u8]
+        let black_bmi: Vec<u8> = [40u8,0u8,0u8,0u8, 1u8,0u8,0u8,0u8, 1u8,0u8,0u8,0u8, 1u8,0u8,32u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8]
+        let _ = Win32Api.stretch_di_bits(hdc, 0, 0, dst_w, dst_h, 0, 0, 1, 1, black.view_of(), black_bmi.view_of(), 0u32, 0x00CC0020u32)
+    }
 
     let _ = Win32Api.stretch_di_bits(hdc, ox, oy, draw_w, draw_h, 0, 0, src_w, src_h, pixels, bmi, 0u32, 0x00CC0020u32)
     let _ = Win32Api.release_dc(hwnd, hdc)
@@ -92,6 +94,10 @@ pub fn blood_wnd_proc(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 {
                 // WM_DESTROY
                 Win32Api.post_quit_message(0)
                 return 0i64
+            }
+            if msg == 0x0014u32 {
+                // WM_ERASEBKGND - prevent flicker
+                return 1i64
             }
             return Win32Api.def_window_proc(hwnd, msg, wparam, lparam)
         }
