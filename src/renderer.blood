@@ -158,3 +158,15 @@ pub fn draw_grid(mut fb: Framebuffer, cam: Camera3D, half: i32, step: f64, color
         i = i + 1
     }
 }
+pub fn draw_selection_marker(mut fb: Framebuffer, cam: Camera3D, pos: bloodstudio.math.Vec3, color: u32) {
+    let p = project_point(pos, cam, fb.width, fb.height)
+    if p.ok {
+        let s = 6
+        let i = 0 - s
+        while i <= s {
+            fb_put(mut fb, p.x + i, p.y, p.z - 1i64, color)
+            fb_put(mut fb, p.x, p.y + i, p.z - 1i64, color)
+            i = i + 1
+        }
+    }
+}

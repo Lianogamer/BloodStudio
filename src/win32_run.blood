@@ -125,12 +125,31 @@ fn pick_object(scene: bloodstudio.scene.Scene, cam: bloodstudio.renderer.Camera3
             mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
             position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true
         }
-        let p = bloodstudio.renderer.project_point(obj.position, cam, w, h)
-        if p.ok {
-            let dx = (p.x - mx).to_f64()
-            let dy = (p.y - my).to_f64()
+        // score origin
+        let p0 = bloodstudio.renderer.project_point(obj.position, cam, w, h)
+        if p0.ok {
+            let dx = (p0.x - mx).to_f64()
+            let dy = (p0.y - my).to_f64()
             let d = dx * dx + dy * dy
             if d < best_d { best_d = d; best = i; }
+        }
+        // score mesh vertices (improves picking for offset/large meshes)
+        let vi = 0u64
+        while vi < obj.mesh.vertices.len() {
+            let v = obj.mesh.vertices.get(vi) ?? bloodstudio.math.vec3(0.0,0.0,0.0)
+            // rotate_y + translate (same as renderer)
+            let c = obj.rotation_y.cos()
+            let s = obj.rotation_y.sin()
+            let vr = bloodstudio.math.vec3(v.x * c + v.z * s, v.y, (0.0 - v.x) * s + v.z * c)
+            let wp = bloodstudio.math.v_add(vr, obj.position)
+            let pp = bloodstudio.renderer.project_point(wp, cam, w, h)
+            if pp.ok {
+                let dx = (pp.x - mx).to_f64()
+                let dy = (pp.y - my).to_f64()
+                let d = dx * dx + dy * dy
+                if d < best_d { best_d = d; best = i; }
+            }
+            vi = vi + 1
         }
         i = i + 1
     }
@@ -318,7 +337,8 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0,0.8,0.0), 7.0, 0.7, 0.45); yaw = 0.7; pitch = 0.45; dist = 7.0;
         }
         if key_pressed(0x44u32, d_down, prev_d) {
-            let _ = bloodstudio.scene.scene_duplicate(mut scene, selected);
+            let ni = bloodstudio.scene.scene_duplicate(mut scene, selected);
+            if ni >= 0i64 { selected = ni.to_u64(); }
         }
         if key_pressed(0x2Eu32, del_down, prev_del) {
             bloodstudio.scene.scene_remove(mut scene, selected)
@@ -375,6 +395,11 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.renderer.render_wireframe(mut fb, cam3, obj.mesh, obj.position, ry, col)
             oi = oi + 1
         }
+        let sel_obj = scene.objects.get(selected) ?? bloodstudio.scene.Object {
+            mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+            position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true
+        }
+        bloodstudio.renderer.draw_selection_marker(mut fb, cam3, sel_obj.position, 0x00FF8844u32)
         bloodstudio.renderer.draw_crosshair(mut fb, 0x00FFD060u32)
 
         let bgra = fb_to_bgra(fb)
