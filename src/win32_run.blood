@@ -246,6 +246,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     let mouse_rmb = false
     let mouse_last_x = 0
     let mouse_last_y = 0
+    let edit_mode = 0i32 // 0=move, 1=rotate
 
     while running && frames < 3600u64 {
         // Win32 message queue (event processing): WM_CLOSE/WM_DESTROY/WM_SIZE/WM_KEYDOWN
@@ -352,14 +353,16 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                             if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - Redo"); }
                         }
                     } else if mx >= 6 && mx < 40 && my >= 44 && my < 72 {
-                        // select tool (no-op, default)
-                        let _ = 0i32
+                        edit_mode = 0i32
                     } else if mx >= 6 && mx < 40 && my >= 78 && my < 106 {
-                        bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3((selected.to_f64()) * 0.8, 0.5, 0.0), 0.0, 0x0070B86Au32, false)
-                        if scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
+                        edit_mode = 1i32
                     } else if mx >= 6 && mx < 40 && my >= 112 && my < 140 {
                         let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }
                         cam = bloodstudio.camera.orbit_camera_new(o.position, dist, yaw, pitch)
+                    } else if mx >= 6 && mx < 40 && my >= 146 && my < 174 {
+                        undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
+                        bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3((selected.to_f64()) * 0.8, 0.5, 0.0), 0.0, 0x0070B86Au32, false)
+                        if scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
                     } else if mx >= (w - 220 + 8) && mx < (w - 8) && my >= 74 {
                         let insp_y_click = 74 + (if scene.objects.len() < 10u64 { scene.objects.len().to_i32() } else { 10 }) * 26 + 10
                         let iby = insp_y_click + 130
@@ -614,14 +617,14 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_text(mut fb, bx + 546, 13, "REDO", 0xFFE6EDF3u32)
 
         // left tool rail
-        bloodstudio.renderer.fill_rect(mut fb, 6, 44, 34, 28, 0xFF334155u32) // select
-        bloodstudio.renderer.fill_rect(mut fb, 6, 78, 34, 28, 0xFF2A313Au32) // add
+        bloodstudio.renderer.fill_rect(mut fb, 6, 44, 34, 28, if edit_mode == 0i32 { 0xFF3E5C76u32 } else { 0xFF2A313Au32 }) // move mode
+        bloodstudio.renderer.fill_rect(mut fb, 6, 78, 34, 28, if edit_mode == 1i32 { 0xFF6A4A2Au32 } else { 0xFF2A313Au32 }) // rotate mode
         bloodstudio.renderer.fill_rect(mut fb, 6, 112, 34, 28, 0xFF2A313Au32) // focus
-        bloodstudio.renderer.draw_rect_outline(mut fb, 14, 52, 10, 10, 0xFFE8EEF5u32)
-        bloodstudio.renderer.fill_rect(mut fb, 16, 91, 14, 2, 0xFFE8EEF5u32) // plus
-        bloodstudio.renderer.fill_rect(mut fb, 22, 85, 2, 14, 0xFFE8EEF5u32)
-        bloodstudio.renderer.fill_rect(mut fb, 14, 126, 14, 2, 0xFFE8EEF5u32) // focus cross
-        bloodstudio.renderer.fill_rect(mut fb, 20, 120, 2, 14, 0xFFE8EEF5u32)
+        bloodstudio.renderer.fill_rect(mut fb, 6, 146, 34, 28, 0xFF2E5A3Au32) // add
+        bloodstudio.renderer.draw_text(mut fb, 11, 54, "MOV", 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, 11, 88, "ROT", 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, 11, 122, "FOC", 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, 11, 156, "ADD", 0xFFE6EDF3u32)
 
         // right inspector panel / scene list
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF232A33u32)
@@ -687,11 +690,12 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_text(mut fb, 138, h - 15, "SNAP", 0xFF9FB3C8u32)
         let sel_wire2 = (scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }).wireframe
         bloodstudio.renderer.draw_text(mut fb, 176, h - 15, if sel_wire2 { "WIRE:ON" } else { "WIRE:OFF" }, 0xFF9FB3C8u32)
+        bloodstudio.renderer.draw_text(mut fb, 236, h - 15, if edit_mode == 0i32 { "MODE:MOVE" } else { "MODE:ROT" }, 0xFF8CC8FFu32)
         let scount = scene.objects.len()
         let si = 0u64
         while si < scount && si < 20u64 {
             let c = if si == selected { 0xFFFFCC66u32 } else { 0xFF6688AAu32 }
-            bloodstudio.renderer.fill_rect(mut fb, 236 + (si.to_i32() * 12), h - 15, 8, 8, c)
+            bloodstudio.renderer.fill_rect(mut fb, 304 + (si.to_i32() * 12), h - 15, 8, 8, c)
             si = si + 1
         }
         let sel_name = (scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("NONE",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }).mesh.name
