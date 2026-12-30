@@ -247,6 +247,10 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     let mouse_last_x = 0
     let mouse_last_y = 0
     let edit_mode = 0i32 // 0=move, 1=rotate
+    let mouse_lmb = false
+    let drag_obj = false
+    let drag_last_x = 0
+    let drag_last_y = 0
 
     while running && frames < 3600u64 {
         // Win32 message queue (event processing): WM_CLOSE/WM_DESTROY/WM_SIZE/WM_KEYDOWN
@@ -293,11 +297,29 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                     let lp = read_u64_le(msg.view_of(), 24u64)
                     let mx = i16_from_u16((lp & 0xFFFFu64).to_u16())
                     let my = i16_from_u16(((lp >> 16) & 0xFFFFu64).to_u16())
+                    let mdx = (mx - mouse_last_x).to_f64()
+                    let mdy = (my - mouse_last_y).to_f64()
                     if mouse_rmb {
-                        let dx = (mx - mouse_last_x).to_f64()
-                        let dy = (my - mouse_last_y).to_f64()
-                        yaw = yaw + dx * 0.01
-                        pitch = pitch - dy * 0.01
+                        yaw = yaw + mdx * 0.01
+                        pitch = pitch - mdy * 0.01
+                    }
+                    if mouse_lmb && drag_obj && !mouse_rmb {
+                        if edit_mode == 0i32 {
+                            let cy = yaw.cos()
+                            let sy = yaw.sin()
+                            let rx = cy
+                            let rz = sy
+                            let fx = 0.0 - sy
+                            let fz = cy
+                            let s = dist * 0.002
+                            let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }
+                            let nx = o.position.x + (rx * mdx * s) + (fx * (0.0 - mdy) * s)
+                            let nz = o.position.z + (rz * mdx * s) + (fz * (0.0 - mdy) * s)
+                            bloodstudio.scene.scene_set_pose(mut scene, selected, nx, o.position.y, nz, o.rotation_y)
+                        } else {
+                            let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }
+                            bloodstudio.scene.scene_set_pose(mut scene, selected, o.position.x, o.position.y, o.position.z, o.rotation_y + (mdx * 0.01))
+                        }
                     }
                     mouse_last_x = mx
                     mouse_last_y = my
@@ -389,8 +411,18 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                         let cam_pick = bloodstudio.camera.orbit_camera_new(cam.target.clone(), dist, yaw, pitch)
                         let cam_pos_pick = bloodstudio.camera.orbit_position(cam_pick)
                         let cam3_pick = bloodstudio.renderer.Camera3D { pos: cam_pos_pick, target: cam_pick.target }
-                        selected = pick_object(scene, cam3_pick, w, h, mx, my)
+                        let picked = pick_object(scene, cam3_pick, w, h, mx, my)
+                        selected = picked
+                        mouse_lmb = true
+                        drag_obj = true
+                        drag_last_x = mx
+                        drag_last_y = my
+                        undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
                     }
+                } else if msg_id == 0x0202u32 {
+                    // WM_LBUTTONUP
+                    mouse_lmb = false
+                    drag_obj = false
                 }
                 let _ = bloodstudio.win32.Win32Api.translate_message(msg.view_of())
                 let _ = bloodstudio.win32.Win32Api.dispatch_message(msg.view_of())

@@ -189,3 +189,26 @@ pub fn scene_clone(scene: Scene) -> Scene {
     }
     out
 }
+pub fn scene_set_pose(mut scene: Scene, index: u64, x: f64, y: f64, z: f64, ry: f64) {
+    if index >= scene.objects.len() { return; }
+    let out = Vec.new<Object>()
+    let i = 0u64
+    while i < scene.objects.len() {
+        let o = scene.objects.get(i) ?? Object {
+            mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+            position: bloodstudio.math.vec3(0.0,0.0,0.0),
+            rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true,
+        }
+        let pos = if i == index { bloodstudio.math.vec3(x, y, z) } else { bloodstudio.math.vec3(o.position.x, o.position.y, o.position.z) }
+        let rry = if i == index { ry } else { o.rotation_y }
+        out.push(Object {
+            mesh: bloodstudio.mesh.mesh_clone(o.mesh),
+            position: pos,
+            rotation_y: rry,
+            color: o.color,
+            wireframe: o.wireframe,
+        })
+        i = i + 1u64
+    }
+    scene.objects = out
+}
