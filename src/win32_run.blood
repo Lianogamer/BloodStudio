@@ -23,6 +23,19 @@ fn push_u16_le(mut out: Vec<u8>, v: u16) {
     out.push(((v >> 8) & 255u16).to_u8())
 }
 
+fn read_u32_le(buf: [u8], off: u64) -> u32 {
+    let b0 = buf[off].to_u32()
+    let b1 = buf[off + 1u64].to_u32()
+    let b2 = buf[off + 2u64].to_u32()
+    let b3 = buf[off + 3u64].to_u32()
+    b0 | (b1 << 8) | (b2 << 16) | (b3 << 24)
+}
+fn read_u64_le(buf: [u8], off: u64) -> u64 {
+    let lo = read_u32_le(buf, off).to_u64()
+    let hi = read_u32_le(buf, off + 4u64).to_u64()
+    lo | (hi << 32)
+}
+
 fn make_bmi_bytes(w: i32, h: i32) -> Vec<u8> {
     let out = Vec.new<u8>()
     push_u32_le(mut out, 40u32)
@@ -54,6 +67,8 @@ fn fb_to_bgra(fb: bloodstudio.renderer.Framebuffer) -> Vec<u8> {
     out
 }
 
+fn key_pressed(vk: u32, down_now: bool, was_down: bool) -> bool { down_now && !was_down }
+
 pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let hinstance = bloodstudio.win32.Win32Api.get_module_handle(0u64)
     let hwnd = bloodstudio.win32.Win32Api.create_window_ex(
@@ -75,7 +90,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     let cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0, 0.8, 0.0), 7.0, 0.7, 0.45)
     let bmi = make_bmi_bytes(w, h)
 
-    let msg = Vec.filled<u8>(64u64, 0u8)
+    let msg = Vec.filled<u8>(72u64, 0u8)
     let running = true
     let frames = 0u64
     let angle = 0.0
@@ -83,65 +98,145 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     let pitch: f64 = 0.45
     let dist: f64 = 7.0
     let selected: u64 = 0u64
-    let action_cooldown: i32 = 0
     let show_grid = true
+
+    // edge-detection state for key events (polled from async state per frame, event-driven actions on WM_KEYDOWN)
+    let prev_tab = false
+    let prev_n = false
+    let prev_f = false
+    let prev_c = false
+    let prev_d = false
+    let prev_del = false
+    let prev_g = false
+    let prev_o = false
+    let prev_f5 = false
+    let prev_f6 = false
+    let prev_f9 = false
+
     while running && frames < 3600u64 {
+        // Win32 message queue (event processing): WM_CLOSE/WM_DESTROY/WM_SIZE/WM_KEYDOWN
+        let keep_polling = true
+        while keep_polling {
+            let pm = bloodstudio.win32.Win32Api.peek_message(msg.view_of(), hwnd, 0u32, 0u32, 1u32) // PM_REMOVE
+            if pm != 0 {
+                let msg_id = read_u32_le(msg.view_of(), 8u64)
+                let wparam = read_u64_le(msg.view_of(), 16u64)
+                // WM_CLOSE=0x0010, WM_DESTROY=0x0002, WM_QUIT=0x0012, WM_SIZE=0x0005
+                if msg_id == 0x0010u32 {
+                    running = false
+                    let _ = bloodstudio.win32.Win32Api.destroy_window(hwnd)
+                } else if msg_id == 0x0002u32 {
+                    running = false
+                } else if msg_id == 0x0012u32 {
+                    running = false
+                } else if msg_id == 0x0005u32 {
+                    // resize: wParam has type, lParam has width/height (low/high word) - read from lParam field
+                    let lp = read_u64_le(msg.view_of(), 24u64)
+                    let new_w = (lp & 0xFFFFu64).to_i32()
+                    let new_h = ((lp >> 16) & 0xFFFFu64).to_i32()
+                    if new_w > 64 && new_h > 64 {
+                        w = new_w
+                        h = new_h
+                        fb = bloodstudio.renderer.fb_new(w, h)
+                        bmi = make_bmi_bytes(w, h)
+                    }
+                } else if msg_id == 0x0100u32 {
+                    // WM_KEYDOWN
+                    let vk = (wparam & 0xFFu64).to_u32()
+                    if vk == 0x1Bu32 { running = false; } // ESC
+                }
+                let _ = bloodstudio.win32.Win32Api.translate_message(msg.view_of())
+                let _ = bloodstudio.win32.Win32Api.dispatch_message(msg.view_of())
+            } else {
+                keep_polling = false
+            }
+        }
+
+        if hwnd != 0u64 && bloodstudio.win32.Win32Api.is_window(hwnd) == 0 { running = false; }
+        if !running { break; }
+
+        // continuous camera controls (hold)
         if bloodstudio.win32.key_down(0x25) { yaw = yaw - 0.03; }
         if bloodstudio.win32.key_down(0x27) { yaw = yaw + 0.03; }
         if bloodstudio.win32.key_down(0x26) { pitch = pitch + 0.02; }
         if bloodstudio.win32.key_down(0x28) { pitch = pitch - 0.02; }
         if bloodstudio.win32.key_down(0x57) { dist = dist - 0.1; }
         if bloodstudio.win32.key_down(0x53) { dist = dist + 0.1; }
-        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x09) { selected = (selected + 1u64) % (if scene.objects.len() == 0u64 { 1u64 } else { scene.objects.len() }); action_cooldown = 12; }
-        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x4E) { bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3((selected.to_f64()) * 0.8, 0.5, 0.0), 0.0, 0x0070B86Au32, false); action_cooldown = 12; }
-        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x46) { let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }; cam = bloodstudio.camera.orbit_camera_new(o.position, dist, yaw, pitch); action_cooldown = 12; }
-        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x43) { cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0,0.8,0.0), 7.0, 0.7, 0.45); yaw = 0.7; pitch = 0.45; dist = 7.0; action_cooldown = 12; }
-        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x47) { show_grid = !show_grid; action_cooldown = 12; }
-        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x4F) {
-            let src = std.sys.Fs.read_text("import.obj")?
-            let m = bloodstudio.import.parse_obj("ImportedOBJ", src)
-            bloodstudio.scene.scene_add(mut scene, m, bloodstudio.math.vec3(0.0,0.0,0.0), 0.0, 0x00A0A0A0u32, false)
-            action_cooldown = 20
+
+        // edge-triggered editor actions (no cooldown spam)
+        let tab_down = bloodstudio.win32.key_down(0x09)
+        let n_down = bloodstudio.win32.key_down(0x4E)
+        let f_down = bloodstudio.win32.key_down(0x46)
+        let c_down = bloodstudio.win32.key_down(0x43)
+        let d_down = bloodstudio.win32.key_down(0x44)
+        let del_down = bloodstudio.win32.key_down(0x2E)
+        let g_down = bloodstudio.win32.key_down(0x47)
+        let o_down = bloodstudio.win32.key_down(0x4F)
+        let f5_down = bloodstudio.win32.key_down(0x74)
+        let f6_down = bloodstudio.win32.key_down(0x75)
+        let f9_down = bloodstudio.win32.key_down(0x78)
+
+        if key_pressed(0x09u32, tab_down, prev_tab) {
+            selected = (selected + 1u64) % (if scene.objects.len() == 0u64 { 1u64 } else { scene.objects.len() });
         }
-        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x74) {
-            let bscene = bloodstudio.export.scene_to_bscene(scene)
-            std.sys.write_text("bloodstudio_scene.bscene", bscene)?
-            action_cooldown = 20
+        if key_pressed(0x4Eu32, n_down, prev_n) {
+            bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3((selected.to_f64()) * 0.8, 0.5, 0.0), 0.0, 0x0070B86Au32, false);
         }
-        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x75) {
-            let obj = bloodstudio.export.scene_to_obj(scene)
-            std.sys.write_text("bloodstudio_scene.obj", obj)?
-            action_cooldown = 20
+        if key_pressed(0x46u32, f_down, prev_f) {
+            let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true };
+            cam = bloodstudio.camera.orbit_camera_new(o.position, dist, yaw, pitch);
         }
-        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x78) {
-            let src = std.sys.Fs.read_text("bloodstudio_scene.bscene")?
-            scene = bloodstudio.import.parse_bscene(src)
-            selected = 0u64
-            action_cooldown = 20
+        if key_pressed(0x43u32, c_down, prev_c) {
+            cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0,0.8,0.0), 7.0, 0.7, 0.45); yaw = 0.7; pitch = 0.45; dist = 7.0;
         }
-        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x44) { let _ = bloodstudio.scene.scene_duplicate(mut scene, selected); action_cooldown = 12; }
-        if action_cooldown <= 0 && bloodstudio.win32.key_down(0x2E) {
+        if key_pressed(0x44u32, d_down, prev_d) {
+            let _ = bloodstudio.scene.scene_duplicate(mut scene, selected);
+        }
+        if key_pressed(0x2Eu32, del_down, prev_del) {
             bloodstudio.scene.scene_remove(mut scene, selected)
             if selected >= scene.objects.len() && scene.objects.len() > 0u64 {
                 selected = scene.objects.len() - 1u64
             }
-            action_cooldown = 12
         }
-        if action_cooldown > 0 { action_cooldown = action_cooldown - 1; }
-        let pm = bloodstudio.win32.Win32Api.peek_message(msg.view_of(), hwnd, 0u32, 0u32, 1u32)
-        if pm != 0 {
-            let _ = bloodstudio.win32.Win32Api.translate_message(msg.view_of())
-            let _ = bloodstudio.win32.Win32Api.dispatch_message(msg.view_of())
+        if key_pressed(0x47u32, g_down, prev_g) { show_grid = !show_grid; }
+        if key_pressed(0x4Fu32, o_down, prev_o) {
+            let src = std.sys.Fs.read_text("import.obj")?
+            let m = bloodstudio.import.parse_obj("ImportedOBJ", src)
+            bloodstudio.scene.scene_add(mut scene, m, bloodstudio.math.vec3(0.0,0.0,0.0), 0.0, 0x00A0A0A0u32, false)
         }
+        if key_pressed(0x74u32, f5_down, prev_f5) {
+            let bscene = bloodstudio.export.scene_to_bscene(scene)
+            std.sys.write_text("bloodstudio_scene.bscene", bscene)?
+        }
+        if key_pressed(0x75u32, f6_down, prev_f6) {
+            let obj = bloodstudio.export.scene_to_obj(scene)
+            std.sys.write_text("bloodstudio_scene.obj", obj)?
+        }
+        if key_pressed(0x78u32, f9_down, prev_f9) {
+            let src = std.sys.Fs.read_text("bloodstudio_scene.bscene")?
+            scene = bloodstudio.import.parse_bscene(src)
+            selected = 0u64
+        }
+
+        prev_tab = tab_down; prev_n = n_down; prev_f = f_down; prev_c = c_down; prev_d = d_down; prev_del = del_down;
+        prev_g = g_down; prev_o = o_down; prev_f5 = f5_down; prev_f6 = f6_down; prev_f9 = f9_down;
+
         bloodstudio.renderer.fb_clear(mut fb, 0xFF11141Au32)
         let cam2 = bloodstudio.camera.orbit_camera_new(cam.target.clone(), dist, yaw, pitch)
         let cam_pos = bloodstudio.camera.orbit_position(cam2)
         let cam3 = bloodstudio.renderer.Camera3D { pos: cam_pos, target: cam2.target }
-        let obj = scene.objects.get(selected) ?? bloodstudio.scene.Object {
-            mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
-            position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true
+        if show_grid { bloodstudio.renderer.draw_grid(mut fb, cam3, 10, 1.0, 0x002A333Du32); }
+        let oi = 0u64
+        while oi < scene.objects.len() {
+            let obj = scene.objects.get(oi) ?? bloodstudio.scene.Object {
+                mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+                position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true
+            }
+            let col = if oi == selected { 0x00FFCC44u32 } else { obj.color }
+            let ry = if oi == selected { angle } else { obj.rotation_y }
+            bloodstudio.renderer.render_wireframe(mut fb, cam3, obj.mesh, obj.position, ry, col)
+            oi = oi + 1
         }
-        bloodstudio.renderer.render_wireframe(mut fb, cam3, obj.mesh, obj.position, angle, obj.color)
         bloodstudio.renderer.draw_crosshair(mut fb, 0x00FFD060u32)
 
         let bgra = fb_to_bgra(fb)
@@ -149,12 +244,12 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.win32.present_frame(hwnd, w, h, bgra.view_of(), bmi.view_of())
         }
 
-        if bloodstudio.win32.key_down(0x1B) { running = false; }
-        if hwnd != 0u64 && bloodstudio.win32.Win32Api.is_window(hwnd) == 0 { running = false; }
         bloodstudio.win32.Win32Api.sleep_ms(16u32)
         frames = frames + 1u64
         angle = angle + 0.02
     }
 
-    if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.destroy_window(hwnd); }
+    if hwnd != 0u64 && bloodstudio.win32.Win32Api.is_window(hwnd) != 0 {
+        let _ = bloodstudio.win32.Win32Api.destroy_window(hwnd);
+    }
 }
