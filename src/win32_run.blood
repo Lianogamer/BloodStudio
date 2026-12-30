@@ -556,7 +556,8 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         let bx = 10
         bloodstudio.renderer.fill_rect(mut fb, bx, 6, 54, 22, if show_grid { 0xFF2F6A4Au32 } else { 0xFF2A3038u32 })
         bloodstudio.renderer.fill_rect(mut fb, bx + 60, 6, 54, 22, if snap { 0xFF7A5A22u32 } else { 0xFF2A3038u32 })
-        bloodstudio.renderer.fill_rect(mut fb, bx + 120, 6, 54, 22, 0xFF3A2F44u32)
+        let sel_wire = (scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }).wireframe
+        bloodstudio.renderer.fill_rect(mut fb, bx + 120, 6, 54, 22, if sel_wire { 0xFF6A3A6Au32 } else { 0xFF3A2F44u32 })
         bloodstudio.renderer.fill_rect(mut fb, bx + 180, 6, 54, 22, 0xFF2E4E72u32)
         bloodstudio.renderer.fill_rect(mut fb, bx + 240, 6, 54, 22, 0xFF6A3E2Au32)
         bloodstudio.renderer.fill_rect(mut fb, bx + 300, 6, 54, 22, 0xFF3A3A3Au32)
@@ -615,12 +616,19 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         let pxbar = 20 + (sel_obj2.position.x * 8.0).to_i32()
         let pybar = 20 + (sel_obj2.position.y * 8.0).to_i32()
         let pzbar = 20 + (sel_obj2.position.z * 8.0).to_i32()
-        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 28, insp_y + 23, if pxbar < 2 { 2 } else if pxbar > panel_r - 52 { panel_r - 52 } else { pxbar }, 6, 0xFFD06060u32)
-        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 28, insp_y + 39, if pybar < 2 { 2 } else if pybar > panel_r - 52 { panel_r - 52 } else { pybar }, 6, 0xFF60C060u32)
-        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 28, insp_y + 55, if pzbar < 2 { 2 } else if pzbar > panel_r - 52 { panel_r - 52 } else { pzbar }, 6, 0xFF6090D8u32)
+        let barmax = panel_r - 86
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 28, insp_y + 23, if pxbar < 2 { 2 } else if pxbar > barmax { barmax } else { pxbar }, 6, 0xFFD06060u32)
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 28, insp_y + 39, if pybar < 2 { 2 } else if pybar > barmax { barmax } else { pybar }, 6, 0xFF60C060u32)
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 28, insp_y + 55, if pzbar < 2 { 2 } else if pzbar > barmax { barmax } else { pzbar }, 6, 0xFF6090D8u32)
         let rotbar = 20 + ((sel_obj2.rotation_y * 10.0).to_i32())
-        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 28, insp_y + 75, if rotbar < 2 { 2 } else if rotbar > panel_r - 52 { panel_r - 52 } else { rotbar }, 6, 0xFFD0A050u32)
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 28, insp_y + 75, if rotbar < 2 { 2 } else if rotbar > barmax { barmax } else { rotbar }, 6, 0xFFD0A050u32)
+        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 22, sel_obj2.position.x, 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 38, sel_obj2.position.y, 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 54, sel_obj2.position.z, 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 74, sel_obj2.rotation_y, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 92, sel_obj2.mesh.name, 0xFF9FB3C8u32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 102, "OBJS", 0xFF7F8C98u32)
+        bloodstudio.renderer.draw_i32(mut fb, w - panel_r + 44, insp_y + 102, scene.objects.len().to_i32(), 0xFFD7E2EEu32)
 
         // bottom status indicators
         bloodstudio.renderer.draw_text(mut fb, 8, h - 16, "BLOODSTUDIO", 0xFF8CC8FFu32)
@@ -628,11 +636,13 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_text(mut fb, 96, h - 15, "GRID", 0xFF9FB3C8u32)
         bloodstudio.renderer.fill_rect(mut fb, 126, h - 16, 10, 10, if snap { 0xFFD0B060u32 } else { 0xFF555555u32 })
         bloodstudio.renderer.draw_text(mut fb, 138, h - 15, "SNAP", 0xFF9FB3C8u32)
+        let sel_wire2 = (scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }).wireframe
+        bloodstudio.renderer.draw_text(mut fb, 176, h - 15, if sel_wire2 { "WIRE:ON" } else { "WIRE:OFF" }, 0xFF9FB3C8u32)
         let scount = scene.objects.len()
         let si = 0u64
         while si < scount && si < 20u64 {
             let c = if si == selected { 0xFFFFCC66u32 } else { 0xFF6688AAu32 }
-            bloodstudio.renderer.fill_rect(mut fb, 176 + (si.to_i32() * 12), h - 15, 8, 8, c)
+            bloodstudio.renderer.fill_rect(mut fb, 236 + (si.to_i32() * 12), h - 15, 8, 8, c)
             si = si + 1
         }
         let sel_name = (scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("NONE",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }).mesh.name

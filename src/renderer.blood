@@ -400,4 +400,45 @@ pub fn draw_text(mut fb: Framebuffer, x: i32, y: i32, text: str, color: u32) {
         draw_char(mut fb, x + (i.to_i32() * 6i32), y, c, color)
         i = i + 1u64
     }
+}pub fn draw_u32(mut fb: Framebuffer, x: i32, y: i32, v: u32, color: u32) {
+    if v == 0u32 { draw_char(mut fb, x, y, 48u8, color); return; }
+    let dd = 1000000000u32
+    let started = false
+    let cx = x
+    let n = v
+    let d = dd
+    while d > 0u32 {
+        let digit = n / d
+        if digit > 0u32 || started || d == 1u32 {
+            draw_char(mut fb, cx, y, (digit % 10u32).to_u8() + 48u8, color)
+            cx = cx + 6i32
+            started = true
+            n = n % d
+        }
+        d = d / 10u32
+    }
+}
+
+pub fn draw_i32(mut fb: Framebuffer, x: i32, y: i32, v: i32, color: u32) {
+    if v < 0i32 {
+        draw_char(mut fb, x, y, 45u8, color)
+        draw_u32(mut fb, x + 6i32, y, (0i32 - v).to_u32(), color)
+    } else {
+        draw_u32(mut fb, x, y, v.to_u32(), color)
+    }
+}
+
+pub fn draw_f64_1(mut fb: Framebuffer, x: i32, y: i32, v: f64, color: u32) {
+    let val = if v < 0.0 { 0.0 - v } else { v }
+    let cx = if v < 0.0 { draw_char(mut fb, x, y, 45u8, color); x + 6i32 } else { x }
+    let whole = val.to_i32()
+    draw_i32(mut fb, cx, y, whole, color)
+    let absw = if whole < 0i32 { 0i32 - whole } else { whole }
+    let digits = if absw >= 10000i32 { 5i32 } else if absw >= 1000i32 { 4i32 } else if absw >= 100i32 { 3i32 } else if absw >= 10i32 { 2i32 } else { 1i32 }
+    let cx2 = cx + digits * 6i32
+    draw_char(mut fb, cx2, y, 46u8, color)
+    let frac = ((val - (whole.to_f64())) * 10.0).to_i32()
+    let frac2 = if frac < 0i32 { 0i32 - frac } else { frac }
+    let frac3 = if frac2 > 9i32 { 9i32 } else { frac2 }
+    draw_char(mut fb, cx2 + 6i32, y, frac3.to_u8() + 48u8, color)
 }
