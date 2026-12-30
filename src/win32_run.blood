@@ -131,6 +131,15 @@ fn register_bloodstudio_class(hinstance: u64) -> u16 needs { std.Unsafe, bloodst
     bloodstudio.win32.Win32Api.register_class_ex(wc.view_of())
 }
 
+fn cycle_color(c: u32) -> u32 {
+    if c == 0x00D86A3Au32 { return 0x006FB3FFu32; }
+    if c == 0x006FB3FFu32 { return 0x0070D88Au32; }
+    if c == 0x0070D88Au32 { return 0x00E6C86Au32; }
+    if c == 0x00E6C86Au32 { return 0x00D86AD8u32; }
+    if c == 0x00D86AD8u32 { return 0x00D86A3Au32; }
+    0x006FB3FFu32
+}
+
 fn key_pressed(vk: u32, down_now: bool, was_down: bool) -> bool { down_now && !was_down }
 
 fn pick_object(scene: bloodstudio.scene.Scene, cam: bloodstudio.renderer.Camera3D, w: i32, h: i32, mx: i32, my: i32) -> u64 {
@@ -388,7 +397,12 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                     } else if mx >= (w - 220 + 8) && mx < (w - 8) && my >= 74 {
                         let insp_y_click = 74 + (if scene.objects.len() < 10u64 { scene.objects.len().to_i32() } else { 10 }) * 26 + 10
                         let iby = insp_y_click + 130
-                        if my >= iby && my < iby + 18 {
+                        let col_y = insp_y_click + 90
+                        if my >= col_y && my < col_y + 12 && mx >= (w - 220 + 164) && mx < (w - 220 + 180) {
+                            undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
+                            let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }
+                            bloodstudio.scene.scene_set_color(mut scene, selected, cycle_color(o.color))
+                        } else if my >= iby && my < iby + 18 {
                             if mx >= (w - 220 + 8) && mx < (w - 220 + 46) {
                                 bloodstudio.scene.scene_toggle_wire(mut scene, selected)
                             } else if mx >= (w - 220 + 50) && mx < (w - 220 + 88) {
@@ -706,6 +720,9 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 74, sel_obj2.rotation_y, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 92, "NAME", 0xFF7F8C98u32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 44, insp_y + 92, sel_obj2.mesh.name, 0xFF9FB3C8u32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 140, insp_y + 92, "COL", 0xFF7F8C98u32)
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 164, insp_y + 90, 16, 12, sel_obj2.color | 0xFF000000u32)
+        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 164, insp_y + 90, 16, 12, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 104, "WIRE", 0xFF7F8C98u32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 44, insp_y + 104, if sel_obj2.wireframe { "ON" } else { "OFF" }, if sel_obj2.wireframe { 0xFFFFAA88u32 } else { 0xFF9FB3C8u32 })
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 84, insp_y + 104, "OBJS", 0xFF7F8C98u32)

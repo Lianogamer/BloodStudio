@@ -212,3 +212,25 @@ pub fn scene_set_pose(mut scene: Scene, index: u64, x: f64, y: f64, z: f64, ry: 
     }
     scene.objects = out
 }
+pub fn scene_set_color(mut scene: Scene, index: u64, color: u32) {
+    if index >= scene.objects.len() { return; }
+    let out = Vec.new<Object>()
+    let i = 0u64
+    while i < scene.objects.len() {
+        let o = scene.objects.get(i) ?? Object {
+            mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+            position: bloodstudio.math.vec3(0.0,0.0,0.0),
+            rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true,
+        }
+        let c = if i == index { color } else { o.color }
+        out.push(Object {
+            mesh: bloodstudio.mesh.mesh_clone(o.mesh),
+            position: bloodstudio.math.vec3(o.position.x, o.position.y, o.position.z),
+            rotation_y: o.rotation_y,
+            color: c,
+            wireframe: o.wireframe,
+        })
+        i = i + 1u64
+    }
+    scene.objects = out
+}
