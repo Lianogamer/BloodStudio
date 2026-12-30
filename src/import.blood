@@ -30,22 +30,23 @@ pub fn parse_obj(name: str, source: str) -> bloodstudio.mesh.Mesh {
         } else if line.starts_with("f ") {
             let parts = line.split(" ")
             if parts.len() >= 4 {
-                // handle "a/b/c" by taking first token before '/'
-                let a_str = parts.get(1) ?? "1"
-                let b_str = parts.get(2) ?? "1"
-                let c_str = parts.get(3) ?? "1"
-                let a = parse_face_index(a_str)
-                let b = parse_face_index(b_str)
-                let c = parse_face_index(c_str)
-                if a > 0u32 && b > 0u32 && c > 0u32 {
-                    let aa = a - 1u32
-                    let bb = b - 1u32
-                    let cc = c - 1u32
-                    let vmax = vertices.len().to_u32()
-                    if aa < vmax && bb < vmax && cc < vmax {
-                        faces.push(bloodstudio.mesh.Face { a: aa, b: bb, c: cc })
-                        edges.push((aa, bb)); edges.push((bb, cc)); edges.push((cc, aa))
+                // fan triangulation for n-gons, supports negative indices
+                let a = parse_face_index(parts.get(1) ?? "1", vertices.len())
+                let pidx = 2u64
+                while pidx + 1u64 < parts.len() {
+                    let b = parse_face_index(parts.get(pidx) ?? "1", vertices.len())
+                    let c = parse_face_index(parts.get(pidx + 1u64) ?? "1", vertices.len())
+                    if a > 0u32 && b > 0u32 && c > 0u32 {
+                        let aa = a - 1u32
+                        let bb = b - 1u32
+                        let cc = c - 1u32
+                        let vmax = vertices.len().to_u32()
+                        if aa < vmax && bb < vmax && cc < vmax {
+                            faces.push(bloodstudio.mesh.Face { a: aa, b: bb, c: cc })
+                            edges.push((aa, bb)); edges.push((bb, cc)); edges.push((cc, aa))
+                        }
                     }
+                    pidx = pidx + 1u64
                 }
             }
         }
@@ -58,11 +59,19 @@ pub fn parse_obj(name: str, source: str) -> bloodstudio.mesh.Mesh {
     bloodstudio.mesh.Mesh { name: name.clone(), vertices: vertices, edges: edges, faces: faces }
 }
 
-fn parse_face_index(tok: str) -> u32 {
+fn parse_face_index(tok: str, vertex_count: u64) -> u32 {
     // take prefix before '/'
     let slash = try { tok.find("/")? } catch { std.NotFound { .. } => tok.len() }
     let head = tok[0..slash]
-    parse_u32(head)
+    // negative indices are relative to end (OBJ spec)
+    if head.starts_with("-") {
+        let n = parse_u32(head[1..head.len()])
+        let ni = n.to_u64()
+        if ni == 0u64 || ni > vertex_count { return 0u32; }
+        (vertex_count - ni + 1u64).to_u32()
+    } else {
+        parse_u32(head)
+    }
 }
 pub fn parse_bscene(source: str) -> bloodstudio.scene.Scene {
     let scene = bloodstudio.scene.scene_new()
