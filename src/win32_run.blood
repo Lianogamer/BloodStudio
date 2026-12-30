@@ -667,9 +667,12 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 38, sel_obj2.position.y, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 54, sel_obj2.position.z, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 74, sel_obj2.rotation_y, 0xFFD7E2EEu32)
-        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 92, sel_obj2.mesh.name, 0xFF9FB3C8u32)
-        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 102, "OBJS", 0xFF7F8C98u32)
-        bloodstudio.renderer.draw_i32(mut fb, w - panel_r + 44, insp_y + 102, scene.objects.len().to_i32(), 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 92, "NAME", 0xFF7F8C98u32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 44, insp_y + 92, sel_obj2.mesh.name, 0xFF9FB3C8u32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 104, "WIRE", 0xFF7F8C98u32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 44, insp_y + 104, if sel_obj2.wireframe { "ON" } else { "OFF" }, if sel_obj2.wireframe { 0xFFFFAA88u32 } else { 0xFF9FB3C8u32 })
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 84, insp_y + 104, "OBJS", 0xFF7F8C98u32)
+        bloodstudio.renderer.draw_i32(mut fb, w - panel_r + 114, insp_y + 104, scene.objects.len().to_i32(), 0xFFD7E2EEu32)
         // inspector action buttons
         let ibw = 44
         let iby = insp_y + 130
@@ -703,6 +706,15 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_text(mut fb, w - panel_r - 112, h - 15, sel_name, 0xFFFFCC66u32)
 
         // viewport frame
+        // viewport overlay
+        bloodstudio.renderer.draw_text(mut fb, 54, 42, "MODE", 0xFF8CC8FFu32)
+        bloodstudio.renderer.draw_text(mut fb, 84, 42, if edit_mode == 0i32 { "MOVE" } else { "ROTATE" }, 0xFFFFCC66u32)
+        bloodstudio.renderer.draw_text(mut fb, 54, 54, "OBJ", 0xFF9FB3C8u32)
+        bloodstudio.renderer.draw_text(mut fb, 78, 54, sel_obj2.mesh.name, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, 54, 66, "CAM", 0xFF9FB3C8u32)
+        bloodstudio.renderer.draw_f64_1(mut fb, 78, 66, dist, 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_text(mut fb, 54, h - 40, "RMB ORBIT  WHEEL ZOOM  LMB PICK", 0xFF7F8C98u32)
+
         bloodstudio.renderer.draw_rect_outline(mut fb, 46, 34, w - panel_r - 46, h - 56, 0xFF3A4048u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, 0, 0, w, 34, 0xFF3A4048u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, 0, 34, 46, h - 34, 0xFF3A4048u32)
