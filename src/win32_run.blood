@@ -383,6 +383,10 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                             if selected >= scene.objects.len() && scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
                             if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - Redo"); }
                         }
+                    } else if my >= 6 && my < 28 && mx >= 600 && mx < 654 {
+                        undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
+                        bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3((selected.to_f64()) * 0.8, 0.5, 0.0), 0.0, 0x0070B86Au32, false)
+                        if scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
                     } else if mx >= 6 && mx < 40 && my >= 44 && my < 72 {
                         edit_mode = 0i32
                     } else if mx >= 6 && mx < 40 && my >= 78 && my < 106 {
@@ -664,8 +668,9 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_text(mut fb, bx + 430, 13, "DEL", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, bx + 486, 13, "UNDO", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, bx + 546, 13, "REDO", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 620, 13, "BLOODSTUDIO", 0xFF8CC8FFu32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 700, 13, "F2 SAVE  F5 OBJ  F9 LOAD", 0xFF7F8C98u32)
+        bloodstudio.renderer.draw_text(mut fb, bx + 610, 13, "ADD", 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, bx + 670, 13, "BLOODSTUDIO", 0xFF8CC8FFu32)
+        bloodstudio.renderer.draw_text(mut fb, bx + 750, 13, "F2 SAVE  F5 OBJ  F9 LOAD", 0xFF7F8C98u32)
 
         // left tool rail
         bloodstudio.renderer.fill_rect(mut fb, 6, 44, 34, 28, if edit_mode == 0i32 { 0xFF3E5C76u32 } else { 0xFF2A313Au32 }) // move mode
