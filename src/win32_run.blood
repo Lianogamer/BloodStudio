@@ -206,7 +206,6 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     let msg = Vec.filled<u8>(72u64, 0u8)
     let running = true
     let frames = 0u64
-    let angle = 0.0
     let yaw: f64 = 0.7
     let pitch: f64 = 0.45
     let dist: f64 = 7.0
@@ -474,8 +473,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                 position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true
             }
             let col = if oi == selected { 0x00FFCC44u32 } else { obj.color }
-            let ry = if oi == selected { angle } else { obj.rotation_y }
-            bloodstudio.renderer.render_wireframe(mut fb, cam3, obj.mesh, obj.position, ry, col)
+            bloodstudio.renderer.render_wireframe(mut fb, cam3, obj.mesh, obj.position, obj.rotation_y, col)
             oi = oi + 1
         }
         let sel_obj = scene.objects.get(selected) ?? bloodstudio.scene.Object {
@@ -492,7 +490,6 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
 
         bloodstudio.win32.Win32Api.sleep_ms(16u32)
         frames = frames + 1u64
-        angle = angle + 0.02
     }
 
     if hwnd != 0u64 && bloodstudio.win32.Win32Api.is_window(hwnd) != 0 {
