@@ -124,3 +124,25 @@ pub fn scene_toggle_wire(mut scene: Scene, index: u64) {
     }
     scene.objects = out
 }
+pub fn scene_rotate_y(mut scene: Scene, index: u64, delta: f64) {
+    if index >= scene.objects.len() { return; }
+    let out = Vec.new<Object>()
+    let i = 0u64
+    while i < scene.objects.len() {
+        let o = scene.objects.get(i) ?? Object {
+            mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+            position: bloodstudio.math.vec3(0.0,0.0,0.0),
+            rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true,
+        }
+        let ry = if i == index { o.rotation_y + delta } else { o.rotation_y }
+        out.push(Object {
+            mesh: bloodstudio.mesh.mesh_clone(o.mesh),
+            position: bloodstudio.math.vec3(o.position.x, o.position.y, o.position.z),
+            rotation_y: ry,
+            color: o.color,
+            wireframe: o.wireframe,
+        })
+        i = i + 1
+    }
+    scene.objects = out
+}

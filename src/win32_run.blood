@@ -279,6 +279,8 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         if u_down { bloodstudio.scene.scene_translate(mut scene, selected, 0.0, 0.05, 0.0); }
         let p_down = bloodstudio.win32.key_down(0x50)
         if p_down { bloodstudio.scene.scene_translate(mut scene, selected, 0.0, -0.05, 0.0); }
+        if bloodstudio.win32.key_down(0x51) { bloodstudio.scene.scene_rotate_y(mut scene, selected, -0.03); } // Q
+        if bloodstudio.win32.key_down(0x45) { bloodstudio.scene.scene_rotate_y(mut scene, selected, 0.03); } // E
         if key_pressed(0x4Fu32, o_down, prev_o) {
             let src = std.sys.Fs.read_text("import.obj")?
             let m = bloodstudio.import.parse_obj("ImportedOBJ", src)
