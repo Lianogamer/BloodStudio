@@ -2,9 +2,14 @@ namespace bloodstudio
 
 pub fn main() fails { std.sys.IoError, std.Malformed } {
     provide { std.sys.Host } {
-        provide { std.Unsafe } {
-            provide { bloodstudio.win32.Win32Api } {
-                bloodstudio.win32_run.run()?
+        let headless = try { std.sys.Fs.read_text("headless.flag")? } catch { std.sys.IoError { .. } => "", std.Malformed { .. } => "" }
+        if headless.len() > 0u64 {
+            bloodstudio.headless.run()?
+        } else {
+            provide { std.Unsafe } {
+                provide { bloodstudio.win32.Win32Api } {
+                    bloodstudio.win32_run.run()?
+                }
             }
         }
     }
