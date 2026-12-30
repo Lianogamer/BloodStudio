@@ -39,7 +39,7 @@ fn rotate_y(v: bloodstudio.math.Vec3, angle: f64) -> bloodstudio.math.Vec3 {
     bloodstudio.math.vec3(v.x * c + v.z * s, v.y, (0.0 - v.x) * s + v.z * c)
 }
 pub fn scene_to_bscene(scene: bloodstudio.scene.Scene) -> str {
-    let out = "BSCENE 1\n"
+    let out = "BSCENE 2\n"
     let i = 0u64
     while i < scene.objects.len() {
         let obj = scene.objects.get(i) ?? bloodstudio.scene.Object {
@@ -58,6 +58,8 @@ pub fn scene_to_bscene(scene: bloodstudio.scene.Scene) -> str {
         std.text.push_i64(mut out, (obj.rotation_y * 1000.0).to_i64()); out.push("\n")
         out.push("color ")
         std.text.push_u64(mut out, obj.color.to_u64()); out.push("\n")
+        out.push("wire ")
+        if obj.wireframe { out.push("1\n") } else { out.push("0\n") }
         out.push("verts ")
         std.text.push_u64(mut out, obj.mesh.vertices.len()); out.push("\n")
         let vi = 0u64

@@ -41,8 +41,11 @@ pub fn parse_obj(name: str, source: str) -> bloodstudio.mesh.Mesh {
                     let aa = a - 1u32
                     let bb = b - 1u32
                     let cc = c - 1u32
-                    faces.push(bloodstudio.mesh.Face { a: aa, b: bb, c: cc })
-                    edges.push((aa, bb)); edges.push((bb, cc)); edges.push((cc, aa))
+                    let vmax = vertices.len().to_u32()
+                    if aa < vmax && bb < vmax && cc < vmax {
+                        faces.push(bloodstudio.mesh.Face { a: aa, b: bb, c: cc })
+                        edges.push((aa, bb)); edges.push((bb, cc)); edges.push((cc, aa))
+                    }
                 }
             }
         }
@@ -71,16 +74,19 @@ pub fn parse_bscene(source: str) -> bloodstudio.scene.Scene {
     let pz: f64 = 0.0
     let rot: f64 = 0.0
     let color: u32 = 0x00CCCCCCu32
+    let wire: bool = false
     let has_obj = false
     let vertices = Vec.new<bloodstudio.math.Vec3>()
     let faces = Vec.new<bloodstudio.mesh.Face>()
 
     while i < lines.len() {
         let line = lines.get(i) ?? ""
-        if line.starts_with("object ") {
+        if line.starts_with("BSCENE ") {
+            // versioned header (1/2 supported)
+        } else if line.starts_with("object ") {
             name = line[7..line.len()].clone()
             has_obj = true
-            px = 0.0; py = 0.0; pz = 0.0; rot = 0.0; color = 0x00CCCCCCu32
+            px = 0.0; py = 0.0; pz = 0.0; rot = 0.0; color = 0x00CCCCCCu32; wire = false
             vertices = Vec.new<bloodstudio.math.Vec3>()
             faces = Vec.new<bloodstudio.mesh.Face>()
         } else if line.starts_with("pos ") {
@@ -94,6 +100,9 @@ pub fn parse_bscene(source: str) -> bloodstudio.scene.Scene {
         } else if line.starts_with("color ") {
             let parts = line.split(" ")
             color = parse_u32(parts.get(1) ?? "0")
+        } else if line.starts_with("wire ") {
+            let parts = line.split(" ")
+            wire = (parts.get(1) ?? "0") == "1"
         } else if line.starts_with("v ") {
             let parts = line.split(" ")
             if parts.len() >= 4 {
@@ -108,7 +117,9 @@ pub fn parse_bscene(source: str) -> bloodstudio.scene.Scene {
                 let a = parse_u32(parts.get(1) ?? "0")
                 let b = parse_u32(parts.get(2) ?? "0")
                 let c = parse_u32(parts.get(3) ?? "0")
-                faces.push(bloodstudio.mesh.Face { a: a, b: b, c: c })
+                if (a.to_u64()) < vertices.len() && (b.to_u64()) < vertices.len() && (c.to_u64()) < vertices.len() {
+                    faces.push(bloodstudio.mesh.Face { a: a, b: b, c: c })
+                }
             }
         } else if line == "end" {
             if has_obj {
@@ -124,7 +135,7 @@ pub fn parse_bscene(source: str) -> bloodstudio.scene.Scene {
                 } else {
                     bloodstudio.mesh.make_cube(name, 1.0)
                 }
-                bloodstudio.scene.scene_add(mut scene, mesh, bloodstudio.math.vec3(px, py, pz), rot, color, false)
+                bloodstudio.scene.scene_add(mut scene, mesh, bloodstudio.math.vec3(px, py, pz), rot, color, wire)
             }
             has_obj = false
             name = "Object"
