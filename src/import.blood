@@ -10,6 +10,18 @@ fn parse_u32(s: str) -> u32 {
     v.to_u32()
 }
 
+fn split_ws(s: str) -> Vec<str> {
+    let out = Vec.new<str>()
+    let parts = s.split(" ")
+    let i = 0u64
+    while i < parts.len() {
+        let p = parts.get(i) ?? ""
+        if p.len() > 0u64 { out.push(p) }
+        i = i + 1
+    }
+    out
+}
+
 pub fn parse_obj(name: str, source: str) -> bloodstudio.mesh.Mesh {
     let vertices = Vec.new<bloodstudio.math.Vec3>()
     let faces = Vec.new<bloodstudio.mesh.Face>()
@@ -24,7 +36,7 @@ pub fn parse_obj(name: str, source: str) -> bloodstudio.mesh.Mesh {
             let n = line[2..line.len()].clone()
             if n.len() > 0u64 { mesh_name = n; }
         } else if line.starts_with("v ") {
-            let parts = line.split(" ")
+            let parts = split_ws(line)
             if parts.len() >= 4 {
                 let x = parse_f64(parts.get(1) ?? "0")
                 let y = parse_f64(parts.get(2) ?? "0")
@@ -32,7 +44,7 @@ pub fn parse_obj(name: str, source: str) -> bloodstudio.mesh.Mesh {
                 vertices.push(bloodstudio.math.vec3(x, y, z))
             }
         } else if line.starts_with("f ") {
-            let parts = line.split(" ")
+            let parts = split_ws(line)
             if parts.len() >= 4 {
                 // fan triangulation for n-gons, supports negative indices
                 let a = parse_face_index(parts.get(1) ?? "1", vertices.len())
@@ -103,21 +115,21 @@ pub fn parse_bscene(source: str) -> bloodstudio.scene.Scene {
             vertices = Vec.new<bloodstudio.math.Vec3>()
             faces = Vec.new<bloodstudio.mesh.Face>()
         } else if line.starts_with("pos ") {
-            let parts = line.split(" ")
+            let parts = split_ws(line)
             px = parse_f64_scaled(parts.get(1) ?? "0")
             py = parse_f64_scaled(parts.get(2) ?? "0")
             pz = parse_f64_scaled(parts.get(3) ?? "0")
         } else if line.starts_with("rot_y ") {
-            let parts = line.split(" ")
+            let parts = split_ws(line)
             rot = parse_f64_scaled(parts.get(1) ?? "0")
         } else if line.starts_with("color ") {
-            let parts = line.split(" ")
+            let parts = split_ws(line)
             color = parse_u32(parts.get(1) ?? "0")
         } else if line.starts_with("wire ") {
-            let parts = line.split(" ")
+            let parts = split_ws(line)
             wire = (parts.get(1) ?? "0") == "1"
         } else if line.starts_with("v ") {
-            let parts = line.split(" ")
+            let parts = split_ws(line)
             if parts.len() >= 4 {
                 let x = parse_f64_scaled(parts.get(1) ?? "0")
                 let y = parse_f64_scaled(parts.get(2) ?? "0")
@@ -125,7 +137,7 @@ pub fn parse_bscene(source: str) -> bloodstudio.scene.Scene {
                 vertices.push(bloodstudio.math.vec3(x, y, z))
             }
         } else if line.starts_with("f ") {
-            let parts = line.split(" ")
+            let parts = split_ws(line)
             if parts.len() >= 4 {
                 let a = parse_u32(parts.get(1) ?? "0")
                 let b = parse_u32(parts.get(2) ?? "0")
