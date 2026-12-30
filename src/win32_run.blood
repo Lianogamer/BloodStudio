@@ -383,7 +383,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         let cam2 = bloodstudio.camera.orbit_camera_new(cam.target.clone(), dist, yaw, pitch)
         let cam_pos = bloodstudio.camera.orbit_position(cam2)
         let cam3 = bloodstudio.renderer.Camera3D { pos: cam_pos, target: cam2.target }
-        if show_grid { bloodstudio.renderer.draw_grid(mut fb, cam3, 10, 1.0, 0x002A333Du32); }
+        if show_grid { bloodstudio.renderer.draw_grid(mut fb, cam3, 10, 1.0, 0x002A333Du32); bloodstudio.renderer.draw_axes(mut fb, cam3, 2.0); }
         let oi = 0u64
         while oi < scene.objects.len() {
             let obj = scene.objects.get(oi) ?? bloodstudio.scene.Object {

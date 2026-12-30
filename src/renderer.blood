@@ -170,3 +170,16 @@ pub fn draw_selection_marker(mut fb: Framebuffer, cam: Camera3D, pos: bloodstudi
         }
     }
 }
+pub fn draw_axes(mut fb: Framebuffer, cam: Camera3D, size: f64) {
+    let o = bloodstudio.math.vec3(0.0, 0.0, 0.0)
+    let x = bloodstudio.math.vec3(size, 0.0, 0.0)
+    let y = bloodstudio.math.vec3(0.0, size, 0.0)
+    let z = bloodstudio.math.vec3(0.0, 0.0, size)
+    let po = project_point(o, cam, fb.width, fb.height)
+    let px = project_point(x, cam, fb.width, fb.height)
+    let py = project_point(y, cam, fb.width, fb.height)
+    let pz = project_point(z, cam, fb.width, fb.height)
+    if po.ok && px.ok { draw_line(mut fb, po.x, po.y, po.z, px.x, px.y, px.z, 0x00D06060u32); } // X red
+    if po.ok && py.ok { draw_line(mut fb, po.x, po.y, po.z, py.x, py.y, py.z, 0x0060D060u32); } // Y green
+    if po.ok && pz.ok { draw_line(mut fb, po.x, po.y, po.z, pz.x, pz.y, pz.z, 0x006090D0u32); } // Z blue
+}
