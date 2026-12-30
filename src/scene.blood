@@ -169,3 +169,23 @@ pub fn scene_reset_transform(mut scene: Scene, index: u64) {
     }
     scene.objects = out
 }
+pub fn scene_clone(scene: Scene) -> Scene {
+    let out = scene_new()
+    let i = 0u64
+    while i < scene.objects.len() {
+        let o = scene.objects.get(i) ?? Object {
+            mesh: bloodstudio.mesh.make_cube("Fallback", 1.0),
+            position: bloodstudio.math.vec3(0.0,0.0,0.0),
+            rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true,
+        }
+        out.objects.push(Object {
+            mesh: bloodstudio.mesh.mesh_clone(o.mesh),
+            position: bloodstudio.math.vec3(o.position.x, o.position.y, o.position.z),
+            rotation_y: o.rotation_y,
+            color: o.color,
+            wireframe: o.wireframe,
+        })
+        i = i + 1
+    }
+    out
+}

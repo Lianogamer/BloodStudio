@@ -210,6 +210,13 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     let prev_f9 = false
     let prev_x = false
     let prev_r = false
+    let prev_z = false
+    let prev_yundo = false
+    let prev_move = false
+    let undo_scene = bloodstudio.scene.scene_clone(scene)
+    let redo_scene = bloodstudio.scene.scene_clone(scene)
+    let has_undo = false
+    let has_redo = false
 
     let mouse_rmb = false
     let mouse_last_x = 0
@@ -325,6 +332,30 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         let k_down = bloodstudio.win32.key_down(0x4B)
         let u_down = bloodstudio.win32.key_down(0x55)
 
+        let z_down = bloodstudio.win32.key_down(0x5A)
+        let y_down = bloodstudio.win32.key_down(0x59)
+        let move_now = j_down || l_down || i_down || k_down || u_down || bloodstudio.win32.key_down(0x50) || bloodstudio.win32.key_down(0x51) || bloodstudio.win32.key_down(0x45)
+        let do_snapshot = key_pressed(0x4Eu32, n_down, prev_n) || key_pressed(0x44u32, d_down, prev_d) || key_pressed(0x2Eu32, del_down, prev_del) || key_pressed(0x58u32, x_down, prev_x) || key_pressed(0x52u32, r_down, prev_r) || key_pressed(0x4Fu32, o_down, prev_o) || key_pressed(0x78u32, f9_down, prev_f9) || (move_now && !prev_move)
+        if do_snapshot {
+            undo_scene = bloodstudio.scene.scene_clone(scene)
+            has_undo = true
+            has_redo = false
+        }
+        if key_pressed(0x5Au32, z_down, prev_z) && has_undo {
+            redo_scene = bloodstudio.scene.scene_clone(scene)
+            has_redo = true
+            scene = bloodstudio.scene.scene_clone(undo_scene)
+            if selected >= scene.objects.len() && scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
+            if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - Undo"); }
+        }
+        if key_pressed(0x59u32, y_down, prev_yundo) && has_redo {
+            undo_scene = bloodstudio.scene.scene_clone(scene)
+            has_undo = true
+            scene = bloodstudio.scene.scene_clone(redo_scene)
+            if selected >= scene.objects.len() && scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
+            if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - Redo"); }
+        }
+
         if key_pressed(0x09u32, tab_down, prev_tab) {
             selected = (selected + 1u64) % (if scene.objects.len() == 0u64 { 1u64 } else { scene.objects.len() });
         }
@@ -384,7 +415,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         }
 
         prev_tab = tab_down; prev_n = n_down; prev_f = f_down; prev_c = c_down; prev_d = d_down; prev_del = del_down;
-        prev_g = g_down; prev_o = o_down; prev_f5 = f5_down; prev_f6 = f6_down; prev_f9 = f9_down; prev_x = x_down; prev_r = r_down;
+        prev_g = g_down; prev_o = o_down; prev_f5 = f5_down; prev_f6 = f6_down; prev_f9 = f9_down; prev_x = x_down; prev_r = r_down; prev_z = z_down; prev_yundo = y_down; prev_move = move_now;
 
         bloodstudio.renderer.fb_clear(mut fb, 0xFF11141Au32)
         let cam2 = bloodstudio.camera.orbit_camera_new(cam.target.clone(), dist, yaw, pitch)
