@@ -137,6 +137,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     let prev_f5 = false
     let prev_f6 = false
     let prev_f9 = false
+    let prev_x = false
 
     let mouse_rmb = false
     let mouse_last_x = 0
@@ -240,6 +241,12 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         let f5_down = bloodstudio.win32.key_down(0x74)
         let f6_down = bloodstudio.win32.key_down(0x75)
         let f9_down = bloodstudio.win32.key_down(0x78)
+        let x_down = bloodstudio.win32.key_down(0x58)
+        let j_down = bloodstudio.win32.key_down(0x4A)
+        let l_down = bloodstudio.win32.key_down(0x4C)
+        let i_down = bloodstudio.win32.key_down(0x49)
+        let k_down = bloodstudio.win32.key_down(0x4B)
+        let u_down = bloodstudio.win32.key_down(0x55)
 
         if key_pressed(0x09u32, tab_down, prev_tab) {
             selected = (selected + 1u64) % (if scene.objects.len() == 0u64 { 1u64 } else { scene.objects.len() });
@@ -264,6 +271,14 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             }
         }
         if key_pressed(0x47u32, g_down, prev_g) { show_grid = !show_grid; }
+        if key_pressed(0x58u32, x_down, prev_x) { bloodstudio.scene.scene_toggle_wire(mut scene, selected); }
+        if j_down { bloodstudio.scene.scene_translate(mut scene, selected, -0.05, 0.0, 0.0); }
+        if l_down { bloodstudio.scene.scene_translate(mut scene, selected, 0.05, 0.0, 0.0); }
+        if i_down { bloodstudio.scene.scene_translate(mut scene, selected, 0.0, 0.0, -0.05); }
+        if k_down { bloodstudio.scene.scene_translate(mut scene, selected, 0.0, 0.0, 0.05); }
+        if u_down { bloodstudio.scene.scene_translate(mut scene, selected, 0.0, 0.05, 0.0); }
+        let p_down = bloodstudio.win32.key_down(0x50)
+        if p_down { bloodstudio.scene.scene_translate(mut scene, selected, 0.0, -0.05, 0.0); }
         if key_pressed(0x4Fu32, o_down, prev_o) {
             let src = std.sys.Fs.read_text("import.obj")?
             let m = bloodstudio.import.parse_obj("ImportedOBJ", src)
@@ -284,7 +299,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         }
 
         prev_tab = tab_down; prev_n = n_down; prev_f = f_down; prev_c = c_down; prev_d = d_down; prev_del = del_down;
-        prev_g = g_down; prev_o = o_down; prev_f5 = f5_down; prev_f6 = f6_down; prev_f9 = f9_down;
+        prev_g = g_down; prev_o = o_down; prev_f5 = f5_down; prev_f6 = f6_down; prev_f9 = f9_down; prev_x = x_down;
 
         bloodstudio.renderer.fb_clear(mut fb, 0xFF11141Au32)
         let cam2 = bloodstudio.camera.orbit_camera_new(cam.target.clone(), dist, yaw, pitch)
