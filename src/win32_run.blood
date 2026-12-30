@@ -104,7 +104,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     if hwnd != 0u64 {
         let _ = bloodstudio.win32.Win32Api.show_window(hwnd, 1)
         let _ = bloodstudio.win32.Win32Api.update_window(hwnd)
-        let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio (anomalyco/blood) - Win32")
+        let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio | LMB pick RMB orbit Wheel zoom | J/L/I/K/U/P move Q/E rot | N dup D del X wire G grid | F5 save F9 load O import F6 obj | ESC quit")
     }
 
     let w = 960
@@ -228,6 +228,10 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         if bloodstudio.win32.key_down(0x28) { pitch = pitch - 0.02; }
         if bloodstudio.win32.key_down(0x57) { dist = dist - 0.1; }
         if bloodstudio.win32.key_down(0x53) { dist = dist + 0.1; }
+        if dist < 1.0 { dist = 1.0; }
+        if dist > 80.0 { dist = 80.0; }
+        if pitch > 1.5 { pitch = 1.5; }
+        if pitch < -1.5 { pitch = -1.5; }
 
         // edge-triggered editor actions (no cooldown spam)
         let tab_down = bloodstudio.win32.key_down(0x09)
