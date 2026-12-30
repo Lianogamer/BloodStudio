@@ -398,6 +398,10 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                         undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
                         bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3((selected.to_f64()) * 0.8, 0.5, 0.0), 0.0, 0x0070B86Au32, false)
                         if scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
+                    } else if mx >= 6 && mx < 40 && my >= 180 && my < 208 {
+                        undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
+                        bloodstudio.scene.scene_remove(mut scene, selected)
+                        if selected >= scene.objects.len() && scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
                     } else if mx >= (w - 220 + 8) && mx < (w - 8) && my >= 74 {
                         let insp_y_click = 74 + (if scene.objects.len() < 10u64 { scene.objects.len().to_i32() } else { 10 }) * 26 + 10
                         let iby = insp_y_click + 130
@@ -677,15 +681,18 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.fill_rect(mut fb, 6, 78, 34, 28, if edit_mode == 1i32 { 0xFF6A4A2Au32 } else { 0xFF2A313Au32 }) // rotate mode
         bloodstudio.renderer.fill_rect(mut fb, 6, 112, 34, 28, 0xFF2A313Au32) // focus
         bloodstudio.renderer.fill_rect(mut fb, 6, 146, 34, 28, 0xFF2E5A3Au32) // add
+        bloodstudio.renderer.fill_rect(mut fb, 6, 180, 34, 28, 0xFF5A3030u32) // del
         bloodstudio.renderer.draw_text(mut fb, 11, 54, "MOV", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, 11, 88, "ROT", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, 11, 122, "FOC", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, 11, 156, "ADD", 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, 11, 190, "DEL", 0xFFE6EDF3u32)
 
         // right inspector panel / scene list
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF232A33u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF4A5563u32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, 50, "SCENE", 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_i32(mut fb, w - panel_r + 52, 50, scene.objects.len().to_i32(), 0xFF8CC8FFu32)
         // object rows
         let row = 0u64
         while row < scene.objects.len() && row < 10u64 {
