@@ -35,6 +35,10 @@ fn read_u64_le(buf: [u8], off: u64) -> u64 {
     let hi = read_u32_le(buf, off + 4u64).to_u64()
     lo | (hi << 32)
 }
+fn i16_from_u16(v: u16) -> i32 {
+    let n = v.to_i32()
+    if n >= 32768 { n - 65536 } else { n }
+}
 
 fn make_bmi_bytes(w: i32, h: i32) -> Vec<u8> {
     let out = Vec.new<u8>()
@@ -113,6 +117,10 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     let prev_f6 = false
     let prev_f9 = false
 
+    let mouse_rmb = false
+    let mouse_last_x = 0
+    let mouse_last_y = 0
+
     while running && frames < 3600u64 {
         // Win32 message queue (event processing): WM_CLOSE/WM_DESTROY/WM_SIZE/WM_KEYDOWN
         let keep_polling = true
@@ -144,6 +152,33 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                     // WM_KEYDOWN
                     let vk = (wparam & 0xFFu64).to_u32()
                     if vk == 0x1Bu32 { running = false; } // ESC
+                } else if msg_id == 0x0204u32 {
+                    // WM_RBUTTONDOWN
+                    mouse_rmb = true
+                    let lp = read_u64_le(msg.view_of(), 24u64)
+                    mouse_last_x = i16_from_u16((lp & 0xFFFFu64).to_u16())
+                    mouse_last_y = i16_from_u16(((lp >> 16) & 0xFFFFu64).to_u16())
+                } else if msg_id == 0x0205u32 {
+                    // WM_RBUTTONUP
+                    mouse_rmb = false
+                } else if msg_id == 0x0200u32 {
+                    // WM_MOUSEMOVE
+                    let lp = read_u64_le(msg.view_of(), 24u64)
+                    let mx = i16_from_u16((lp & 0xFFFFu64).to_u16())
+                    let my = i16_from_u16(((lp >> 16) & 0xFFFFu64).to_u16())
+                    if mouse_rmb {
+                        let dx = (mx - mouse_last_x).to_f64()
+                        let dy = (my - mouse_last_y).to_f64()
+                        yaw = yaw + dx * 0.01
+                        pitch = pitch - dy * 0.01
+                    }
+                    mouse_last_x = mx
+                    mouse_last_y = my
+                } else if msg_id == 0x020Au32 {
+                    // WM_MOUSEWHEEL
+                    let wp = read_u64_le(msg.view_of(), 16u64)
+                    let delta = i16_from_u16(((wp >> 16) & 0xFFFFu64).to_u16())
+                    if delta > 0 { dist = dist - 0.4; } else if delta < 0 { dist = dist + 0.4; }
                 }
                 let _ = bloodstudio.win32.Win32Api.translate_message(msg.view_of())
                 let _ = bloodstudio.win32.Win32Api.dispatch_message(msg.view_of())
