@@ -321,6 +321,9 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                         if src.len() > 0u64 { bloodstudio.import.parse_obj_into_scene(mut scene, src, "ImportedOBJ"); }
                     } else if my >= 6 && my < 28 && mx >= 310 && mx < 364 {
                         cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0,0.8,0.0), 7.0, 0.7, 0.45); yaw = 0.7; pitch = 0.45; dist = 7.0
+                    } else if mx >= (w - 220 + 8) && mx < (w - 8) && my >= 74 {
+                        let row = ((my - 74) / 26).to_u64()
+                        if row < scene.objects.len() { selected = row; }
                     } else if my >= 34 && mx >= 46 && mx < (w - 220) && my < (h - 22) {
                         let cam_pick = bloodstudio.camera.orbit_camera_new(cam.target.clone(), dist, yaw, pitch)
                         let cam_pos_pick = bloodstudio.camera.orbit_position(cam_pick)
@@ -540,14 +543,46 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.fill_rect(mut fb, 22, 82, 2, 14, 0xFFE8EEF5u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, 14, 120, 14, 10, 0xFFE8EEF5u32)
 
-        // right inspector panel
-        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 10, 48, panel_r - 20, 28, 0xFF4A5563u32)
-        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 10, 84, panel_r - 20, 28, 0xFF4A5563u32)
-        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 10, 120, panel_r - 20, 28, 0xFF4A5563u32)
-        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 10, 156, panel_r - 20, 28, 0xFF4A5563u32)
-        // selected indicator bar
-        let sel_bar = if selected == 0u64 { 0xFF6FB3FFu32 } else { 0xFFFFCC66u32 }
-        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 12, 50, 8, 24, sel_bar)
+        // right inspector panel / scene list
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF232A33u32)
+        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF4A5563u32)
+        // object rows
+        let row = 0u64
+        while row < scene.objects.len() && row < 10u64 {
+            let ry = 74 + (row.to_i32() * 26)
+            let is_sel = row == selected
+            bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, ry, panel_r - 16, 22, if is_sel { 0xFF3A4F66u32 } else { 0xFF20262Eu32 })
+            let o = scene.objects.get(row) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("Fallback",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0x00FFFFFFu32, wireframe:true }
+            bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 12, ry + 4, 14, 14, o.color | 0xFF000000u32)
+            if is_sel { bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, ry, panel_r - 16, 22, 0xFF8CC8FFu32) }
+            row = row + 1
+        }
+
+        // inspector properties (selected)
+        let insp_y = 74 + (if scene.objects.len() < 10u64 { scene.objects.len().to_i32() } else { 10 }) * 26 + 10
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, insp_y, panel_r - 16, 96, 0xFF1E242Cu32)
+        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, insp_y, panel_r - 16, 96, 0xFF4A5563u32)
+        let sel_obj2 = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("Fallback",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0x00FFFFFFu32, wireframe:true }
+        // simple property bars (pos x/y/z as offsets)
+        let pxbar = 20 + (sel_obj2.position.x * 8.0).to_i32()
+        let pybar = 20 + (sel_obj2.position.y * 8.0).to_i32()
+        let pzbar = 20 + (sel_obj2.position.z * 8.0).to_i32()
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 16, insp_y + 14, if pxbar < 2 { 2 } else if pxbar > panel_r - 40 { panel_r - 40 } else { pxbar }, 6, 0xFFD06060u32)
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 16, insp_y + 30, if pybar < 2 { 2 } else if pybar > panel_r - 40 { panel_r - 40 } else { pybar }, 6, 0xFF60C060u32)
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 16, insp_y + 46, if pzbar < 2 { 2 } else if pzbar > panel_r - 40 { panel_r - 40 } else { pzbar }, 6, 0xFF6090D8u32)
+        let rotbar = 20 + ((sel_obj2.rotation_y * 10.0).to_i32())
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 16, insp_y + 66, if rotbar < 2 { 2 } else if rotbar > panel_r - 40 { panel_r - 40 } else { rotbar }, 6, 0xFFD0A050u32)
+
+        // bottom status indicators
+        bloodstudio.renderer.fill_rect(mut fb, 52, h - 16, 10, 10, if show_grid { 0xFF60D080u32 } else { 0xFF555555u32 })
+        bloodstudio.renderer.fill_rect(mut fb, 68, h - 16, 10, 10, if snap { 0xFFD0B060u32 } else { 0xFF555555u32 })
+        let scount = scene.objects.len()
+        let si = 0u64
+        while si < scount && si < 20u64 {
+            let c = if si == selected { 0xFFFFCC66u32 } else { 0xFF6688AAu32 }
+            bloodstudio.renderer.fill_rect(mut fb, 96 + (si.to_i32() * 12), h - 15, 8, 8, c)
+            si = si + 1
+        }
 
         // viewport frame
         bloodstudio.renderer.draw_rect_outline(mut fb, 46, 34, w - panel_r - 46, h - 56, 0xFF3A4048u32)
