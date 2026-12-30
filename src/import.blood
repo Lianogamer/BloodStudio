@@ -14,12 +14,16 @@ pub fn parse_obj(name: str, source: str) -> bloodstudio.mesh.Mesh {
     let vertices = Vec.new<bloodstudio.math.Vec3>()
     let faces = Vec.new<bloodstudio.mesh.Face>()
     let edges = Vec.new<(u32,u32)>()
+    let mesh_name = name.clone()
 
     let lines = source.lines()
     let li = 0u64
     while li < lines.len() {
         let line = lines.get(li) ?? ""
-        if line.starts_with("v ") {
+        if line.starts_with("o ") {
+            let n = line[2..line.len()].clone()
+            if n.len() > 0u64 { mesh_name = n; }
+        } else if line.starts_with("v ") {
             let parts = line.split(" ")
             if parts.len() >= 4 {
                 let x = parse_f64(parts.get(1) ?? "0")
@@ -54,9 +58,9 @@ pub fn parse_obj(name: str, source: str) -> bloodstudio.mesh.Mesh {
     }
 
     if vertices.len() == 0u64 {
-        return bloodstudio.mesh.make_cube(name, 1.0)
+        return bloodstudio.mesh.make_cube(mesh_name, 1.0)
     }
-    bloodstudio.mesh.Mesh { name: name.clone(), vertices: vertices, edges: edges, faces: faces }
+    bloodstudio.mesh.Mesh { name: mesh_name.clone(), vertices: vertices, edges: edges, faces: faces }
 }
 
 fn parse_face_index(tok: str, vertex_count: u64) -> u32 {
@@ -156,7 +160,14 @@ pub fn parse_bscene(source: str) -> bloodstudio.scene.Scene {
     scene
 }
 
-fn parse_f64_scaled(s: str) -> f64 {
+fn parse_f64_auto(s: str) -> f64 {
+    // BSCENE 3+: decimal floats. BSCENE 1/2: scaled integers (x1000).
+    let dot = try { s.find(".")? } catch { std.NotFound { .. } => 999999u64 }
+    if dot != 999999u64 {
+        return parse_f64(s)
+    }
     let v = try { std.num.parse_i64(s)? } catch { std.Malformed { .. } => 0i64, std.Overflow { .. } => 0i64 }
     v.to_f64() / 1000.0
 }
+
+fn parse_f64_scaled(s: str) -> f64 { parse_f64_auto(s) }
