@@ -361,8 +361,27 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                         let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }
                         cam = bloodstudio.camera.orbit_camera_new(o.position, dist, yaw, pitch)
                     } else if mx >= (w - 220 + 8) && mx < (w - 8) && my >= 74 {
-                        let row = ((my - 74) / 26).to_u64()
-                        if row < scene.objects.len() { selected = row; }
+                        let insp_y_click = 74 + (if scene.objects.len() < 10u64 { scene.objects.len().to_i32() } else { 10 }) * 26 + 10
+                        let iby = insp_y_click + 130
+                        if my >= iby && my < iby + 18 {
+                            if mx >= (w - 220 + 8) && mx < (w - 220 + 52) {
+                                bloodstudio.scene.scene_toggle_wire(mut scene, selected)
+                            } else if mx >= (w - 220 + 56) && mx < (w - 220 + 100) {
+                                let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }
+                                cam = bloodstudio.camera.orbit_camera_new(o.position, dist, yaw, pitch)
+                            } else if mx >= (w - 220 + 104) && mx < (w - 220 + 148) {
+                                undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
+                                let ni = bloodstudio.scene.scene_duplicate(mut scene, selected)
+                                if ni >= 0i64 { selected = ni.to_u64(); }
+                            } else if mx >= (w - 220 + 152) && mx < (w - 220 + 196) {
+                                undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
+                                bloodstudio.scene.scene_remove(mut scene, selected)
+                                if selected >= scene.objects.len() && scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
+                            }
+                        } else {
+                            let row = ((my - 74) / 26).to_u64()
+                            if row < scene.objects.len() { selected = row; }
+                        }
                     } else if my >= 34 && mx >= 46 && mx < (w - 220) && my < (h - 22) {
                         let cam_pick = bloodstudio.camera.orbit_camera_new(cam.target.clone(), dist, yaw, pitch)
                         let cam_pos_pick = bloodstudio.camera.orbit_position(cam_pick)
@@ -635,6 +654,17 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 92, sel_obj2.mesh.name, 0xFF9FB3C8u32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 102, "OBJS", 0xFF7F8C98u32)
         bloodstudio.renderer.draw_i32(mut fb, w - panel_r + 44, insp_y + 102, scene.objects.len().to_i32(), 0xFFD7E2EEu32)
+        // inspector action buttons
+        let ibw = 44
+        let iby = insp_y + 130
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, iby, ibw, 18, if sel_obj2.wireframe { 0xFF6A3A6Au32 } else { 0xFF2E3440u32 })
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 56, iby, ibw, 18, 0xFF2E465Au32)
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 104, iby, ibw, 18, 0xFF3E5A3Au32)
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 152, iby, ibw, 18, 0xFF5A3030u32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 12, iby + 5, "WIRE", 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 60, iby + 5, "FOC", 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 110, iby + 5, "DUP", 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 158, iby + 5, "DEL", 0xFFE6EDF3u32)
 
         // bottom status indicators
         bloodstudio.renderer.draw_text(mut fb, 8, h - 16, "BLOODSTUDIO", 0xFF8CC8FFu32)
