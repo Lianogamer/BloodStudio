@@ -86,8 +86,12 @@ fn cstr_bloodstudio_wnd() -> Vec<u8> {
 }
 
 fn register_bloodstudio_class(hinstance: u64) -> u16 needs { std.Unsafe, bloodstudio.win32.Win32Api } {
-    let user32 = bloodstudio.win32.Win32Api.load_library(c"user32.dll")
-    let wndproc = bloodstudio.win32.Win32Api.get_proc_address(user32, c"DefWindowProcA")
+    let self_mod = bloodstudio.win32.Win32Api.get_module_handle(0u64)
+    let wndproc = bloodstudio.win32.Win32Api.get_proc_address(self_mod, c"BloodWndProc")
+    if wndproc == 0u64 {
+        let user32 = bloodstudio.win32.Win32Api.load_library(c"user32.dll")
+        wndproc = bloodstudio.win32.Win32Api.get_proc_address(user32, c"DefWindowProcA")
+    }
     let name_bytes = cstr_bloodstudio_wnd()
     let name_ptr = bloodstudio.win32.Win32Api.virtual_alloc(0u64, 64u64, 0x3000u32, 0x04u32)
     if name_ptr != 0u64 {

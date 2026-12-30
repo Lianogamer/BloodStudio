@@ -51,3 +51,21 @@ pub fn present_frame(hwnd: u64, w: i32, h: i32, pixels: [u8], bmi: [u8]) needs {
     let _ = Win32Api.stretch_di_bits(hdc, 0, 0, w, h, 0, 0, w, h, pixels, bmi, 0u32, 0x00CC0020u32)
     let _ = Win32Api.release_dc(hwnd, hdc)
 }
+@export("BloodWndProc")
+pub fn blood_wnd_proc(hwnd: u64, msg: u32, wparam: u64, lparam: i64) -> i64 {
+    provide { std.Unsafe } {
+        provide { Win32Api } {
+            if msg == 0x0010u32 {
+                // WM_CLOSE
+                let _ = Win32Api.destroy_window(hwnd)
+                return 0i64
+            }
+            if msg == 0x0002u32 {
+                // WM_DESTROY
+                Win32Api.post_quit_message(0)
+                return 0i64
+            }
+            return Win32Api.def_window_proc(hwnd, msg, wparam, lparam)
+        }
+    }
+}
