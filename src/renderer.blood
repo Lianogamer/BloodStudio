@@ -307,3 +307,12 @@ pub fn draw_rect_outline(mut fb: Framebuffer, x: i32, y: i32, w: i32, h: i32, co
         yy = yy + 1
     }
 }
+pub fn draw_gizmo(mut fb: Framebuffer, cam: Camera3D, pos: bloodstudio.math.Vec3, size: f64) {
+    let px = project_point(pos, cam, fb.width, fb.height)
+    let ax = project_point(bloodstudio.math.vec3(pos.x + size, pos.y, pos.z), cam, fb.width, fb.height)
+    let ay = project_point(bloodstudio.math.vec3(pos.x, pos.y + size, pos.z), cam, fb.width, fb.height)
+    let az = project_point(bloodstudio.math.vec3(pos.x, pos.y, pos.z + size), cam, fb.width, fb.height)
+    if px.ok && ax.ok { draw_line(mut fb, px.x, px.y, px.z - 2i64, ax.x, ax.y, ax.z - 2i64, 0xFFFF5555u32); }
+    if px.ok && ay.ok { draw_line(mut fb, px.x, px.y, px.z - 2i64, ay.x, ay.y, ay.z - 2i64, 0xFF55DD55u32); }
+    if px.ok && az.ok { draw_line(mut fb, px.x, px.y, px.z - 2i64, az.x, az.y, az.z - 2i64, 0xFF5599FFu32); }
+}

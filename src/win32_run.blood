@@ -321,6 +321,15 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                         if src.len() > 0u64 { bloodstudio.import.parse_obj_into_scene(mut scene, src, "ImportedOBJ"); }
                     } else if my >= 6 && my < 28 && mx >= 310 && mx < 364 {
                         cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0,0.8,0.0), 7.0, 0.7, 0.45); yaw = 0.7; pitch = 0.45; dist = 7.0
+                    } else if mx >= 6 && mx < 40 && my >= 44 && my < 72 {
+                        // select tool (no-op, default)
+                        let _ = 0i32
+                    } else if mx >= 6 && mx < 40 && my >= 78 && my < 106 {
+                        bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3((selected.to_f64()) * 0.8, 0.5, 0.0), 0.0, 0x0070B86Au32, false)
+                        if scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
+                    } else if mx >= 6 && mx < 40 && my >= 112 && my < 140 {
+                        let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }
+                        cam = bloodstudio.camera.orbit_camera_new(o.position, dist, yaw, pitch)
                     } else if mx >= (w - 220 + 8) && mx < (w - 8) && my >= 74 {
                         let row = ((my - 74) / 26).to_u64()
                         if row < scene.objects.len() { selected = row; }
@@ -509,6 +518,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y: 0.0, color: 0x00FFFFFFu32, wireframe: true
         }
         bloodstudio.renderer.draw_selection_marker(mut fb, cam3, sel_obj.position, 0x00FF8844u32)
+        bloodstudio.renderer.draw_gizmo(mut fb, cam3, sel_obj.position, 1.2)
         bloodstudio.renderer.draw_crosshair(mut fb, 0x00FFD060u32)
 
         // editor UI chrome
@@ -536,12 +546,13 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
 
         // left tool rail
         bloodstudio.renderer.fill_rect(mut fb, 6, 44, 34, 28, 0xFF334155u32) // select
-        bloodstudio.renderer.fill_rect(mut fb, 6, 78, 34, 28, 0xFF2A313Au32) // move
-        bloodstudio.renderer.fill_rect(mut fb, 6, 112, 34, 28, 0xFF2A313Au32) // rotate
+        bloodstudio.renderer.fill_rect(mut fb, 6, 78, 34, 28, 0xFF2A313Au32) // add
+        bloodstudio.renderer.fill_rect(mut fb, 6, 112, 34, 28, 0xFF2A313Au32) // focus
         bloodstudio.renderer.draw_rect_outline(mut fb, 14, 52, 10, 10, 0xFFE8EEF5u32)
-        bloodstudio.renderer.fill_rect(mut fb, 16, 86, 14, 2, 0xFFE8EEF5u32)
-        bloodstudio.renderer.fill_rect(mut fb, 22, 82, 2, 14, 0xFFE8EEF5u32)
-        bloodstudio.renderer.draw_rect_outline(mut fb, 14, 120, 14, 10, 0xFFE8EEF5u32)
+        bloodstudio.renderer.fill_rect(mut fb, 16, 91, 14, 2, 0xFFE8EEF5u32) // plus
+        bloodstudio.renderer.fill_rect(mut fb, 22, 85, 2, 14, 0xFFE8EEF5u32)
+        bloodstudio.renderer.fill_rect(mut fb, 14, 126, 14, 2, 0xFFE8EEF5u32) // focus cross
+        bloodstudio.renderer.fill_rect(mut fb, 20, 120, 2, 14, 0xFFE8EEF5u32)
 
         // right inspector panel / scene list
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF232A33u32)
