@@ -227,6 +227,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     let prev_f5 = false
     let prev_f6 = false
     let prev_f9 = false
+    let prev_f2 = false
     let prev_x = false
     let prev_r = false
     let prev_z = false
@@ -340,6 +341,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         let del_down = bloodstudio.win32.key_down(0x2E)
         let g_down = bloodstudio.win32.key_down(0x47)
         let o_down = bloodstudio.win32.key_down(0x4F)
+        let f2_down = bloodstudio.win32.key_down(0x71)
         let f5_down = bloodstudio.win32.key_down(0x74)
         let f6_down = bloodstudio.win32.key_down(0x75)
         let f9_down = bloodstudio.win32.key_down(0x78)
@@ -458,7 +460,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         }
 
         prev_tab = tab_down; prev_n = n_down; prev_f = f_down; prev_c = c_down; prev_d = d_down; prev_del = del_down;
-        prev_g = g_down; prev_o = o_down; prev_f5 = f5_down; prev_f6 = f6_down; prev_f9 = f9_down; prev_x = x_down; prev_r = r_down; prev_z = z_down; prev_yundo = y_down; prev_move = move_now; prev_v = v_down;
+        prev_g = g_down; prev_o = o_down; prev_f2 = f2_down; prev_f5 = f5_down; prev_f6 = f6_down; prev_f9 = f9_down; prev_x = x_down; prev_r = r_down; prev_z = z_down; prev_yundo = y_down; prev_move = move_now; prev_v = v_down;
 
         bloodstudio.renderer.fb_clear(mut fb, 0xFF11141Au32)
         let cam2 = bloodstudio.camera.orbit_camera_new(cam.target.clone(), dist, yaw, pitch)
