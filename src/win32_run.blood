@@ -399,6 +399,19 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         if hwnd != 0u64 && bloodstudio.win32.Win32Api.is_window(hwnd) == 0 { running = false; }
         if !running { break; }
 
+        // sync render size to actual client size (reliable on resize)
+        if hwnd != 0u64 {
+            let sz = bloodstudio.win32.get_client_size(hwnd)
+            let cw = sz.0
+            let ch = sz.1
+            if cw > 64 && ch > 64 && (cw != w || ch != h) {
+                w = cw
+                h = ch
+                fb = bloodstudio.renderer.fb_new(w, h)
+                bmi = make_bmi_bytes(w, h)
+            }
+        }
+
         let focused = hwnd != 0u64 && bloodstudio.win32.Win32Api.get_foreground_window() == hwnd
 
         // continuous camera controls (hold) - only when focused
