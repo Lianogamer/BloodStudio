@@ -363,8 +363,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         if bloodstudio.win32.key_down(0x45) { bloodstudio.scene.scene_rotate_y(mut scene, selected, 0.03); } // E
         if key_pressed(0x4Fu32, o_down, prev_o) {
             let src = std.sys.Fs.read_text("import.obj")?
-            let m = bloodstudio.import.parse_obj("ImportedOBJ", src)
-            bloodstudio.scene.scene_add(mut scene, m, bloodstudio.math.vec3(0.0,0.0,0.0), 0.0, 0x00A0A0A0u32, false)
+            bloodstudio.import.parse_obj_into_scene(mut scene, src, "ImportedOBJ")
         }
         if key_pressed(0x74u32, f5_down, prev_f5) {
             let bscene = bloodstudio.export.scene_to_bscene(scene)
