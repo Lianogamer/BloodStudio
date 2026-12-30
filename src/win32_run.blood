@@ -71,6 +71,23 @@ fn fb_to_bgra(fb: bloodstudio.renderer.Framebuffer) -> Vec<u8> {
     out
 }
 
+fn fb_fill_bgra(fb: bloodstudio.renderer.Framebuffer, mut out: Vec<u8>) {
+    let total = (fb.width * fb.height).to_u64()
+    let i = 0u64
+    while i < total {
+        let p = fb.pixels.get(i) ?? 0u32
+        let r = ((p >> 16) & 255u32).to_u8()
+        let g = ((p >> 8) & 255u32).to_u8()
+        let b = (p & 255u32).to_u8()
+        let base = i * 4u64
+        try { out.set(base, b)? } catch { std.NotFound { .. } => () }
+        try { out.set(base + 1u64, g)? } catch { std.NotFound { .. } => () }
+        try { out.set(base + 2u64, r)? } catch { std.NotFound { .. } => () }
+        try { out.set(base + 3u64, 255u8)? } catch { std.NotFound { .. } => () }
+        i = i + 1
+    }
+}
+
 fn push_u64_le(mut out: Vec<u8>, v: u64) {
     push_u32_le(mut out, (v & 0xFFFFFFFFu64).to_u32())
     push_u32_le(mut out, ((v >> 32) & 0xFFFFFFFFu64).to_u32())
@@ -383,15 +400,17 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         if key_pressed(0x47u32, g_down, prev_g) { show_grid = !show_grid; }
         if key_pressed(0x58u32, x_down, prev_x) { bloodstudio.scene.scene_toggle_wire(mut scene, selected); }
         if key_pressed(0x52u32, r_down, prev_r) { bloodstudio.scene.scene_reset_transform(mut scene, selected); }
-        if j_down { bloodstudio.scene.scene_translate(mut scene, selected, -0.05, 0.0, 0.0); }
-        if l_down { bloodstudio.scene.scene_translate(mut scene, selected, 0.05, 0.0, 0.0); }
-        if i_down { bloodstudio.scene.scene_translate(mut scene, selected, 0.0, 0.0, -0.05); }
-        if k_down { bloodstudio.scene.scene_translate(mut scene, selected, 0.0, 0.0, 0.05); }
-        if u_down { bloodstudio.scene.scene_translate(mut scene, selected, 0.0, 0.05, 0.0); }
         let p_down = bloodstudio.win32.key_down(0x50)
-        if p_down { bloodstudio.scene.scene_translate(mut scene, selected, 0.0, -0.05, 0.0); }
-        if bloodstudio.win32.key_down(0x51) { bloodstudio.scene.scene_rotate_y(mut scene, selected, -0.03); } // Q
-        if bloodstudio.win32.key_down(0x45) { bloodstudio.scene.scene_rotate_y(mut scene, selected, 0.03); } // E
+        let mut_dx = (if l_down { 0.05 } else { 0.0 }) + (if j_down { -0.05 } else { 0.0 })
+        let mut_dy = (if u_down { 0.05 } else { 0.0 }) + (if p_down { -0.05 } else { 0.0 })
+        let mut_dz = (if k_down { 0.05 } else { 0.0 }) + (if i_down { -0.05 } else { 0.0 })
+        let mut_dr = (if bloodstudio.win32.key_down(0x45) { 0.03 } else { 0.0 }) + (if bloodstudio.win32.key_down(0x51) { -0.03 } else { 0.0 })
+        if mut_dx != 0.0f64 || mut_dy != 0.0f64 || mut_dz != 0.0f64 {
+            bloodstudio.scene.scene_translate(mut scene, selected, mut_dx, mut_dy, mut_dz);
+        }
+        if mut_dr != 0.0f64 {
+            bloodstudio.scene.scene_rotate_y(mut scene, selected, mut_dr);
+        }
         if key_pressed(0x4Fu32, o_down, prev_o) {
             let src = std.sys.Fs.read_text("import.obj")?
             bloodstudio.import.parse_obj_into_scene(mut scene, src, "ImportedOBJ")
