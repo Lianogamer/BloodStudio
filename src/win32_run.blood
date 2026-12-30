@@ -175,7 +175,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     if hwnd != 0u64 {
         let _ = bloodstudio.win32.Win32Api.show_window(hwnd, 1)
         let _ = bloodstudio.win32.Win32Api.update_window(hwnd)
-        let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio | LMB pick RMB orbit Wheel zoom | J/L/I/K/U/P move Q/E rot | N dup D del X wire G grid | F5 save F9 load O import F6 obj | ESC quit")
+        let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio | LMB pick RMB orbit Wheel zoom | J/L/I/K/U/P move Q/E rot R reset | N dup D del X wire G grid | Z undo Y redo | F5 save F9 load O import F6 obj | ESC quit")
     }
 
     let w = 960
