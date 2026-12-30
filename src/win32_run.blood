@@ -650,6 +650,8 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_text(mut fb, bx + 430, 13, "DEL", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, bx + 486, 13, "UNDO", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, bx + 546, 13, "REDO", 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, bx + 620, 13, "BLOODSTUDIO", 0xFF8CC8FFu32)
+        bloodstudio.renderer.draw_text(mut fb, bx + 700, 13, "F2 SAVE  F5 OBJ  F9 LOAD", 0xFF7F8C98u32)
 
         // left tool rail
         bloodstudio.renderer.fill_rect(mut fb, 6, 44, 34, 28, if edit_mode == 0i32 { 0xFF3E5C76u32 } else { 0xFF2A313Au32 }) // move mode
@@ -750,7 +752,9 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_text(mut fb, 78, 54, sel_obj2.mesh.name, 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, 54, 66, "CAM", 0xFF9FB3C8u32)
         bloodstudio.renderer.draw_f64_1(mut fb, 78, 66, dist, 0xFFD7E2EEu32)
-        bloodstudio.renderer.draw_text(mut fb, 54, h - 40, "RMB ORBIT  WHEEL ZOOM  LMB PICK", 0xFF7F8C98u32)
+        bloodstudio.renderer.draw_text(mut fb, 54, 78, if show_grid { "GRID ON" } else { "GRID OFF" }, if show_grid { 0xFF7FD89Au32 } else { 0xFF7F8C98u32 })
+        bloodstudio.renderer.draw_text(mut fb, 110, 78, if snap { "SNAP ON" } else { "SNAP OFF" }, if snap { 0xFFFFCC66u32 } else { 0xFF7F8C98u32 })
+        bloodstudio.renderer.draw_text(mut fb, 54, h - 40, "RMB ORBIT  WHEEL ZOOM  LMB PICK  TAB NEXT  N ADD  D DUP  DEL REMOVE", 0xFF7F8C98u32)
 
         bloodstudio.renderer.draw_rect_outline(mut fb, 46, 34, w - panel_r - 46, h - 56, 0xFF3A4048u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, 0, 0, w, 34, 0xFF3A4048u32)
