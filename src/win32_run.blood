@@ -212,6 +212,8 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     let dist: f64 = 7.0
     let selected: u64 = 0u64
     let show_grid = true
+    let snap = false
+    let prev_v = false
 
     // edge-detection state for key events (polled from async state per frame, event-driven actions on WM_KEYDOWN)
     let prev_tab = false
@@ -343,6 +345,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         let f9_down = bloodstudio.win32.key_down(0x78)
         let x_down = bloodstudio.win32.key_down(0x58)
         let r_down = bloodstudio.win32.key_down(0x52)
+        let v_down = bloodstudio.win32.key_down(0x56)
         let j_down = bloodstudio.win32.key_down(0x4A)
         let l_down = bloodstudio.win32.key_down(0x4C)
         let i_down = bloodstudio.win32.key_down(0x49)
@@ -398,6 +401,13 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             }
         }
         if key_pressed(0x47u32, g_down, prev_g) { show_grid = !show_grid; }
+        if key_pressed(0x56u32, v_down, prev_v) {
+            snap = !snap
+            if hwnd != 0u64 {
+                if snap { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - Snap ON"); }
+                else { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - Snap OFF"); }
+            }
+        }
         if key_pressed(0x58u32, x_down, prev_x) { bloodstudio.scene.scene_toggle_wire(mut scene, selected); }
         if key_pressed(0x52u32, r_down, prev_r) { bloodstudio.scene.scene_reset_transform(mut scene, selected); }
         let p_down = bloodstudio.win32.key_down(0x50)
@@ -448,7 +458,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         }
 
         prev_tab = tab_down; prev_n = n_down; prev_f = f_down; prev_c = c_down; prev_d = d_down; prev_del = del_down;
-        prev_g = g_down; prev_o = o_down; prev_f5 = f5_down; prev_f6 = f6_down; prev_f9 = f9_down; prev_x = x_down; prev_r = r_down; prev_z = z_down; prev_yundo = y_down; prev_move = move_now;
+        prev_g = g_down; prev_o = o_down; prev_f5 = f5_down; prev_f6 = f6_down; prev_f9 = f9_down; prev_x = x_down; prev_r = r_down; prev_z = z_down; prev_yundo = y_down; prev_move = move_now; prev_v = v_down;
 
         bloodstudio.renderer.fb_clear(mut fb, 0xFF11141Au32)
         let cam2 = bloodstudio.camera.orbit_camera_new(cam.target.clone(), dist, yaw, pitch)
