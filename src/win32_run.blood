@@ -820,6 +820,25 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_f64_1(mut fb, 174, 92, sel_obj2.position.z, 0xFF6090D8u32)
         bloodstudio.renderer.draw_text(mut fb, 54, h - 40, "RMB ORBIT  WHEEL ZOOM  LMB PICK  TAB NEXT  N ADD  D DUP  DEL REMOVE", 0xFF7F8C98u32)
 
+        // axis compass (bottom-left of viewport)
+        let ax0x = 74
+        let ax0y = h - 70
+        let fwd = bloodstudio.math.v_norm(bloodstudio.math.v_sub(cam3.target, cam3.pos))
+        let rightv = bloodstudio.math.v_norm(bloodstudio.math.v_cross(fwd, bloodstudio.math.vec3(0.0, 1.0, 0.0)))
+        let upv = bloodstudio.math.v_norm(bloodstudio.math.v_cross(rightv, fwd))
+        let axx = (bloodstudio.math.v_dot(bloodstudio.math.vec3(1.0,0.0,0.0), rightv) * 18.0).to_i32()
+        let axy = (0.0 - bloodstudio.math.v_dot(bloodstudio.math.vec3(1.0,0.0,0.0), upv) * 18.0).to_i32()
+        let ayx = (bloodstudio.math.v_dot(bloodstudio.math.vec3(0.0,1.0,0.0), rightv) * 18.0).to_i32()
+        let ayy = (0.0 - bloodstudio.math.v_dot(bloodstudio.math.vec3(0.0,1.0,0.0), upv) * 18.0).to_i32()
+        let azx = (bloodstudio.math.v_dot(bloodstudio.math.vec3(0.0,0.0,1.0), rightv) * 18.0).to_i32()
+        let azy = (0.0 - bloodstudio.math.v_dot(bloodstudio.math.vec3(0.0,0.0,1.0), upv) * 18.0).to_i32()
+        bloodstudio.renderer.draw_line(mut fb, ax0x, ax0y, 0i64, ax0x + axx, ax0y + axy, 0i64, 0xFFFF5555u32)
+        bloodstudio.renderer.draw_line(mut fb, ax0x, ax0y, 0i64, ax0x + ayx, ax0y + ayy, 0i64, 0xFF55DD55u32)
+        bloodstudio.renderer.draw_line(mut fb, ax0x, ax0y, 0i64, ax0x + azx, ax0y + azy, 0i64, 0xFF5599FFu32)
+        bloodstudio.renderer.draw_char(mut fb, ax0x + axx + 2, ax0y + axy - 3, 88u8, 0xFFFF6666u32)
+        bloodstudio.renderer.draw_char(mut fb, ax0x + ayx + 2, ax0y + ayy - 3, 89u8, 0xFF66EE66u32)
+        bloodstudio.renderer.draw_char(mut fb, ax0x + azx + 2, ax0y + azy - 3, 90u8, 0xFF77AAFFu32)
+
         bloodstudio.renderer.draw_rect_outline(mut fb, 46, 34, w - panel_r - 46, h - 56, 0xFF3A4048u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, 0, 0, w, 34, 0xFF3A4048u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, 0, 34, 46, h - 34, 0xFF3A4048u32)
