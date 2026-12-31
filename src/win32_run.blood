@@ -760,6 +760,18 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 140, iby + 5, "DEL", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 180, iby + 5, "RST", 0xFFE6EDF3u32)
 
+        // camera info
+        let cam_y = insp_y + 166
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, cam_y, panel_r - 16, 54, 0xFF1A2028u32)
+        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, cam_y, panel_r - 16, 54, 0xFF4A5563u32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, cam_y + 6, "CAMERA", 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, cam_y + 22, "DST", 0xFF7F8C98u32)
+        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 40, cam_y + 22, dist, 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 100, cam_y + 22, "YAW", 0xFF7F8C98u32)
+        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 126, cam_y + 22, yaw, 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, cam_y + 36, "PIT", 0xFF7F8C98u32)
+        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 40, cam_y + 36, pitch, 0xFFD7E2EEu32)
+
         // bottom status indicators
         bloodstudio.renderer.draw_text(mut fb, 8, h - 16, "BLOODSTUDIO", 0xFF8CC8FFu32)
         bloodstudio.renderer.fill_rect(mut fb, 84, h - 16, 10, 10, if show_grid { 0xFF60D080u32 } else { 0xFF555555u32 })
