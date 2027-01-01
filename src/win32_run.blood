@@ -342,48 +342,70 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                     let lp = read_u64_le(msg.view_of(), 24u64)
                     let mx = i16_from_u16((lp & 0xFFFFu64).to_u16())
                     let my = i16_from_u16(((lp >> 16) & 0xFFFFu64).to_u16())
-                    if my >= 6 && my < 28 && mx >= 10 && mx < 64 {
-                        show_grid = !show_grid
-                    } else if my >= 6 && my < 28 && mx >= 70 && mx < 124 {
-                        snap = !snap
-                    } else if my >= 6 && my < 28 && mx >= 130 && mx < 184 {
-                        bloodstudio.scene.scene_toggle_wire(mut scene, selected)
-                    } else if my >= 6 && my < 28 && mx >= 190 && mx < 244 {
+                    if my >= 4 && my < 32 && mx >= 10 && mx < 60 {
+                        // IMP (OBJ)
+                        let src = try { std.sys.Fs.read_text("import.obj")? } catch { std.sys.IoError { .. } => "", std.Malformed { .. } => "" }
+                        if src.len() > 0u64 { bloodstudio.import.parse_obj_into_scene(mut scene, src, "ImportedOBJ"); }
+                    } else if my >= 4 && my < 32 && mx >= 70 && mx < 120 {
+                        // EXP (OBJ)
+                        let obj = bloodstudio.export.scene_to_obj(scene)
+                        let ok = try { std.sys.write_text("export.obj", obj)?; true } catch { std.sys.IoError { .. } => false }
+                        if hwnd != 0u64 { if ok { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - OBJ exported"); } else { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - Export failed"); } }
+                    } else if my >= 4 && my < 32 && mx >= 130 && mx < 180 {
+                        // SAV
                         let bscene = bloodstudio.export.scene_to_bscene(scene)
                         let ok1 = try { std.sys.write_text("bloodstudio_scene.bscene", bscene)?; true } catch { std.sys.IoError { .. } => false }
                         let obj = bloodstudio.export.scene_to_obj(scene)
                         let ok2 = try { std.sys.write_text("bloodstudio_scene.obj", obj)?; true } catch { std.sys.IoError { .. } => false }
                         if hwnd != 0u64 { if ok1 && ok2 { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - Saved"); } else { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - Save failed"); } }
-                    } else if my >= 6 && my < 28 && mx >= 250 && mx < 304 {
-                        let src = try { std.sys.Fs.read_text("import.obj")? } catch { std.sys.IoError { .. } => "", std.Malformed { .. } => "" }
-                        if src.len() > 0u64 { bloodstudio.import.parse_obj_into_scene(mut scene, src, "ImportedOBJ"); }
-                    } else if my >= 6 && my < 28 && mx >= 310 && mx < 364 {
+                    } else if my >= 4 && my < 32 && mx >= 190 && mx < 240 {
+                        // OPN (load bscene)
+                        let src = try { std.sys.Fs.read_text("bloodstudio_scene.bscene")? } catch { std.sys.IoError { .. } => "", std.Malformed { .. } => "" }
+                        if src.len() > 0u64 {
+                            scene = bloodstudio.import.parse_bscene(src)
+                            selected = 0u64
+                            if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - Scene loaded"); }
+                            } else {
+                            }
+                    } else if my >= 4 && my < 32 && mx >= 250 && mx < 300 {
+                        // NEW/reset
+                        scene = bloodstudio.scene.scene_new()
+                        selected = 0u64
                         cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0,0.8,0.0), 7.0, 0.7, 0.45); yaw = 0.7; pitch = 0.45; dist = 7.0
-                    } else if my >= 6 && my < 28 && mx >= 370 && mx < 424 {
+                    } else if my >= 4 && my < 32 && mx >= 310 && mx < 360 {
+                        // FOC
+                        let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }
+                        cam = bloodstudio.camera.orbit_camera_new(o.position, dist, yaw, pitch)
+                    } else if my >= 4 && my < 32 && mx >= 370 && mx < 420 {
+                        // DUP
                         undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
                         let ni = bloodstudio.scene.scene_duplicate(mut scene, selected)
                         if ni >= 0i64 { selected = ni.to_u64(); }
-                    } else if my >= 6 && my < 28 && mx >= 430 && mx < 484 {
+                    } else if my >= 4 && my < 32 && mx >= 430 && mx < 480 {
+                        // DEL
                         undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
                         bloodstudio.scene.scene_remove(mut scene, selected)
                         if selected >= scene.objects.len() && scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
-                    } else if my >= 6 && my < 28 && mx >= 490 && mx < 544 {
+                    } else if my >= 4 && my < 32 && mx >= 490 && mx < 540 {
+                        // UNDO
                         if has_undo {
                             redo_scene = bloodstudio.scene.scene_clone(scene)
                             has_redo = true
                             scene = bloodstudio.scene.scene_clone(undo_scene)
                             if selected >= scene.objects.len() && scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
                             if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - Undo"); }
-                        }
-                    } else if my >= 6 && my < 28 && mx >= 550 && mx < 604 {
+                            }
+                    } else if my >= 4 && my < 32 && mx >= 550 && mx < 600 {
+                        // REDO
                         if has_redo {
                             undo_scene = bloodstudio.scene.scene_clone(scene)
                             has_undo = true
                             scene = bloodstudio.scene.scene_clone(redo_scene)
                             if selected >= scene.objects.len() && scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
                             if hwnd != 0u64 { let _ = bloodstudio.win32.Win32Api.set_window_text(hwnd, c"BloodStudio - Redo"); }
-                        }
-                    } else if my >= 6 && my < 28 && mx >= 600 && mx < 654 {
+                            }
+                    } else if my >= 4 && my < 32 && mx >= 610 && mx < 660 {
+                        // ADD
                         undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
                         bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3((selected.to_f64()) * 0.8, 0.5, 0.0), 0.0, 0x0070B86Au32, false)
                         if scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
