@@ -742,7 +742,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 22, sel_obj2.position.x, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 38, sel_obj2.position.y, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 54, sel_obj2.position.z, 0xFFD7E2EEu32)
-        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 74, sel_obj2.rotation_y, 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 28 + barmax + 4, insp_y + 74, sel_obj2.rotation_y * 57.2958, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 92, "NAME", 0xFF7F8C98u32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 44, insp_y + 92, sel_obj2.mesh.name, 0xFF9FB3C8u32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 140, insp_y + 92, "COL", 0xFF7F8C98u32)
