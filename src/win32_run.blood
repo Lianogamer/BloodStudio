@@ -769,10 +769,6 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         // viewport overlay
         bloodstudio.renderer.draw_text_2x(mut fb, 54, 42, "MODE", 0xFF8CC8FFu32)
         bloodstudio.renderer.draw_text_2x(mut fb, 110, 42, if edit_mode == 0i32 { "MOVE" } else { "ROTATE" }, 0xFFFFCC66u32)
-        bloodstudio.renderer.draw_f64_1(mut fb, 78, 76, dist, 0xFFD7E2EEu32)
-        bloodstudio.renderer.draw_f64_1(mut fb, 78, 104, sel_obj2.position.x, 0xFFD06060u32)
-        bloodstudio.renderer.draw_f64_1(mut fb, 126, 104, sel_obj2.position.y, 0xFF60C060u32)
-        bloodstudio.renderer.draw_f64_1(mut fb, 174, 104, sel_obj2.position.z, 0xFF6090D8u32)
 
         // axis compass (bottom-left of viewport)
         let ax0x = 74
@@ -906,6 +902,10 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.win32.ui_text(hwnd, 54, 98, grid_label, grid_col, 16, false)
             bloodstudio.win32.ui_text(hwnd, 170, 98, snap_label, snap_col, 16, false)
             bloodstudio.win32.ui_text(hwnd, 54, 118, "POS", c_dim, 16, true)
+            bloodstudio.win32.ui_f64_1(hwnd, 98, 78, dist, c_text, 15, false)
+            bloodstudio.win32.ui_f64_1(hwnd, 98, 118, sel_obj2.position.x, 0x006060D0u32, 15, false)
+            bloodstudio.win32.ui_f64_1(hwnd, 150, 118, sel_obj2.position.y, 0x0060C060u32, 15, false)
+            bloodstudio.win32.ui_f64_1(hwnd, 202, 118, sel_obj2.position.z, 0x00D89060u32, 15, false)
             bloodstudio.win32.ui_text(hwnd, 54, h - 44, "RMB ORBIT  WHEEL ZOOM  LMB PICK  TAB NEXT  N ADD  D DUP  DEL REMOVE", c_dim, 15, false)
 
             // numeric values (GDI crisp)
