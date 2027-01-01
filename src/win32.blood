@@ -110,6 +110,77 @@ pub fn ui_icon(hwnd: u64, x: i32, y: i32, codepoint: u32, color_bgr: u32, size_p
     }
 }
 
+pub fn ui_i32(hwnd: u64, x: i32, y: i32, v: i32, color_bgr: u32, size_px: i32, bold: bool) needs { std.Unsafe, Win32Api } {
+    let bytes: Vec<u8> = []
+    let n: u32 = if v < 0i32 { (0i32 - v).to_u32() } else { v.to_u32() }
+    if v < 0i32 { bytes.push(45u8) }
+    let div: u32 = 1000000000u32
+    let started = false
+    while div > 0u32 {
+        let digit = n / div
+        if digit > 0u32 || started || div == 1u32 {
+            bytes.push((digit % 10u32).to_u8() + 48u8)
+            started = true
+            n = n % div
+        }
+        div = div / 10u32
+    }
+    bytes.push(0u8)
+    let hdc = Win32Api.get_dc(hwnd)
+    if hdc != 0u64 {
+        let weight = if bold { 700i32 } else { 400i32 }
+        let face = str_to_cbytes("Segoe UI")
+        let font = Win32Api.create_font_a(size_px, 0i32, 0i32, 0i32, weight, 0u32, 0u32, 0u32, 1u32, 0u32, 0u32, 5u32, 0u32, face.view_of())
+        let old = Win32Api.select_object(hdc, font)
+        let _ = Win32Api.set_bk_mode(hdc, 1i32)
+        let _ = Win32Api.set_text_color(hdc, color_bgr)
+        let len = if bytes.len() > 0u64 { (bytes.len() - 1u64).to_i32() } else { 0i32 }
+        let _ = Win32Api.text_out_a(hdc, x, y, bytes.view_of(), len)
+        let _ = Win32Api.select_object(hdc, old)
+        let _ = Win32Api.delete_object(font)
+        let _ = Win32Api.release_dc(hwnd, hdc)
+    }
+}
+
+pub fn ui_f64_1(hwnd: u64, x: i32, y: i32, v: f64, color_bgr: u32, size_px: i32, bold: bool) needs { std.Unsafe, Win32Api } {
+    let bytes: Vec<u8> = []
+    let val = if v < 0.0 { 0.0 - v } else { v }
+    if v < 0.0 { bytes.push(45u8) }
+    let whole = val.to_i32()
+    let absw = if whole < 0i32 { (0i32 - whole).to_u32() } else { whole.to_u32() }
+    let n: u32 = absw
+    let div: u32 = 1000000000u32
+    let started = false
+    while div > 0u32 {
+        let digit = n / div
+        if digit > 0u32 || started || div == 1u32 {
+            bytes.push((digit % 10u32).to_u8() + 48u8)
+            started = true
+            n = n % div
+        }
+        div = div / 10u32
+    }
+    bytes.push(46u8)
+    let frac = ((val - (whole.to_f64())) * 10.0).to_i32()
+    let frac2 = if frac < 0i32 { 0i32 - frac } else { frac }
+    bytes.push((frac2 % 10i32).to_u8() + 48u8)
+    bytes.push(0u8)
+    let hdc = Win32Api.get_dc(hwnd)
+    if hdc != 0u64 {
+        let weight = if bold { 700i32 } else { 400i32 }
+        let face = str_to_cbytes("Segoe UI")
+        let font = Win32Api.create_font_a(size_px, 0i32, 0i32, 0i32, weight, 0u32, 0u32, 0u32, 1u32, 0u32, 0u32, 5u32, 0u32, face.view_of())
+        let old = Win32Api.select_object(hdc, font)
+        let _ = Win32Api.set_bk_mode(hdc, 1i32)
+        let _ = Win32Api.set_text_color(hdc, color_bgr)
+        let len = if bytes.len() > 0u64 { (bytes.len() - 1u64).to_i32() } else { 0i32 }
+        let _ = Win32Api.text_out_a(hdc, x, y, bytes.view_of(), len)
+        let _ = Win32Api.select_object(hdc, old)
+        let _ = Win32Api.delete_object(font)
+        let _ = Win32Api.release_dc(hwnd, hdc)
+    }
+}
+
 pub fn present_frame(hwnd: u64, src_w: i32, src_h: i32, pixels: [u8], bmi: [u8]) needs { std.Unsafe, Win32Api } {
     let hdc = Win32Api.get_dc(hwnd)
     let rect: Vec<u8> = [0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8]

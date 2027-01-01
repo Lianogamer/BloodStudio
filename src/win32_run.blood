@@ -712,7 +712,6 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         // right inspector panel / scene list
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF232A33u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF4A5563u32)
-        bloodstudio.renderer.draw_i32(mut fb, w - panel_r + 52, 50, scene.objects.len().to_i32(), 0xFF8CC8FFu32)
         bloodstudio.renderer.fill_rect(mut fb, w - 52, 46, 18, 16, 0xFF2E6A44u32)
         bloodstudio.renderer.fill_rect(mut fb, w - 30, 46, 18, 16, 0xFF6A3A3Au32)
         // object rows
@@ -723,8 +722,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, ry, panel_r - 16, 22, if is_sel { 0xFF3A4F66u32 } else { 0xFF20262Eu32 })
             let o = scene.objects.get(row) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("Fallback",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0x00FFFFFFu32, wireframe:true }
             bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 12, ry + 4, 14, 14, o.color | 0xFF000000u32)
-            bloodstudio.renderer.draw_i32(mut fb, w - panel_r + 30, ry + 7, (row + 1u64).to_i32(), 0xFF7F8C98u32)
-            if is_sel { bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, ry, panel_r - 16, 22, 0xFF8CC8FFu32) }
+                if is_sel { bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, ry, panel_r - 16, 22, 0xFF8CC8FFu32) }
             row = row + 1
         }
 
@@ -743,10 +741,6 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 36, insp_y + 66, if pzbar < 2 { 2 } else if pzbar > barmax { barmax } else { pzbar }, 8, 0xFF6090D8u32)
         let rotbar = 20 + ((sel_obj2.rotation_y * 10.0).to_i32())
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 36, insp_y + 84, if rotbar < 2 { 2 } else if rotbar > barmax { barmax } else { rotbar }, 8, 0xFFD0A050u32)
-        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 36 + barmax + 6, insp_y + 28, sel_obj2.position.x, 0xFFD7E2EEu32)
-        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 36 + barmax + 6, insp_y + 46, sel_obj2.position.y, 0xFFD7E2EEu32)
-        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 36 + barmax + 6, insp_y + 64, sel_obj2.position.z, 0xFFD7E2EEu32)
-        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 36 + barmax + 6, insp_y + 82, sel_obj2.rotation_y * 57.2958, 0xFFD7E2EEu32)
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 170, insp_y + 102, 18, 16, sel_obj2.color | 0xFF000000u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 170, insp_y + 102, 18, 16, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_i32(mut fb, w - panel_r + 24, insp_y + 116, sel_obj2.mesh.vertices.len().to_i32(), 0xFFD7E2EEu32)
@@ -782,9 +776,6 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         let cam_y = insp_y + 176
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, cam_y, panel_r - 16, 72, 0xFF1A2028u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, cam_y, panel_r - 16, 72, 0xFF4A5563u32)
-        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 70, cam_y + 30, dist, 0xFFD7E2EEu32)
-        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 186, cam_y + 30, yaw, 0xFFD7E2EEu32)
-        bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 70, cam_y + 52, pitch, 0xFFD7E2EEu32)
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 130, cam_y + 48, 56, 18, 0xFF3A3A3Au32)
 
         // bottom status indicators
@@ -936,6 +927,22 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.win32.ui_text(hwnd, 170, 98, snap_label, snap_col, 16, false)
             bloodstudio.win32.ui_text(hwnd, 54, 118, "POS", c_dim, 16, true)
             bloodstudio.win32.ui_text(hwnd, 54, h - 44, "RMB ORBIT  WHEEL ZOOM  LMB PICK  TAB NEXT  N ADD  D DUP  DEL REMOVE", c_dim, 15, false)
+
+            // numeric values (GDI crisp)
+            bloodstudio.win32.ui_i32(hwnd, w - panel_r + 90, 46, scene.objects.len().to_i32(), 0x00FFC88Cu32, 16, false)
+            bloodstudio.win32.ui_f64_1(hwnd, w - panel_r + 36 + barmax + 6, insp_y + 28, sel_obj2.position.x, c_text, 15, false)
+            bloodstudio.win32.ui_f64_1(hwnd, w - panel_r + 36 + barmax + 6, insp_y + 46, sel_obj2.position.y, c_text, 15, false)
+            bloodstudio.win32.ui_f64_1(hwnd, w - panel_r + 36 + barmax + 6, insp_y + 64, sel_obj2.position.z, c_text, 15, false)
+            bloodstudio.win32.ui_f64_1(hwnd, w - panel_r + 36 + barmax + 6, insp_y + 82, sel_obj2.rotation_y * 57.2958, c_text, 15, false)
+            bloodstudio.win32.ui_f64_1(hwnd, w - panel_r + 70, cam_y + 30, dist, c_text, 15, false)
+            bloodstudio.win32.ui_f64_1(hwnd, w - panel_r + 186, cam_y + 30, yaw, c_text, 15, false)
+            bloodstudio.win32.ui_f64_1(hwnd, w - panel_r + 70, cam_y + 52, pitch, c_text, 15, false)
+            let rown = 0u64
+            while rown < scene.objects.len() && rown < 10u64 {
+                let ryn = 74 + (rown.to_i32() * 26)
+                bloodstudio.win32.ui_i32(hwnd, w - panel_r + 30, ryn + 4, (rown + 1u64).to_i32(), 0x00988C7Fu32, 14, false)
+                rown = rown + 1
+            }
 
             // status bar
             bloodstudio.win32.ui_text(hwnd, 8, h - 20, "BLOODSTUDIO", c_title, 18, true)
