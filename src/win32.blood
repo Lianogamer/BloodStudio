@@ -36,6 +36,12 @@ pub extern service Win32Api {
         xSrc: i32, ySrc: i32, SrcWidth: i32, SrcHeight: i32,
         @ptr lpBits: [u8], @ptr lpbmi: [u8], iUsage: u32, rop: u32) -> i32 = "StretchDIBits"
     fn message_box(hWnd: u64, lpText: std.ffi.CStr, lpCaption: std.ffi.CStr, uType: u32) -> i32 = "MessageBoxA"
+    fn create_font_a(cHeight: i32, cWidth: i32, cEscapement: i32, cOrientation: i32, cWeight: i32, bItalic: u32, bUnderline: u32, bStrikeOut: u32, iCharSet: u32, iOutPrecision: u32, iClipPrecision: u32, iQuality: u32, iPitchAndFamily: u32, pszFaceName: std.ffi.CStr) -> u64 = "CreateFontA"
+    fn select_object(hdc: u64, h: u64) -> u64 = "SelectObject"
+    fn delete_object(ho: u64) -> i32 = "DeleteObject"
+    fn set_bk_mode(hdc: u64, mode: i32) -> i32 = "SetBkMode"
+    fn set_text_color(hdc: u64, color: u32) -> u32 = "SetTextColor"
+    fn text_out_a(hdc: u64, x: i32, y: i32, lpString: std.ffi.CStr, c: i32) -> i32 = "TextOutA"
 }
 
 pub fn win32_window_new(hwnd: u64, width: i32, height: i32) -> Win32Window {

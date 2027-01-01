@@ -315,74 +315,483 @@ pub fn draw_gizmo(mut fb: Framebuffer, cam: Camera3D, pos: bloodstudio.math.Vec3
     if px.ok && ax.ok { draw_line(mut fb, px.x, px.y, px.z - 2i64, ax.x, ax.y, ax.z - 2i64, 0xFFFF5555u32); draw_char(mut fb, ax.x + 2, ax.y - 3, 88u8, 0xFFFF6666u32); }
     if px.ok && ay.ok { draw_line(mut fb, px.x, px.y, px.z - 2i64, ay.x, ay.y, ay.z - 2i64, 0xFF55DD55u32); draw_char(mut fb, ay.x + 2, ay.y - 3, 89u8, 0xFF66EE66u32); }
     if px.ok && az.ok { draw_line(mut fb, px.x, px.y, px.z - 2i64, az.x, az.y, az.z - 2i64, 0xFF5599FFu32); draw_char(mut fb, az.x + 2, az.y - 3, 90u8, 0xFF77AAFFu32); }
-}pub fn glyph_row_bits(c: u8, row: i32) -> u8 {
-    // 5x7 font, bits 4..0 = columns left..right
-    if c == 32u8 { return 0u8; } // space
-    if c == 45u8 { // -
-        if row == 3 { return 0b11110u8; } else { return 0u8; }
-    }
-    if c == 46u8 { // .
-        if row == 6 { return 0b01100u8; } else { return 0u8; }
-    }
-    if c == 47u8 { // /
-        if row == 0 { return 0b00001u8; } else if row == 1 { return 0b00010u8; } else if row == 2 { return 0b00100u8; } else if row == 3 { return 0b00100u8; } else if row == 4 { return 0b01000u8; } else if row == 5 { return 0b10000u8; } else { return 0u8; }
-    }
-    if c == 58u8 { // :
-        if row == 2 { return 0b01100u8; } else if row == 5 { return 0b01100u8; } else { return 0u8; }
-    }
-    if c >= 48u8 && c <= 57u8 {
-        let d = c - 48u8
-        if d == 0u8 { if row == 0 { return 0b01110u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10011u8; } else if row == 3 { return 0b10101u8; } else if row == 4 { return 0b11001u8; } else if row == 5 { return 0b10001u8; } else { return 0b01110u8; } }
-        if d == 1u8 { if row == 0 { return 0b00100u8; } else if row == 1 { return 0b01100u8; } else if row == 2 { return 0b00100u8; } else if row == 3 { return 0b00100u8; } else if row == 4 { return 0b00100u8; } else if row == 5 { return 0b00100u8; } else { return 0b01110u8; } }
-        if d == 2u8 { if row == 0 { return 0b01110u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b00001u8; } else if row == 3 { return 0b00110u8; } else if row == 4 { return 0b01000u8; } else if row == 5 { return 0b10000u8; } else { return 0b11111u8; } }
-        if d == 3u8 { if row == 0 { return 0b11110u8; } else if row == 1 { return 0b00001u8; } else if row == 2 { return 0b00001u8; } else if row == 3 { return 0b01110u8; } else if row == 4 { return 0b00001u8; } else if row == 5 { return 0b00001u8; } else { return 0b11110u8; } }
-        if d == 4u8 { if row == 0 { return 0b00010u8; } else if row == 1 { return 0b00110u8; } else if row == 2 { return 0b01010u8; } else if row == 3 { return 0b10010u8; } else if row == 4 { return 0b11111u8; } else if row == 5 { return 0b00010u8; } else { return 0b00010u8; } }
-        if d == 5u8 { if row == 0 { return 0b11111u8; } else if row == 1 { return 0b10000u8; } else if row == 2 { return 0b11110u8; } else if row == 3 { return 0b00001u8; } else if row == 4 { return 0b00001u8; } else if row == 5 { return 0b10001u8; } else { return 0b01110u8; } }
-        if d == 6u8 { if row == 0 { return 0b01110u8; } else if row == 1 { return 0b10000u8; } else if row == 2 { return 0b11110u8; } else if row == 3 { return 0b10001u8; } else if row == 4 { return 0b10001u8; } else if row == 5 { return 0b10001u8; } else { return 0b01110u8; } }
-        if d == 7u8 { if row == 0 { return 0b11111u8; } else if row == 1 { return 0b00001u8; } else if row == 2 { return 0b00010u8; } else if row == 3 { return 0b00100u8; } else if row == 4 { return 0b01000u8; } else if row == 5 { return 0b01000u8; } else { return 0b01000u8; } }
-        if d == 8u8 { if row == 0 { return 0b01110u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b01110u8; } else if row == 4 { return 0b10001u8; } else if row == 5 { return 0b10001u8; } else { return 0b01110u8; } }
-        if d == 9u8 { if row == 0 { return 0b01110u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b01111u8; } else if row == 4 { return 0b00001u8; } else if row == 5 { return 0b00001u8; } else { return 0b01110u8; } }
-    }
-    // normalize to upper
+}
+pub fn glyph_row_bits(c: u8, row: i32) -> u8 {
     let ch0 = c
     let ch = if ch0 >= 97u8 && ch0 <= 122u8 { ch0 - 32u8 } else { ch0 }
 
-    if ch == 65u8 { if row == 0 { return 0b01110u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b11111u8; } else if row == 4 { return 0b10001u8; } else if row == 5 { return 0b10001u8; } else { return 0b10001u8; } }
-    if ch == 66u8 { if row == 0 { return 0b11110u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b11110u8; } else if row == 4 { return 0b10001u8; } else if row == 5 { return 0b10001u8; } else { return 0b11110u8; } }
-    if ch == 67u8 { if row == 0 { return 0b01110u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10000u8; } else if row == 3 { return 0b10000u8; } else if row == 4 { return 0b10000u8; } else if row == 5 { return 0b10001u8; } else { return 0b01110u8; } }
-    if ch == 68u8 { if row == 0 { return 0b11100u8; } else if row == 1 { return 0b10010u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b10001u8; } else if row == 4 { return 0b10001u8; } else if row == 5 { return 0b10010u8; } else { return 0b11100u8; } }
-    if ch == 69u8 { if row == 0 { return 0b11111u8; } else if row == 1 { return 0b10000u8; } else if row == 2 { return 0b10000u8; } else if row == 3 { return 0b11110u8; } else if row == 4 { return 0b10000u8; } else if row == 5 { return 0b10000u8; } else { return 0b11111u8; } }
-    if ch == 70u8 { if row == 0 { return 0b11111u8; } else if row == 1 { return 0b10000u8; } else if row == 2 { return 0b10000u8; } else if row == 3 { return 0b11110u8; } else if row == 4 { return 0b10000u8; } else if row == 5 { return 0b10000u8; } else { return 0b10000u8; } }
-    if ch == 71u8 { if row == 0 { return 0b01110u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10000u8; } else if row == 3 { return 0b10111u8; } else if row == 4 { return 0b10001u8; } else if row == 5 { return 0b10001u8; } else { return 0b01110u8; } }
-    if ch == 72u8 { if row == 0 { return 0b10001u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b11111u8; } else if row == 4 { return 0b10001u8; } else if row == 5 { return 0b10001u8; } else { return 0b10001u8; } }
-    if ch == 73u8 { if row == 0 { return 0b01110u8; } else if row == 1 { return 0b00100u8; } else if row == 2 { return 0b00100u8; } else if row == 3 { return 0b00100u8; } else if row == 4 { return 0b00100u8; } else if row == 5 { return 0b00100u8; } else { return 0b01110u8; } }
-    if ch == 74u8 { if row == 0 { return 0b00111u8; } else if row == 1 { return 0b00010u8; } else if row == 2 { return 0b00010u8; } else if row == 3 { return 0b00010u8; } else if row == 4 { return 0b00010u8; } else if row == 5 { return 0b10010u8; } else { return 0b01100u8; } }
-    if ch == 75u8 { if row == 0 { return 0b10001u8; } else if row == 1 { return 0b10010u8; } else if row == 2 { return 0b10100u8; } else if row == 3 { return 0b11000u8; } else if row == 4 { return 0b10100u8; } else if row == 5 { return 0b10010u8; } else { return 0b10001u8; } }
-    if ch == 76u8 { if row == 0 { return 0b10000u8; } else if row == 1 { return 0b10000u8; } else if row == 2 { return 0b10000u8; } else if row == 3 { return 0b10000u8; } else if row == 4 { return 0b10000u8; } else if row == 5 { return 0b10000u8; } else { return 0b11111u8; } }
-    if ch == 77u8 { if row == 0 { return 0b10001u8; } else if row == 1 { return 0b11011u8; } else if row == 2 { return 0b10101u8; } else if row == 3 { return 0b10101u8; } else if row == 4 { return 0b10001u8; } else if row == 5 { return 0b10001u8; } else { return 0b10001u8; } }
-    if ch == 78u8 { if row == 0 { return 0b10001u8; } else if row == 1 { return 0b11001u8; } else if row == 2 { return 0b10101u8; } else if row == 3 { return 0b10011u8; } else if row == 4 { return 0b10001u8; } else if row == 5 { return 0b10001u8; } else { return 0b10001u8; } }
-    if ch == 79u8 { if row == 0 { return 0b01110u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b10001u8; } else if row == 4 { return 0b10001u8; } else if row == 5 { return 0b10001u8; } else { return 0b01110u8; } }
-    if ch == 80u8 { if row == 0 { return 0b11110u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b11110u8; } else if row == 4 { return 0b10000u8; } else if row == 5 { return 0b10000u8; } else { return 0b10000u8; } }
-    if ch == 81u8 { if row == 0 { return 0b01110u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b10001u8; } else if row == 4 { return 0b10101u8; } else if row == 5 { return 0b10010u8; } else { return 0b01101u8; } }
-    if ch == 82u8 { if row == 0 { return 0b11110u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b11110u8; } else if row == 4 { return 0b10100u8; } else if row == 5 { return 0b10010u8; } else { return 0b10001u8; } }
-    if ch == 83u8 { if row == 0 { return 0b01111u8; } else if row == 1 { return 0b10000u8; } else if row == 2 { return 0b10000u8; } else if row == 3 { return 0b01110u8; } else if row == 4 { return 0b00001u8; } else if row == 5 { return 0b00001u8; } else { return 0b11110u8; } }
-    if ch == 84u8 { if row == 0 { return 0b11111u8; } else if row == 1 { return 0b00100u8; } else if row == 2 { return 0b00100u8; } else if row == 3 { return 0b00100u8; } else if row == 4 { return 0b00100u8; } else if row == 5 { return 0b00100u8; } else { return 0b00100u8; } }
-    if ch == 85u8 { if row == 0 { return 0b10001u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b10001u8; } else if row == 4 { return 0b10001u8; } else if row == 5 { return 0b10001u8; } else { return 0b01110u8; } }
-    if ch == 86u8 { if row == 0 { return 0b10001u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b10001u8; } else if row == 4 { return 0b10001u8; } else if row == 5 { return 0b01010u8; } else { return 0b00100u8; } }
-    if ch == 87u8 { if row == 0 { return 0b10001u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b10001u8; } else if row == 3 { return 0b10101u8; } else if row == 4 { return 0b10101u8; } else if row == 5 { return 0b10101u8; } else { return 0b01010u8; } }
-    if ch == 88u8 { if row == 0 { return 0b10001u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b01010u8; } else if row == 3 { return 0b00100u8; } else if row == 4 { return 0b01010u8; } else if row == 5 { return 0b10001u8; } else { return 0b10001u8; } }
-    if ch == 89u8 { if row == 0 { return 0b10001u8; } else if row == 1 { return 0b10001u8; } else if row == 2 { return 0b01010u8; } else if row == 3 { return 0b00100u8; } else if row == 4 { return 0b00100u8; } else if row == 5 { return 0b00100u8; } else { return 0b00100u8; } }
-    if ch == 90u8 { if row == 0 { return 0b11111u8; } else if row == 1 { return 0b00001u8; } else if row == 2 { return 0b00010u8; } else if row == 3 { return 0b00100u8; } else if row == 4 { return 0b01000u8; } else if row == 5 { return 0b10000u8; } else { return 0b11111u8; } }
+    if ch == 48u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x6Eu8; }
+        if row == 3 { return 0x76u8; }
+        if row == 4 { return 0x66u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x3Cu8; }
+        return 0u8;
+    }
+
+    if ch == 49u8 {
+        if row == 0 { return 0x18u8; }
+        if row == 1 { return 0x38u8; }
+        if row == 2 { return 0x18u8; }
+        if row == 3 { return 0x18u8; }
+        if row == 4 { return 0x18u8; }
+        if row == 5 { return 0x18u8; }
+        if row == 6 { return 0x7Eu8; }
+        return 0u8;
+    }
+
+    if ch == 50u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x06u8; }
+        if row == 3 { return 0x0Cu8; }
+        if row == 4 { return 0x30u8; }
+        if row == 5 { return 0x60u8; }
+        if row == 6 { return 0x7Eu8; }
+        return 0u8;
+    }
+
+    if ch == 51u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x06u8; }
+        if row == 3 { return 0x1Cu8; }
+        if row == 4 { return 0x06u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x3Cu8; }
+        return 0u8;
+    }
+
+    if ch == 52u8 {
+        if row == 0 { return 0x0Cu8; }
+        if row == 1 { return 0x1Cu8; }
+        if row == 2 { return 0x3Cu8; }
+        if row == 3 { return 0x6Cu8; }
+        if row == 4 { return 0x7Eu8; }
+        if row == 5 { return 0x0Cu8; }
+        if row == 6 { return 0x0Cu8; }
+        return 0u8;
+    }
+
+    if ch == 53u8 {
+        if row == 0 { return 0x7Eu8; }
+        if row == 1 { return 0x60u8; }
+        if row == 2 { return 0x7Cu8; }
+        if row == 3 { return 0x06u8; }
+        if row == 4 { return 0x06u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x3Cu8; }
+        return 0u8;
+    }
+
+    if ch == 54u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x60u8; }
+        if row == 2 { return 0x60u8; }
+        if row == 3 { return 0x7Cu8; }
+        if row == 4 { return 0x66u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x3Cu8; }
+        return 0u8;
+    }
+
+    if ch == 55u8 {
+        if row == 0 { return 0x7Eu8; }
+        if row == 1 { return 0x06u8; }
+        if row == 2 { return 0x0Cu8; }
+        if row == 3 { return 0x18u8; }
+        if row == 4 { return 0x30u8; }
+        if row == 5 { return 0x30u8; }
+        if row == 6 { return 0x30u8; }
+        return 0u8;
+    }
+
+    if ch == 56u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x66u8; }
+        if row == 3 { return 0x3Cu8; }
+        if row == 4 { return 0x66u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x3Cu8; }
+        return 0u8;
+    }
+
+    if ch == 57u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x66u8; }
+        if row == 3 { return 0x3Eu8; }
+        if row == 4 { return 0x06u8; }
+        if row == 5 { return 0x06u8; }
+        if row == 6 { return 0x3Cu8; }
+        return 0u8;
+    }
+
+    if ch == 45u8 {
+        if row == 3 { return 0x7Eu8; }
+        return 0u8;
+    }
+
+    if ch == 46u8 {
+        if row == 5 { return 0x18u8; }
+        if row == 6 { return 0x18u8; }
+        return 0u8;
+    }
+
+    if ch == 58u8 {
+        if row == 1 { return 0x18u8; }
+        if row == 2 { return 0x18u8; }
+        if row == 4 { return 0x18u8; }
+        if row == 5 { return 0x18u8; }
+        return 0u8;
+    }
+
+    if ch == 47u8 {
+        if row == 0 { return 0x03u8; }
+        if row == 1 { return 0x06u8; }
+        if row == 2 { return 0x0Cu8; }
+        if row == 3 { return 0x18u8; }
+        if row == 4 { return 0x30u8; }
+        if row == 5 { return 0x60u8; }
+        if row == 6 { return 0xC0u8; }
+        return 0u8;
+    }
+
+    if ch == 43u8 {
+        if row == 1 { return 0x18u8; }
+        if row == 2 { return 0x18u8; }
+        if row == 3 { return 0x7Eu8; }
+        if row == 4 { return 0x18u8; }
+        if row == 5 { return 0x18u8; }
+        return 0u8;
+    }
+
+    if ch == 95u8 {
+        if row == 6 { return 0x7Eu8; }
+        return 0u8;
+    }
+
+    if ch == 40u8 {
+        if row == 0 { return 0x0Cu8; }
+        if row == 1 { return 0x18u8; }
+        if row == 2 { return 0x30u8; }
+        if row == 3 { return 0x30u8; }
+        if row == 4 { return 0x30u8; }
+        if row == 5 { return 0x18u8; }
+        if row == 6 { return 0x0Cu8; }
+        return 0u8;
+    }
+
+    if ch == 41u8 {
+        if row == 0 { return 0x30u8; }
+        if row == 1 { return 0x18u8; }
+        if row == 2 { return 0x0Cu8; }
+        if row == 3 { return 0x0Cu8; }
+        if row == 4 { return 0x0Cu8; }
+        if row == 5 { return 0x18u8; }
+        if row == 6 { return 0x30u8; }
+        return 0u8;
+    }
+
+    if ch == 65u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x66u8; }
+        if row == 3 { return 0x7Eu8; }
+        if row == 4 { return 0x66u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x66u8; }
+        return 0u8;
+    }
+
+    if ch == 66u8 {
+        if row == 0 { return 0x7Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x66u8; }
+        if row == 3 { return 0x7Cu8; }
+        if row == 4 { return 0x66u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x7Cu8; }
+        return 0u8;
+    }
+
+    if ch == 67u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x60u8; }
+        if row == 3 { return 0x60u8; }
+        if row == 4 { return 0x60u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x3Cu8; }
+        return 0u8;
+    }
+
+    if ch == 68u8 {
+        if row == 0 { return 0x78u8; }
+        if row == 1 { return 0x6Cu8; }
+        if row == 2 { return 0x66u8; }
+        if row == 3 { return 0x66u8; }
+        if row == 4 { return 0x66u8; }
+        if row == 5 { return 0x6Cu8; }
+        if row == 6 { return 0x78u8; }
+        return 0u8;
+    }
+
+    if ch == 69u8 {
+        if row == 0 { return 0x7Eu8; }
+        if row == 1 { return 0x60u8; }
+        if row == 2 { return 0x60u8; }
+        if row == 3 { return 0x7Cu8; }
+        if row == 4 { return 0x60u8; }
+        if row == 5 { return 0x60u8; }
+        if row == 6 { return 0x7Eu8; }
+        return 0u8;
+    }
+
+    if ch == 70u8 {
+        if row == 0 { return 0x7Eu8; }
+        if row == 1 { return 0x60u8; }
+        if row == 2 { return 0x60u8; }
+        if row == 3 { return 0x7Cu8; }
+        if row == 4 { return 0x60u8; }
+        if row == 5 { return 0x60u8; }
+        if row == 6 { return 0x60u8; }
+        return 0u8;
+    }
+
+    if ch == 71u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x60u8; }
+        if row == 3 { return 0x6Eu8; }
+        if row == 4 { return 0x66u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x3Cu8; }
+        return 0u8;
+    }
+
+    if ch == 72u8 {
+        if row == 0 { return 0x66u8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x66u8; }
+        if row == 3 { return 0x7Eu8; }
+        if row == 4 { return 0x66u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x66u8; }
+        return 0u8;
+    }
+
+    if ch == 73u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x18u8; }
+        if row == 2 { return 0x18u8; }
+        if row == 3 { return 0x18u8; }
+        if row == 4 { return 0x18u8; }
+        if row == 5 { return 0x18u8; }
+        if row == 6 { return 0x3Cu8; }
+        return 0u8;
+    }
+
+    if ch == 74u8 {
+        if row == 0 { return 0x1Eu8; }
+        if row == 1 { return 0x0Cu8; }
+        if row == 2 { return 0x0Cu8; }
+        if row == 3 { return 0x0Cu8; }
+        if row == 4 { return 0x0Cu8; }
+        if row == 5 { return 0x6Cu8; }
+        if row == 6 { return 0x38u8; }
+        return 0u8;
+    }
+
+    if ch == 75u8 {
+        if row == 0 { return 0x66u8; }
+        if row == 1 { return 0x6Cu8; }
+        if row == 2 { return 0x78u8; }
+        if row == 3 { return 0x70u8; }
+        if row == 4 { return 0x78u8; }
+        if row == 5 { return 0x6Cu8; }
+        if row == 6 { return 0x66u8; }
+        return 0u8;
+    }
+
+    if ch == 76u8 {
+        if row == 0 { return 0x60u8; }
+        if row == 1 { return 0x60u8; }
+        if row == 2 { return 0x60u8; }
+        if row == 3 { return 0x60u8; }
+        if row == 4 { return 0x60u8; }
+        if row == 5 { return 0x60u8; }
+        if row == 6 { return 0x7Eu8; }
+        return 0u8;
+    }
+
+    if ch == 77u8 {
+        if row == 0 { return 0x63u8; }
+        if row == 1 { return 0x77u8; }
+        if row == 2 { return 0x7Fu8; }
+        if row == 3 { return 0x6Bu8; }
+        if row == 4 { return 0x63u8; }
+        if row == 5 { return 0x63u8; }
+        if row == 6 { return 0x63u8; }
+        return 0u8;
+    }
+
+    if ch == 78u8 {
+        if row == 0 { return 0x63u8; }
+        if row == 1 { return 0x73u8; }
+        if row == 2 { return 0x7Bu8; }
+        if row == 3 { return 0x6Fu8; }
+        if row == 4 { return 0x67u8; }
+        if row == 5 { return 0x63u8; }
+        if row == 6 { return 0x63u8; }
+        return 0u8;
+    }
+
+    if ch == 79u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x66u8; }
+        if row == 3 { return 0x66u8; }
+        if row == 4 { return 0x66u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x3Cu8; }
+        return 0u8;
+    }
+
+    if ch == 80u8 {
+        if row == 0 { return 0x7Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x66u8; }
+        if row == 3 { return 0x7Cu8; }
+        if row == 4 { return 0x60u8; }
+        if row == 5 { return 0x60u8; }
+        if row == 6 { return 0x60u8; }
+        return 0u8;
+    }
+
+    if ch == 81u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x66u8; }
+        if row == 3 { return 0x66u8; }
+        if row == 4 { return 0x6Eu8; }
+        if row == 5 { return 0x3Cu8; }
+        if row == 6 { return 0x0Eu8; }
+        return 0u8;
+    }
+
+    if ch == 82u8 {
+        if row == 0 { return 0x7Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x66u8; }
+        if row == 3 { return 0x7Cu8; }
+        if row == 4 { return 0x78u8; }
+        if row == 5 { return 0x6Cu8; }
+        if row == 6 { return 0x66u8; }
+        return 0u8;
+    }
+
+    if ch == 83u8 {
+        if row == 0 { return 0x3Cu8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x60u8; }
+        if row == 3 { return 0x3Cu8; }
+        if row == 4 { return 0x06u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x3Cu8; }
+        return 0u8;
+    }
+
+    if ch == 84u8 {
+        if row == 0 { return 0x7Eu8; }
+        if row == 1 { return 0x18u8; }
+        if row == 2 { return 0x18u8; }
+        if row == 3 { return 0x18u8; }
+        if row == 4 { return 0x18u8; }
+        if row == 5 { return 0x18u8; }
+        if row == 6 { return 0x18u8; }
+        return 0u8;
+    }
+
+    if ch == 85u8 {
+        if row == 0 { return 0x66u8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x66u8; }
+        if row == 3 { return 0x66u8; }
+        if row == 4 { return 0x66u8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x3Cu8; }
+        return 0u8;
+    }
+
+    if ch == 86u8 {
+        if row == 0 { return 0x66u8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x66u8; }
+        if row == 3 { return 0x66u8; }
+        if row == 4 { return 0x66u8; }
+        if row == 5 { return 0x3Cu8; }
+        if row == 6 { return 0x18u8; }
+        return 0u8;
+    }
+
+    if ch == 87u8 {
+        if row == 0 { return 0x63u8; }
+        if row == 1 { return 0x63u8; }
+        if row == 2 { return 0x63u8; }
+        if row == 3 { return 0x6Bu8; }
+        if row == 4 { return 0x7Fu8; }
+        if row == 5 { return 0x77u8; }
+        if row == 6 { return 0x63u8; }
+        return 0u8;
+    }
+
+    if ch == 88u8 {
+        if row == 0 { return 0x63u8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x3Cu8; }
+        if row == 3 { return 0x18u8; }
+        if row == 4 { return 0x3Cu8; }
+        if row == 5 { return 0x66u8; }
+        if row == 6 { return 0x63u8; }
+        return 0u8;
+    }
+
+    if ch == 89u8 {
+        if row == 0 { return 0x66u8; }
+        if row == 1 { return 0x66u8; }
+        if row == 2 { return 0x3Cu8; }
+        if row == 3 { return 0x18u8; }
+        if row == 4 { return 0x18u8; }
+        if row == 5 { return 0x18u8; }
+        if row == 6 { return 0x18u8; }
+        return 0u8;
+    }
+
+    if ch == 90u8 {
+        if row == 0 { return 0x7Eu8; }
+        if row == 1 { return 0x06u8; }
+        if row == 2 { return 0x0Cu8; }
+        if row == 3 { return 0x18u8; }
+        if row == 4 { return 0x30u8; }
+        if row == 5 { return 0x60u8; }
+        if row == 6 { return 0x7Eu8; }
+        return 0u8;
+    }
+
     0u8
 }
 
 pub fn draw_char(mut fb: Framebuffer, x: i32, y: i32, c: u8, color: u32) {
     let row = 0i32
-    while row < 7i32 {
+    while row < 8i32 {
         let bits = glyph_row_bits(c, row)
         let col = 0i32
-        while col < 5i32 {
-            let shift = (4i32 - col).to_u8()
+        while col < 8i32 {
+            let shift = (7i32 - col).to_u8()
             let mask = 1u8 << shift
             if (bits & mask) != 0u8 {
                 fb_put(mut fb, x + col, y + row, 0i64, color)
@@ -397,7 +806,7 @@ pub fn draw_text(mut fb: Framebuffer, x: i32, y: i32, text: str, color: u32) {
     let i: u64 = 0u64
     while i < text.len() {
         let c = text.byte(i)
-        draw_char(mut fb, x + (i.to_i32() * 6i32), y, c, color)
+        draw_char(mut fb, x + (i.to_i32() * 9i32), y, c, color)
         i = i + 1u64
     }
 }pub fn draw_u32(mut fb: Framebuffer, x: i32, y: i32, v: u32, color: u32) {
@@ -411,7 +820,7 @@ pub fn draw_text(mut fb: Framebuffer, x: i32, y: i32, text: str, color: u32) {
         let digit = n / d
         if digit > 0u32 || started || d == 1u32 {
             draw_char(mut fb, cx, y, (digit % 10u32).to_u8() + 48u8, color)
-            cx = cx + 6i32
+            cx = cx + 9i32
             started = true
             n = n % d
         }
@@ -435,20 +844,20 @@ pub fn draw_f64_1(mut fb: Framebuffer, x: i32, y: i32, v: f64, color: u32) {
     draw_i32(mut fb, cx, y, whole, color)
     let absw = if whole < 0i32 { 0i32 - whole } else { whole }
     let digits = if absw >= 10000i32 { 5i32 } else if absw >= 1000i32 { 4i32 } else if absw >= 100i32 { 3i32 } else if absw >= 10i32 { 2i32 } else { 1i32 }
-    let cx2 = cx + digits * 6i32
+    let cx2 = cx + digits * 9i32
     draw_char(mut fb, cx2, y, 46u8, color)
     let frac = ((val - (whole.to_f64())) * 10.0).to_i32()
     let frac2 = if frac < 0i32 { 0i32 - frac } else { frac }
     let frac3 = if frac2 > 9i32 { 9i32 } else { frac2 }
-    draw_char(mut fb, cx2 + 6i32, y, frac3.to_u8() + 48u8, color)
+    draw_char(mut fb, cx2 + 9i32, y, frac3.to_u8() + 48u8, color)
 }
 pub fn draw_char_2x(mut fb: Framebuffer, x: i32, y: i32, c: u8, color: u32) {
     let row = 0i32
-    while row < 7i32 {
+    while row < 8i32 {
         let bits = glyph_row_bits(c, row)
         let col = 0i32
-        while col < 5i32 {
-            let shift = (4i32 - col).to_u8()
+        while col < 8i32 {
+            let shift = (7i32 - col).to_u8()
             let mask = 1u8 << shift
             if (bits & mask) != 0u8 {
                 fb_put(mut fb, x + col * 2i32, y + row * 2i32, 0i64, color)
@@ -466,7 +875,7 @@ pub fn draw_text_2x(mut fb: Framebuffer, x: i32, y: i32, text: str, color: u32) 
     let i: u64 = 0u64
     while i < text.len() {
         let c = text.byte(i)
-        draw_char_2x(mut fb, x + (i.to_i32() * 12i32), y, c, color)
+        draw_char_2x(mut fb, x + (i.to_i32() * 18i32), y, c, color)
         i = i + 1u64
     }
 }
