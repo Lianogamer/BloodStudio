@@ -416,13 +416,13 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                         if selected >= scene.objects.len() && scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
                     } else if mx >= (w - 220 + 8) && mx < (w - 8) && my >= 74 {
                         let insp_y_click = 74 + (if scene.objects.len() < 10u64 { scene.objects.len().to_i32() } else { 10 }) * 26 + 10
-                        let iby = insp_y_click + 130
-                        let col_y = insp_y_click + 90
-                        if my >= col_y && my < col_y + 12 && mx >= (w - 220 + 164) && mx < (w - 220 + 180) {
+                        let iby = insp_y_click + 140
+                        let col_y = insp_y_click + 102
+                        if my >= col_y && my < col_y + 16 && mx >= (w - 220 + 170) && mx < (w - 220 + 188) {
                             undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
                             let o = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }
                             bloodstudio.scene.scene_set_color(mut scene, selected, cycle_color(o.color))
-                        } else if my >= iby && my < iby + 18 {
+                        } else if my >= iby && my < iby + 20 {
                             if mx >= (w - 220 + 8) && mx < (w - 220 + 46) {
                                 bloodstudio.scene.scene_toggle_wire(mut scene, selected)
                             } else if mx >= (w - 220 + 50) && mx < (w - 220 + 88) {
@@ -754,23 +754,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 92, iby, ibw, 20, 0xFF3E5A3Au32)
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 134, iby, ibw, 20, 0xFF5A3030u32)
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 176, iby, 36, 20, 0xFF504030u32)
-        // WIRE
-        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 27, iby + 4, 0i64, w - panel_r + 20, iby + 16, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 27, iby + 4, 0i64, w - panel_r + 34, iby + 16, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 20, iby + 16, 0i64, w - panel_r + 34, iby + 16, 0i64, 0xFFE6EDF3u32)
-        // FOC
-        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 62, iby + 4, 12, 12, 0xFFE6EDF3u32)
-        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 67, iby + 9, 2, 2, 0xFFE6EDF3u32)
-        // DUP
-        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 104, iby + 4, 8, 8, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 108, iby + 8, 8, 8, 0xFF9FD3A8u32)
-        // DEL
-        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 146, iby + 5, 0i64, w - panel_r + 158, iby + 17, 0i64, 0xFFFF8888u32)
-        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 158, iby + 5, 0i64, w - panel_r + 146, iby + 17, 0i64, 0xFFFF8888u32)
-        // RST
-        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 188, iby + 8, 0i64, w - panel_r + 198, iby + 8, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 188, iby + 8, 0i64, w - panel_r + 191, iby + 5, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 188, iby + 8, 0i64, w - panel_r + 191, iby + 11, 0i64, 0xFFE6EDF3u32)
+        // action button icons drawn via GDI overlay
 
         // camera info
         let cam_y = insp_y + 176
@@ -860,12 +844,6 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.win32.ui_icon(hwnd, 13, 184, 0xE74Du32, 0x009999FFu32, 20)
             bloodstudio.win32.ui_icon(hwnd, 13, 218, 0xE80Au32, if show_grid { 0x009AD87Fu32 } else { c_dim }, 20)
             bloodstudio.win32.ui_icon(hwnd, 13, 252, 0xE718u32, if snap { 0x0066CCFFu32 } else { c_dim }, 20)
-            bloodstudio.win32.ui_text(hwnd, bx + 70, 8, "EXP", c_text, 18, true)
-            bloodstudio.win32.ui_text(hwnd, bx + 130, 8, "SAV", c_text, 18, true)
-            bloodstudio.win32.ui_text(hwnd, bx + 190, 8, "OPN", c_text, 18, true)
-            bloodstudio.win32.ui_text(hwnd, bx + 250, 8, "NEW", c_text, 18, true)
-            bloodstudio.win32.ui_text(hwnd, bx + 314, 8, "FOC", c_text, 18, true)
-            bloodstudio.win32.ui_text(hwnd, bx + 374, 8, "DUP", c_text, 18, true)
             bloodstudio.win32.ui_text(hwnd, bx + 434, 8, "DEL", 0x009999FFu32, 18, true)
             bloodstudio.win32.ui_text(hwnd, bx + 492, 8, "UNDO", c_text, 18, true)
             bloodstudio.win32.ui_text(hwnd, bx + 552, 8, "REDO", c_text, 18, true)
@@ -902,6 +880,12 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             let wire_label = if sel_obj2.wireframe { "WIRE ON" } else { "WIRE OFF" }
             let wire_col = if sel_obj2.wireframe { 0x0088AAFFu32 } else { 0x00C8B39Fu32 }
             bloodstudio.win32.ui_text(hwnd, w - panel_r + 14, insp_y + 120, wire_label, wire_col, 16, false)
+            // inspector action icons (Segoe MDL2)
+            bloodstudio.win32.ui_icon(hwnd, w - panel_r + 20, iby + 2, 0xE80Au32, c_text, 16)
+            bloodstudio.win32.ui_icon(hwnd, w - panel_r + 62, iby + 2, 0xE81Du32, c_text, 16)
+            bloodstudio.win32.ui_icon(hwnd, w - panel_r + 104, iby + 2, 0xE8C8u32, 0x00A8D39Fu32, 16)
+            bloodstudio.win32.ui_icon(hwnd, w - panel_r + 146, iby + 2, 0xE74Du32, 0x008888FFu32, 16)
+            bloodstudio.win32.ui_icon(hwnd, w - panel_r + 186, iby + 2, 0xE72Cu32, c_text, 16)
 
             // scene rows
             let row2 = 0u64
