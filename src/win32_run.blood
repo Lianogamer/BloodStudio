@@ -799,9 +799,9 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_line(mut fb, ax0x, ax0y, 0i64, ax0x + axx, ax0y + axy, 0i64, 0xFFFF5555u32)
         bloodstudio.renderer.draw_line(mut fb, ax0x, ax0y, 0i64, ax0x + ayx, ax0y + ayy, 0i64, 0xFF55DD55u32)
         bloodstudio.renderer.draw_line(mut fb, ax0x, ax0y, 0i64, ax0x + azx, ax0y + azy, 0i64, 0xFF5599FFu32)
-        bloodstudio.renderer.draw_char(mut fb, ax0x + axx + 2, ax0y + axy - 3, 88u8, 0xFFFF6666u32)
-        bloodstudio.renderer.draw_char(mut fb, ax0x + ayx + 2, ax0y + ayy - 3, 89u8, 0xFF66EE66u32)
-        bloodstudio.renderer.draw_char(mut fb, ax0x + azx + 2, ax0y + azy - 3, 90u8, 0xFF77AAFFu32)
+        bloodstudio.renderer.draw_char_2x(mut fb, ax0x + axx + 2, ax0y + axy - 6, 88u8, 0xFFFF6666u32)
+        bloodstudio.renderer.draw_char_2x(mut fb, ax0x + ayx + 2, ax0y + ayy - 6, 89u8, 0xFF66EE66u32)
+        bloodstudio.renderer.draw_char_2x(mut fb, ax0x + azx + 2, ax0y + azy - 6, 90u8, 0xFF77AAFFu32)
 
         bloodstudio.renderer.draw_rect_outline(mut fb, 46, 34, w - panel_r - 46, h - 56, 0xFF3A4048u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, 0, 0, w, 34, 0xFF3A4048u32)

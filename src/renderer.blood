@@ -312,9 +312,9 @@ pub fn draw_gizmo(mut fb: Framebuffer, cam: Camera3D, pos: bloodstudio.math.Vec3
     let ax = project_point(bloodstudio.math.vec3(pos.x + size, pos.y, pos.z), cam, fb.width, fb.height)
     let ay = project_point(bloodstudio.math.vec3(pos.x, pos.y + size, pos.z), cam, fb.width, fb.height)
     let az = project_point(bloodstudio.math.vec3(pos.x, pos.y, pos.z + size), cam, fb.width, fb.height)
-    if px.ok && ax.ok { draw_line(mut fb, px.x, px.y, px.z - 2i64, ax.x, ax.y, ax.z - 2i64, 0xFFFF5555u32); draw_char(mut fb, ax.x + 2, ax.y - 3, 88u8, 0xFFFF6666u32); }
-    if px.ok && ay.ok { draw_line(mut fb, px.x, px.y, px.z - 2i64, ay.x, ay.y, ay.z - 2i64, 0xFF55DD55u32); draw_char(mut fb, ay.x + 2, ay.y - 3, 89u8, 0xFF66EE66u32); }
-    if px.ok && az.ok { draw_line(mut fb, px.x, px.y, px.z - 2i64, az.x, az.y, az.z - 2i64, 0xFF5599FFu32); draw_char(mut fb, az.x + 2, az.y - 3, 90u8, 0xFF77AAFFu32); }
+    if px.ok && ax.ok { draw_line(mut fb, px.x, px.y, px.z - 2i64, ax.x, ax.y, ax.z - 2i64, 0xFFFF5555u32); draw_char_2x(mut fb, ax.x + 2, ax.y - 6, 88u8, 0xFFFF6666u32); }
+    if px.ok && ay.ok { draw_line(mut fb, px.x, px.y, px.z - 2i64, ay.x, ay.y, ay.z - 2i64, 0xFF55DD55u32); draw_char_2x(mut fb, ay.x + 2, ay.y - 6, 89u8, 0xFF66EE66u32); }
+    if px.ok && az.ok { draw_line(mut fb, px.x, px.y, px.z - 2i64, az.x, az.y, az.z - 2i64, 0xFF5599FFu32); draw_char_2x(mut fb, az.x + 2, az.y - 6, 90u8, 0xFF77AAFFu32); }
 }
 pub fn glyph_row_bits(c: u8, row: i32) -> u8 {
     let ch0 = c
