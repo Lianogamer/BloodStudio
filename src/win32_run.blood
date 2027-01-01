@@ -830,7 +830,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.win32.ui_icon_dc(hdc, bx + 558, 7, 0xE7A6u32, c_text, 20)
             bloodstudio.win32.ui_icon_dc(hdc, bx + 618, 7, 0xE710u32, c_green, 20)
             bloodstudio.win32.ui_text_dc(hdc, bx + 690, 4, "BLOODSTUDIO", c_title, 24, true)
-            bloodstudio.win32.ui_text_dc(hdc, bx + 900, 8, "F2 SAVE  F5 OBJ  F9 LOAD", c_dim, 16, false)
+            bloodstudio.win32.ui_text_dc(hdc, bx + 900, 10, "F2 SAVE  F5 OBJ  F9 LOAD", c_dim, 14, false)
 
             // left rail icons (existing system icons)
             let move_col = if edit_mode == 0i32 { 0x00FFDD99u32 } else { c_text }
@@ -847,7 +847,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.win32.ui_text_dc(hdc, bx + 552, 8, "REDO", c_text, 18, true)
             bloodstudio.win32.ui_text_dc(hdc, bx + 616, 8, "ADD", c_green, 18, true)
             bloodstudio.win32.ui_text_dc(hdc, bx + 690, 4, "BLOODSTUDIO", c_title, 24, true)
-            bloodstudio.win32.ui_text_dc(hdc, bx + 900, 8, "F2 SAVE  F5 OBJ  F9 LOAD", c_dim, 16, false)
+            bloodstudio.win32.ui_text_dc(hdc, bx + 900, 10, "F2 SAVE  F5 OBJ  F9 LOAD", c_dim, 14, false)
 
             // left rail icons (existing system icons)
             let move_col = if edit_mode == 0i32 { 0x00FFDD99u32 } else { c_text }
@@ -905,30 +905,31 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
 
             // viewport overlay
             bloodstudio.win32.ui_text_dc(hdc, 54, 58, "OBJ", c_dim, 16, true)
-            bloodstudio.win32.ui_text_dc(hdc, 98, 58, sel_obj2.mesh.name, c_text, 16, false)
+            bloodstudio.win32.ui_text_dc(hdc, 100, 58, sel_obj2.mesh.name, c_text, 16, false)
             bloodstudio.win32.ui_text_dc(hdc, 54, 78, "CAM", c_dim, 16, true)
-            let grid_label = if show_grid { "GRID ON" } else { "GRID OFF" }
+            bloodstudio.win32.ui_f64_1_dc(hdc, 100, 78, dist, c_text, 15, false)
+            let grid_label = if show_grid { "GRID" } else { "GRID" }
             let grid_col = if show_grid { 0x009AD87Fu32 } else { c_dim }
-            let snap_label = if snap { "SNAP ON" } else { "SNAP OFF" }
+            let snap_label = if snap { "SNAP" } else { "SNAP" }
             let snap_col = if snap { 0x0066CCFFu32 } else { c_dim }
             bloodstudio.win32.ui_text_dc(hdc, 54, 98, grid_label, grid_col, 16, false)
-            bloodstudio.win32.ui_text_dc(hdc, 170, 98, snap_label, snap_col, 16, false)
+            bloodstudio.win32.ui_text_dc(hdc, 120, 98, snap_label, snap_col, 16, false)
             bloodstudio.win32.ui_text_dc(hdc, 54, 118, "POS", c_dim, 16, true)
-            bloodstudio.win32.ui_f64_1_dc(hdc, 98, 78, dist, c_text, 15, false)
-            bloodstudio.win32.ui_f64_1_dc(hdc, 98, 118, sel_obj2.position.x, 0x006060D0u32, 15, false)
-            bloodstudio.win32.ui_f64_1_dc(hdc, 150, 118, sel_obj2.position.y, 0x0060C060u32, 15, false)
-            bloodstudio.win32.ui_f64_1_dc(hdc, 202, 118, sel_obj2.position.z, 0x00D89060u32, 15, false)
-            bloodstudio.win32.ui_text_dc(hdc, 54, h - 44, "RMB ORBIT  WHEEL ZOOM  LMB PICK  TAB NEXT  N ADD  D DUP  DEL REMOVE", c_dim, 15, false)
+            bloodstudio.win32.ui_f64_1_dc(hdc, 100, 118, sel_obj2.position.x, 0x006060D0u32, 15, false)
+            bloodstudio.win32.ui_f64_1_dc(hdc, 170, 118, sel_obj2.position.y, 0x0060C060u32, 15, false)
+            bloodstudio.win32.ui_f64_1_dc(hdc, 240, 118, sel_obj2.position.z, 0x00D89060u32, 15, false)
+            bloodstudio.win32.ui_text_dc(hdc, 54, h - 44, "RMB ORBIT  WHEEL ZOOM  LMB PICK  TAB NEXT  N ADD  D DUP  DEL", c_dim, 14, false)
 
             // numeric values (GDI crisp)
             bloodstudio.win32.ui_i32_dc(hdc, w - panel_r + 90, 46, scene.objects.len().to_i32(), 0x00FFC88Cu32, 16, false)
-            bloodstudio.win32.ui_f64_1_dc(hdc, w - panel_r + 36 + barmax + 6, insp_y + 28, sel_obj2.position.x, c_text, 15, false)
-            bloodstudio.win32.ui_f64_1_dc(hdc, w - panel_r + 36 + barmax + 6, insp_y + 46, sel_obj2.position.y, c_text, 15, false)
-            bloodstudio.win32.ui_f64_1_dc(hdc, w - panel_r + 36 + barmax + 6, insp_y + 64, sel_obj2.position.z, c_text, 15, false)
-            bloodstudio.win32.ui_f64_1_dc(hdc, w - panel_r + 36 + barmax + 6, insp_y + 82, sel_obj2.rotation_y * 57.2958, c_text, 15, false)
-            bloodstudio.win32.ui_f64_1_dc(hdc, w - panel_r + 70, cam_y + 30, dist, c_text, 15, false)
-            bloodstudio.win32.ui_f64_1_dc(hdc, w - panel_r + 186, cam_y + 30, yaw, c_text, 15, false)
-            bloodstudio.win32.ui_f64_1_dc(hdc, w - panel_r + 70, cam_y + 52, pitch, c_text, 15, false)
+            let vtx = w - panel_r + 36 + barmax - 10
+            bloodstudio.win32.ui_f64_1_dc(hdc, vtx, insp_y + 28, sel_obj2.position.x, c_text, 14, false)
+            bloodstudio.win32.ui_f64_1_dc(hdc, vtx, insp_y + 46, sel_obj2.position.y, c_text, 14, false)
+            bloodstudio.win32.ui_f64_1_dc(hdc, vtx, insp_y + 64, sel_obj2.position.z, c_text, 14, false)
+            bloodstudio.win32.ui_f64_1_dc(hdc, vtx, insp_y + 82, sel_obj2.rotation_y * 57.2958, c_text, 14, false)
+            bloodstudio.win32.ui_f64_1_dc(hdc, w - panel_r + 58, cam_y + 30, dist, c_text, 14, false)
+            bloodstudio.win32.ui_f64_1_dc(hdc, w - panel_r + 172, cam_y + 30, yaw, c_text, 14, false)
+            bloodstudio.win32.ui_f64_1_dc(hdc, w - panel_r + 58, cam_y + 52, pitch, c_text, 14, false)
             let rown = 0u64
             while rown < scene.objects.len() && rown < 10u64 {
                 let ryn = 74 + (rown.to_i32() * 26)
@@ -937,19 +938,19 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             }
 
             // status bar
-            bloodstudio.win32.ui_text_dc(hdc, 8, h - 20, "BLOODSTUDIO", c_title, 18, true)
-            bloodstudio.win32.ui_icon_dc(hdc, 224, h - 21, 0xE80Au32, if show_grid { 0x009AD87Fu32 } else { c_dim }, 16)
-            bloodstudio.win32.ui_text_dc(hdc, 244, h - 20, "GRID", c_dim, 16, false)
-            bloodstudio.win32.ui_icon_dc(hdc, 314, h - 21, 0xE718u32, if snap { 0x0066CCFFu32 } else { c_dim }, 16)
-            bloodstudio.win32.ui_text_dc(hdc, 334, h - 20, "SNAP", c_dim, 16, false)
-            let wire_label2 = if sel_wire2 { "WIRE ON" } else { "WIRE OFF" }
-            bloodstudio.win32.ui_text_dc(hdc, 410, h - 20, wire_label2, c_dim, 16, false)
+            bloodstudio.win32.ui_text_dc(hdc, 8, h - 20, "BLOODSTUDIO", c_title, 16, true)
+            bloodstudio.win32.ui_icon_dc(hdc, 190, h - 21, 0xE80Au32, if show_grid { 0x009AD87Fu32 } else { c_dim }, 15)
+            bloodstudio.win32.ui_text_dc(hdc, 208, h - 20, "GRID", c_dim, 14, false)
+            bloodstudio.win32.ui_icon_dc(hdc, 260, h - 21, 0xE718u32, if snap { 0x0066CCFFu32 } else { c_dim }, 15)
+            bloodstudio.win32.ui_text_dc(hdc, 278, h - 20, "SNAP", c_dim, 14, false)
+            let wire_label2 = if sel_wire2 { "WIRE" } else { "SOLID" }
+            bloodstudio.win32.ui_text_dc(hdc, 340, h - 20, wire_label2, c_dim, 14, false)
             let mode_icon = if edit_mode == 0i32 { 0xE759u32 } else { 0xE7ADu32 }
-            bloodstudio.win32.ui_icon_dc(hdc, 530, h - 21, mode_icon, c_title, 16)
+            bloodstudio.win32.ui_icon_dc(hdc, 400, h - 21, mode_icon, c_title, 15)
             let mode_label = if edit_mode == 0i32 { "MOVE" } else { "ROTATE" }
-            bloodstudio.win32.ui_text_dc(hdc, 550, h - 20, mode_label, c_title, 16, true)
-            bloodstudio.win32.ui_text_dc(hdc, w - panel_r - 180, h - 20, "SEL", c_dim, 16, false)
-            bloodstudio.win32.ui_text_dc(hdc, w - panel_r - 126, h - 20, sel_name, c_warn, 16, false)
+            bloodstudio.win32.ui_text_dc(hdc, 418, h - 20, mode_label, c_title, 14, true)
+            bloodstudio.win32.ui_text_dc(hdc, w - panel_r - 160, h - 20, "SEL", c_dim, 14, false)
+            bloodstudio.win32.ui_text_dc(hdc, w - panel_r - 126, h - 20, sel_name, c_warn, 14, false)
                 bloodstudio.win32.ui_dc_release(hwnd, hdc)
             }
         }
