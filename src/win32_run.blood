@@ -926,12 +926,16 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
 
             // status bar
             bloodstudio.win32.ui_text(hwnd, 8, h - 20, "BLOODSTUDIO", c_title, 18, true)
-            bloodstudio.win32.ui_text(hwnd, 224, h - 20, "GRID", c_dim, 16, false)
-            bloodstudio.win32.ui_text(hwnd, 314, h - 20, "SNAP", c_dim, 16, false)
+            bloodstudio.win32.ui_icon(hwnd, 224, h - 21, 0xE80Au32, if show_grid { 0x009AD87Fu32 } else { c_dim }, 16)
+            bloodstudio.win32.ui_text(hwnd, 244, h - 20, "GRID", c_dim, 16, false)
+            bloodstudio.win32.ui_icon(hwnd, 314, h - 21, 0xE718u32, if snap { 0x0066CCFFu32 } else { c_dim }, 16)
+            bloodstudio.win32.ui_text(hwnd, 334, h - 20, "SNAP", c_dim, 16, false)
             let wire_label2 = if sel_wire2 { "WIRE ON" } else { "WIRE OFF" }
-            bloodstudio.win32.ui_text(hwnd, 390, h - 20, wire_label2, c_dim, 16, false)
-            let mode_label = if edit_mode == 0i32 { "MOVE" } else { "ROT" }
-            bloodstudio.win32.ui_text(hwnd, 530, h - 20, mode_label, c_title, 16, true)
+            bloodstudio.win32.ui_text(hwnd, 410, h - 20, wire_label2, c_dim, 16, false)
+            let mode_icon = if edit_mode == 0i32 { 0xE759u32 } else { 0xE7ADu32 }
+            bloodstudio.win32.ui_icon(hwnd, 530, h - 21, mode_icon, c_title, 16)
+            let mode_label = if edit_mode == 0i32 { "MOVE" } else { "ROTATE" }
+            bloodstudio.win32.ui_text(hwnd, 550, h - 20, mode_label, c_title, 16, true)
             bloodstudio.win32.ui_text(hwnd, w - panel_r - 180, h - 20, "SEL", c_dim, 16, false)
             bloodstudio.win32.ui_text(hwnd, w - panel_r - 126, h - 20, sel_name, c_warn, 16, false)
         }
