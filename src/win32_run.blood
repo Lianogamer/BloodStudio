@@ -797,8 +797,8 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
 
         let bgra = fb_to_bgra(fb)
         if hwnd != 0u64 {
-            let hdc = bloodstudio.win32.ui_dc(hwnd)
-            if hdc != 0u64 {
+            let screen = bloodstudio.win32.ui_dc(hwnd)
+            if screen != 0u64 {
                 let rc: Vec<u8> = [0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8, 0u8,0u8,0u8,0u8]
                 let _ = bloodstudio.win32.Win32Api.get_client_rect(hwnd, rc.view_of())
                 let dst_w = read_u32_le(rc.view_of(), 8).to_i32()
@@ -809,9 +809,15 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                 let draw_h = if dw * h > dh * w { dh } else { (dw * h) / w }
                 let ox = (dw - draw_w) / 2
                 let oy = (dh - draw_h) / 2
-                let _ = bloodstudio.win32.Win32Api.stretch_di_bits(hdc, ox, oy, draw_w, draw_h, 0, 0, w, h, bgra.view_of(), bmi.view_of(), 0u32, 0x00CC0020u32)
+
+                let memdc = bloodstudio.win32.Win32Api.create_compatible_dc(screen)
+                let bmp = bloodstudio.win32.Win32Api.create_compatible_bitmap(screen, dw, dh)
+                let oldbmp = bloodstudio.win32.Win32Api.select_object(memdc, bmp)
+
+                let _ = bloodstudio.win32.Win32Api.stretch_di_bits(memdc, ox, oy, draw_w, draw_h, 0, 0, w, h, bgra.view_of(), bmi.view_of(), 0u32, 0x00CC0020u32)
 
                 // GDI overlay: crisp UI text (Segoe UI) on top of framebuffer
+                let hdc = memdc
             let c_title: u32 = 0x00FFC88Cu32
             let c_dim: u32 = 0x00988C7Fu32
             let c_text: u32 = 0x00EED7C8u32
@@ -951,7 +957,11 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.win32.ui_text_dc(hdc, 418, h - 20, mode_label, c_title, 14, true)
             bloodstudio.win32.ui_text_dc(hdc, w - panel_r - 160, h - 20, "SEL", c_dim, 14, false)
             bloodstudio.win32.ui_text_dc(hdc, w - panel_r - 126, h - 20, sel_name, c_warn, 14, false)
-                bloodstudio.win32.ui_dc_release(hwnd, hdc)
+                let _ = bloodstudio.win32.Win32Api.bit_blt(screen, 0, 0, dw, dh, memdc, 0, 0, 0x00CC0020u32)
+                let _ = bloodstudio.win32.Win32Api.select_object(memdc, oldbmp)
+                let _ = bloodstudio.win32.Win32Api.delete_object(bmp)
+                let _ = bloodstudio.win32.Win32Api.delete_dc(memdc)
+                bloodstudio.win32.ui_dc_release(hwnd, screen)
             }
         }
 

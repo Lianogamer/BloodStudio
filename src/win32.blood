@@ -43,6 +43,10 @@ pub extern service Win32Api {
     fn set_text_color(hdc: u64, color: u32) -> u32 = "SetTextColor"
     fn text_out_a(hdc: u64, x: i32, y: i32, @ptr lpString: [u8], c: i32) -> i32 = "TextOutA"
     fn text_out_w(hdc: u64, x: i32, y: i32, @ptr lpString: [u8], c: i32) -> i32 = "TextOutW"
+    fn create_compatible_dc(hdc: u64) -> u64 = "CreateCompatibleDC"
+    fn create_compatible_bitmap(hdc: u64, cx: i32, cy: i32) -> u64 = "CreateCompatibleBitmap"
+    fn delete_dc(hdc: u64) -> i32 = "DeleteDC"
+    fn bit_blt(hdc: u64, x: i32, y: i32, cx: i32, cy: i32, hdcSrc: u64, x1: i32, y1: i32, rop: u32) -> i32 = "BitBlt"
 }
 
 pub fn win32_window_new(hwnd: u64, width: i32, height: i32) -> Win32Window {
