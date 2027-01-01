@@ -36,12 +36,13 @@ pub extern service Win32Api {
         xSrc: i32, ySrc: i32, SrcWidth: i32, SrcHeight: i32,
         @ptr lpBits: [u8], @ptr lpbmi: [u8], iUsage: u32, rop: u32) -> i32 = "StretchDIBits"
     fn message_box(hWnd: u64, lpText: std.ffi.CStr, lpCaption: std.ffi.CStr, uType: u32) -> i32 = "MessageBoxA"
-    fn create_font_a(cHeight: i32, cWidth: i32, cEscapement: i32, cOrientation: i32, cWeight: i32, bItalic: u32, bUnderline: u32, bStrikeOut: u32, iCharSet: u32, iOutPrecision: u32, iClipPrecision: u32, iQuality: u32, iPitchAndFamily: u32, pszFaceName: std.ffi.CStr) -> u64 = "CreateFontA"
+    fn create_font_a(cHeight: i32, cWidth: i32, cEscapement: i32, cOrientation: i32, cWeight: i32, bItalic: u32, bUnderline: u32, bStrikeOut: u32, iCharSet: u32, iOutPrecision: u32, iClipPrecision: u32, iQuality: u32, iPitchAndFamily: u32, @ptr pszFaceName: [u8]) -> u64 = "CreateFontA"
     fn select_object(hdc: u64, h: u64) -> u64 = "SelectObject"
     fn delete_object(ho: u64) -> i32 = "DeleteObject"
     fn set_bk_mode(hdc: u64, mode: i32) -> i32 = "SetBkMode"
     fn set_text_color(hdc: u64, color: u32) -> u32 = "SetTextColor"
-    fn text_out_a(hdc: u64, x: i32, y: i32, lpString: std.ffi.CStr, c: i32) -> i32 = "TextOutA"
+    fn text_out_a(hdc: u64, x: i32, y: i32, @ptr lpString: [u8], c: i32) -> i32 = "TextOutA"
+    fn text_out_w(hdc: u64, x: i32, y: i32, @ptr lpString: [u8], c: i32) -> i32 = "TextOutW"
 }
 
 pub fn win32_window_new(hwnd: u64, width: i32, height: i32) -> Win32Window {
@@ -60,6 +61,53 @@ pub fn get_client_size(hwnd: u64) -> (i32, i32) needs { std.Unsafe, Win32Api } {
     let dw = (rect.get(8) ?? 0u8).to_i32() | ((rect.get(9) ?? 0u8).to_i32() << 8) | ((rect.get(10) ?? 0u8).to_i32() << 16) | ((rect.get(11) ?? 0u8).to_i32() << 24)
     let dh = (rect.get(12) ?? 0u8).to_i32() | ((rect.get(13) ?? 0u8).to_i32() << 8) | ((rect.get(14) ?? 0u8).to_i32() << 16) | ((rect.get(15) ?? 0u8).to_i32() << 24)
     (dw, dh)
+}
+
+fn str_to_cbytes(s: str) -> Vec<u8> {
+    let v: Vec<u8> = []
+    let i: u64 = 0u64
+    while i < s.len() {
+        v.push(s.byte(i))
+        i = i + 1u64
+    }
+    v.push(0u8)
+    v
+}
+
+pub fn ui_text(hwnd: u64, x: i32, y: i32, text: str, color_bgr: u32, size_px: i32, bold: bool) needs { std.Unsafe, Win32Api } {
+    let hdc = Win32Api.get_dc(hwnd)
+    if hdc != 0u64 {
+        let weight = if bold { 700i32 } else { 400i32 }
+        let face = str_to_cbytes("Segoe UI")
+        let font = Win32Api.create_font_a(size_px, 0i32, 0i32, 0i32, weight, 0u32, 0u32, 0u32, 1u32, 0u32, 0u32, 5u32, 0u32, face.view_of())
+        let old = Win32Api.select_object(hdc, font)
+        let _ = Win32Api.set_bk_mode(hdc, 1i32)
+        let _ = Win32Api.set_text_color(hdc, color_bgr)
+        let bytes = str_to_cbytes(text)
+        let len = if bytes.len() > 0u64 { (bytes.len() - 1u64).to_i32() } else { 0i32 }
+        let _ = Win32Api.text_out_a(hdc, x, y, bytes.view_of(), len)
+        let _ = Win32Api.select_object(hdc, old)
+        let _ = Win32Api.delete_object(font)
+        let _ = Win32Api.release_dc(hwnd, hdc)
+    }
+}
+
+pub fn ui_icon(hwnd: u64, x: i32, y: i32, codepoint: u32, color_bgr: u32, size_px: i32) needs { std.Unsafe, Win32Api } {
+    let hdc = Win32Api.get_dc(hwnd)
+    if hdc != 0u64 {
+        let face = str_to_cbytes("Segoe MDL2 Assets")
+        let font = Win32Api.create_font_a(size_px, 0i32, 0i32, 0i32, 400i32, 0u32, 0u32, 0u32, 1u32, 0u32, 0u32, 5u32, 0u32, face.view_of())
+        let oldf = Win32Api.select_object(hdc, font)
+        let _ = Win32Api.set_bk_mode(hdc, 1i32)
+        let _ = Win32Api.set_text_color(hdc, color_bgr)
+        let lo = (codepoint & 0xFFu32).to_u8()
+        let hi = ((codepoint >> 8u32) & 0xFFu32).to_u8()
+        let buf: Vec<u8> = [lo, hi, 0u8, 0u8]
+        let _ = Win32Api.text_out_w(hdc, x, y, buf.view_of(), 1i32)
+        let _ = Win32Api.select_object(hdc, oldf)
+        let _ = Win32Api.delete_object(font)
+        let _ = Win32Api.release_dc(hwnd, hdc)
+    }
 }
 
 pub fn present_frame(hwnd: u64, src_w: i32, src_h: i32, pixels: [u8], bmi: [u8]) needs { std.Unsafe, Win32Api } {
