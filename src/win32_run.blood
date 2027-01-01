@@ -814,7 +814,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.win32.ui_icon(hwnd, bx + 78, 7, 0xEDE1u32, c_text, 20)
             bloodstudio.win32.ui_icon(hwnd, bx + 138, 7, 0xE74Eu32, c_text, 20)
             bloodstudio.win32.ui_icon(hwnd, bx + 198, 7, 0xE8E5u32, c_text, 20)
-            bloodstudio.win32.ui_icon(hwnd, bx + 258, 7, 0xE710u32, c_text, 20)
+            bloodstudio.win32.ui_icon(hwnd, bx + 258, 7, 0xE7C3u32, c_text, 20)
             bloodstudio.win32.ui_icon(hwnd, bx + 318, 7, 0xE81Du32, c_text, 20)
             bloodstudio.win32.ui_icon(hwnd, bx + 378, 7, 0xE8C8u32, c_text, 20)
             bloodstudio.win32.ui_icon(hwnd, bx + 438, 7, 0xE74Du32, 0x009999FFu32, 20)
@@ -859,7 +859,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.win32.ui_text(hwnd, w - panel_r + 14, cam_y + 28, "DST", c_dim, 16, false)
             bloodstudio.win32.ui_text(hwnd, w - panel_r + 130, cam_y + 28, "YAW", c_dim, 16, false)
             bloodstudio.win32.ui_text(hwnd, w - panel_r + 14, cam_y + 50, "PIT", c_dim, 16, false)
-            bloodstudio.win32.ui_text(hwnd, w - panel_r + 136, cam_y + 49, "RESET", c_text, 16, true)
+            bloodstudio.win32.ui_icon(hwnd, w - panel_r + 150, cam_y + 48, 0xE72Cu32, c_text, 18)
 
             // inspector labels
             bloodstudio.win32.ui_text(hwnd, w - panel_r + 14, insp_y + 28, "X", 0x006060D0u32, 18, true)
