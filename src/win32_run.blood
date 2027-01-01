@@ -708,36 +708,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.fill_rect(mut fb, 6, 180, 34, 28, 0xFF5A3030u32) // del
         bloodstudio.renderer.fill_rect(mut fb, 6, 214, 34, 28, if show_grid { 0xFF2F6A4Au32 } else { 0xFF2A313Au32 }) // grid
         bloodstudio.renderer.fill_rect(mut fb, 6, 248, 34, 28, if snap { 0xFF7A5A22u32 } else { 0xFF2A313Au32 }) // snap
-        // MOV icon (arrows)
-        bloodstudio.renderer.draw_line(mut fb, 23, 50, 0i64, 23, 68, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, 14, 59, 0i64, 32, 59, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, 23, 50, 0i64, 20, 53, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, 23, 50, 0i64, 26, 53, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, 32, 59, 0i64, 29, 56, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, 32, 59, 0i64, 29, 62, 0i64, 0xFFE6EDF3u32)
-        // ROT icon (circular arrow)
-        bloodstudio.renderer.draw_rect_outline(mut fb, 16, 84, 14, 14, 0xFFE6EDF3u32)
-        bloodstudio.renderer.fill_rect(mut fb, 28, 84, 4, 4, 0xFF2A313Au32)
-        bloodstudio.renderer.draw_line(mut fb, 30, 84, 0i64, 34, 84, 0i64, 0xFFFFCC66u32)
-        bloodstudio.renderer.draw_line(mut fb, 30, 84, 0i64, 30, 88, 0i64, 0xFFFFCC66u32)
-        // FOC icon (target)
-        bloodstudio.renderer.draw_rect_outline(mut fb, 16, 118, 14, 14, 0xFFE6EDF3u32)
-        bloodstudio.renderer.fill_rect(mut fb, 22, 124, 2, 2, 0xFFE6EDF3u32)
-        // ADD icon
-        bloodstudio.renderer.fill_rect(mut fb, 16, 158, 14, 2, 0xFFB8F0C0u32)
-        bloodstudio.renderer.fill_rect(mut fb, 22, 152, 2, 14, 0xFFB8F0C0u32)
-        // DEL icon
-        bloodstudio.renderer.draw_line(mut fb, 16, 186, 0i64, 30, 200, 0i64, 0xFFFF8888u32)
-        bloodstudio.renderer.draw_line(mut fb, 30, 186, 0i64, 16, 200, 0i64, 0xFFFF8888u32)
-        // GRID icon
-        bloodstudio.renderer.draw_rect_outline(mut fb, 16, 220, 14, 14, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, 23, 220, 0i64, 23, 234, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, 16, 227, 0i64, 30, 227, 0i64, 0xFFE6EDF3u32)
-        // SNAP icon
-        bloodstudio.renderer.draw_rect_outline(mut fb, 16, 254, 14, 10, 0xFFE6EDF3u32)
-        bloodstudio.renderer.fill_rect(mut fb, 16, 262, 4, 4, 0xFFFFCC66u32)
-        bloodstudio.renderer.fill_rect(mut fb, 26, 262, 4, 4, 0xFFFFCC66u32)
-
+        // rail icons drawn via GDI overlay
         // right inspector panel / scene list
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF232A33u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF4A5563u32)
@@ -873,8 +844,31 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             let c_text: u32 = 0x00EED7C8u32
             let c_green: u32 = 0x009AD87Fu32
             let c_warn: u32 = 0x0066CCFFu32
-            // top bar
-            bloodstudio.win32.ui_text(hwnd, bx + 10, 8, "IMP", c_text, 18, true)
+            // top bar (existing Segoe MDL2 Assets icons)
+            bloodstudio.win32.ui_icon(hwnd, bx + 18, 7, 0xE8B5u32, c_text, 20)
+            bloodstudio.win32.ui_icon(hwnd, bx + 78, 7, 0xEDE1u32, c_text, 20)
+            bloodstudio.win32.ui_icon(hwnd, bx + 138, 7, 0xE74Eu32, c_text, 20)
+            bloodstudio.win32.ui_icon(hwnd, bx + 198, 7, 0xE8E5u32, c_text, 20)
+            bloodstudio.win32.ui_icon(hwnd, bx + 258, 7, 0xE710u32, c_text, 20)
+            bloodstudio.win32.ui_icon(hwnd, bx + 318, 7, 0xE81Du32, c_text, 20)
+            bloodstudio.win32.ui_icon(hwnd, bx + 378, 7, 0xE8C8u32, c_text, 20)
+            bloodstudio.win32.ui_icon(hwnd, bx + 438, 7, 0xE74Du32, 0x009999FFu32, 20)
+            bloodstudio.win32.ui_icon(hwnd, bx + 498, 7, 0xE7A7u32, c_text, 20)
+            bloodstudio.win32.ui_icon(hwnd, bx + 558, 7, 0xE7A6u32, c_text, 20)
+            bloodstudio.win32.ui_icon(hwnd, bx + 618, 7, 0xE710u32, c_green, 20)
+            bloodstudio.win32.ui_text(hwnd, bx + 690, 4, "BLOODSTUDIO", c_title, 24, true)
+            bloodstudio.win32.ui_text(hwnd, bx + 900, 8, "F2 SAVE  F5 OBJ  F9 LOAD", c_dim, 16, false)
+
+            // left rail icons (existing system icons)
+            let move_col = if edit_mode == 0i32 { 0x00FFDD99u32 } else { c_text }
+            let rot_col = if edit_mode == 1i32 { 0x0066CCFFu32 } else { c_text }
+            bloodstudio.win32.ui_icon(hwnd, 13, 48, 0xE759u32, move_col, 20)
+            bloodstudio.win32.ui_icon(hwnd, 13, 82, 0xE7ADu32, rot_col, 20)
+            bloodstudio.win32.ui_icon(hwnd, 13, 116, 0xE81Du32, c_text, 20)
+            bloodstudio.win32.ui_icon(hwnd, 13, 150, 0xE710u32, 0x00A0F0B8u32, 20)
+            bloodstudio.win32.ui_icon(hwnd, 13, 184, 0xE74Du32, 0x009999FFu32, 20)
+            bloodstudio.win32.ui_icon(hwnd, 13, 218, 0xE80Au32, if show_grid { 0x009AD87Fu32 } else { c_dim }, 20)
+            bloodstudio.win32.ui_icon(hwnd, 13, 252, 0xE718u32, if snap { 0x0066CCFFu32 } else { c_dim }, 20)
             bloodstudio.win32.ui_text(hwnd, bx + 70, 8, "EXP", c_text, 18, true)
             bloodstudio.win32.ui_text(hwnd, bx + 130, 8, "SAV", c_text, 18, true)
             bloodstudio.win32.ui_text(hwnd, bx + 190, 8, "OPN", c_text, 18, true)
@@ -887,6 +881,17 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
             bloodstudio.win32.ui_text(hwnd, bx + 616, 8, "ADD", c_green, 18, true)
             bloodstudio.win32.ui_text(hwnd, bx + 690, 4, "BLOODSTUDIO", c_title, 24, true)
             bloodstudio.win32.ui_text(hwnd, bx + 900, 8, "F2 SAVE  F5 OBJ  F9 LOAD", c_dim, 16, false)
+
+            // left rail icons (existing system icons)
+            let move_col = if edit_mode == 0i32 { 0x00FFDD99u32 } else { c_text }
+            let rot_col = if edit_mode == 1i32 { 0x0066CCFFu32 } else { c_text }
+            bloodstudio.win32.ui_icon(hwnd, 13, 48, 0xE759u32, move_col, 20)
+            bloodstudio.win32.ui_icon(hwnd, 13, 82, 0xE7ADu32, rot_col, 20)
+            bloodstudio.win32.ui_icon(hwnd, 13, 116, 0xE81Du32, c_text, 20)
+            bloodstudio.win32.ui_icon(hwnd, 13, 150, 0xE710u32, 0x00A0F0B8u32, 20)
+            bloodstudio.win32.ui_icon(hwnd, 13, 184, 0xE74Du32, 0x009999FFu32, 20)
+            bloodstudio.win32.ui_icon(hwnd, 13, 218, 0xE80Au32, if show_grid { 0x009AD87Fu32 } else { c_dim }, 20)
+            bloodstudio.win32.ui_icon(hwnd, 13, 252, 0xE718u32, if snap { 0x0066CCFFu32 } else { c_dim }, 20)
 
             // right panel headers
             bloodstudio.win32.ui_text(hwnd, w - panel_r + 14, 42, "SCENE", c_text, 22, true)
