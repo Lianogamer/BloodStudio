@@ -440,6 +440,8 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                                 undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
                                 bloodstudio.scene.scene_reset_transform(mut scene, selected)
                             }
+                        } else if my >= (insp_y_click + 200) && my < (insp_y_click + 214) && mx >= (w - 220 + 100) && mx < (w - 220 + 140) {
+                            cam = bloodstudio.camera.orbit_camera_new(bloodstudio.math.vec3(0.0,0.8,0.0), 7.0, 0.7, 0.45); yaw = 0.7; pitch = 0.45; dist = 7.0
                         } else {
                             let row = ((my - 74) / 26).to_u64()
                             if row < scene.objects.len() { selected = row; }
@@ -791,7 +793,9 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 126, cam_y + 22, yaw, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, cam_y + 36, "PIT", 0xFF7F8C98u32)
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 40, cam_y + 36, pitch, 0xFFD7E2EEu32)
-        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 100, cam_y + 36, "C RESET  F FOCUS", 0xFF7F8C98u32)
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 100, cam_y + 34, 40, 14, 0xFF3A3A3Au32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 104, cam_y + 37, "RESET", 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 146, cam_y + 37, "FOCUS", 0xFF7F8C98u32)
 
         // bottom status indicators
         bloodstudio.renderer.draw_text(mut fb, 8, h - 16, "BLOODSTUDIO", 0xFF8CC8FFu32)
