@@ -402,6 +402,10 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
                         undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
                         bloodstudio.scene.scene_remove(mut scene, selected)
                         if selected >= scene.objects.len() && scene.objects.len() > 0u64 { selected = scene.objects.len() - 1u64; }
+                    } else if mx >= 6 && mx < 40 && my >= 214 && my < 242 {
+                        show_grid = !show_grid
+                    } else if mx >= 6 && mx < 40 && my >= 248 && my < 276 {
+                        snap = !snap
                     } else if my >= 46 && my < 62 && mx >= (w - 52) && mx < (w - 34) {
                         undo_scene = bloodstudio.scene.scene_clone(scene); has_undo = true; has_redo = false
                         bloodstudio.scene.scene_add(mut scene, bloodstudio.mesh.make_cube("CubeNew", 1.0), bloodstudio.math.vec3((selected.to_f64()) * 0.8, 0.5, 0.0), 0.0, 0x0070B86Au32, false)
@@ -690,11 +694,15 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.fill_rect(mut fb, 6, 112, 34, 28, 0xFF2A313Au32) // focus
         bloodstudio.renderer.fill_rect(mut fb, 6, 146, 34, 28, 0xFF2E5A3Au32) // add
         bloodstudio.renderer.fill_rect(mut fb, 6, 180, 34, 28, 0xFF5A3030u32) // del
+        bloodstudio.renderer.fill_rect(mut fb, 6, 214, 34, 28, if show_grid { 0xFF2F6A4Au32 } else { 0xFF2A313Au32 }) // grid
+        bloodstudio.renderer.fill_rect(mut fb, 6, 248, 34, 28, if snap { 0xFF7A5A22u32 } else { 0xFF2A313Au32 }) // snap
         bloodstudio.renderer.draw_text(mut fb, 11, 54, "MOV", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, 11, 88, "ROT", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, 11, 122, "FOC", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, 11, 156, "ADD", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text(mut fb, 11, 190, "DEL", 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, 11, 224, "GRD", 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_text(mut fb, 11, 258, "SNP", 0xFFE6EDF3u32)
 
         // right inspector panel / scene list
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF232A33u32)
