@@ -710,7 +710,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_text_2x(mut fb, bx + 552, 10, "REDO", 0xFFE6EDF3u32)
         bloodstudio.renderer.draw_text_2x(mut fb, bx + 616, 10, "ADD", 0xFFB8F0C0u32)
 
-        bloodstudio.renderer.draw_text_2x(mut fb, bx + 690, 10, "BLOODSTUDIO", 0xFF8CC8FFu32)
+        bloodstudio.renderer.draw_text_3x(mut fb, bx + 690, 6, "BLOODSTUDIO", 0xFF8CC8FFu32)
         bloodstudio.renderer.draw_text_2x(mut fb, bx + 900, 10, "F2 SAVE  F5 OBJ  F9 LOAD", 0xFF7F8C98u32)
 
         // left tool rail
@@ -754,7 +754,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         // right inspector panel / scene list
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF232A33u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF4A5563u32)
-        bloodstudio.renderer.draw_text_2x(mut fb, w - panel_r + 14, 45, "SCENE", 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_text_3x(mut fb, w - panel_r + 14, 42, "SCENE", 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_i32(mut fb, w - panel_r + 52, 50, scene.objects.len().to_i32(), 0xFF8CC8FFu32)
         bloodstudio.renderer.fill_rect(mut fb, w - 52, 46, 18, 16, 0xFF2E6A44u32)
         bloodstudio.renderer.fill_rect(mut fb, w - 30, 46, 18, 16, 0xFF6A3A3Au32)
@@ -778,7 +778,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         let insp_y = 74 + (if scene.objects.len() < 10u64 { scene.objects.len().to_i32() } else { 10 }) * 26 + 10
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, insp_y, panel_r - 16, 132, 0xFF1E242Cu32)
         bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, insp_y, panel_r - 16, 132, 0xFF4A5563u32)
-        bloodstudio.renderer.draw_text_2x(mut fb, w - panel_r + 14, insp_y + 4, "INSPECTOR", 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_text_3x(mut fb, w - panel_r + 14, insp_y + 2, "INSPECTOR", 0xFFD7E2EEu32)
         let sel_obj2 = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("Fallback",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0x00FFFFFFu32, wireframe:true }
         bloodstudio.renderer.draw_text_2x(mut fb, w - panel_r + 14, insp_y + 26, "X", 0xFFD06060u32)
         bloodstudio.renderer.draw_text_2x(mut fb, w - panel_r + 14, insp_y + 44, "Y", 0xFF60C060u32)
@@ -835,7 +835,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         let cam_y = insp_y + 176
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, cam_y, panel_r - 16, 72, 0xFF1A2028u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, cam_y, panel_r - 16, 72, 0xFF4A5563u32)
-        bloodstudio.renderer.draw_text_2x(mut fb, w - panel_r + 14, cam_y + 4, "CAMERA", 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_text_3x(mut fb, w - panel_r + 14, cam_y + 2, "CAMERA", 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_text_2x(mut fb, w - panel_r + 14, cam_y + 26, "DST", 0xFF7F8C98u32)
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 70, cam_y + 30, dist, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_text_2x(mut fb, w - panel_r + 130, cam_y + 26, "YAW", 0xFF7F8C98u32)
