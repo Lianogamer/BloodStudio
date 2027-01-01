@@ -783,6 +783,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 126, cam_y + 22, yaw, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, cam_y + 36, "PIT", 0xFF7F8C98u32)
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 40, cam_y + 36, pitch, 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 100, cam_y + 36, "C RESET  F FOCUS", 0xFF7F8C98u32)
 
         // bottom status indicators
         bloodstudio.renderer.draw_text(mut fb, 8, h - 16, "BLOODSTUDIO", 0xFF8CC8FFu32)
