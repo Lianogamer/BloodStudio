@@ -664,41 +664,9 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r, 34, panel_r, h - 56, 0xFF181D23u32)
         bloodstudio.renderer.fill_rect(mut fb, 0, h - 22, w, 22, 0xFF14181Du32)
 
-        // top buttons
+        // top bar (icons/text drawn via GDI overlay)
         let bx = 10
-        bloodstudio.renderer.fill_rect(mut fb, bx, 6, 54, 22, if show_grid { 0xFF2F6A4Au32 } else { 0xFF2A3038u32 })
-        bloodstudio.renderer.fill_rect(mut fb, bx + 60, 6, 54, 22, if snap { 0xFF7A5A22u32 } else { 0xFF2A3038u32 })
         let sel_wire = (scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("F",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0u32, wireframe:true }).wireframe
-        bloodstudio.renderer.fill_rect(mut fb, bx + 120, 6, 54, 22, if sel_wire { 0xFF6A3A6Au32 } else { 0xFF3A2F44u32 })
-        bloodstudio.renderer.fill_rect(mut fb, bx + 180, 6, 54, 22, 0xFF2E4E72u32)
-        bloodstudio.renderer.fill_rect(mut fb, bx + 240, 6, 54, 22, 0xFF6A3E2Au32)
-        bloodstudio.renderer.fill_rect(mut fb, bx + 300, 6, 54, 22, 0xFF3A3A3Au32)
-        bloodstudio.renderer.fill_rect(mut fb, bx + 360, 6, 54, 22, 0xFF4A6640u32) // dup
-        bloodstudio.renderer.fill_rect(mut fb, bx + 420, 6, 54, 22, 0xFF664040u32) // del
-        // button icons
-        // GRID
-        bloodstudio.renderer.draw_rect_outline(mut fb, bx + 18, 9, 16, 16, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, bx + 26, 9, 0i64, bx + 26, 24, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, bx + 18, 17, 0i64, bx + 33, 17, 0i64, 0xFFE6EDF3u32)
-        // SNAP
-        bloodstudio.renderer.draw_rect_outline(mut fb, bx + 78, 10, 16, 12, 0xFFE6EDF3u32)
-        bloodstudio.renderer.fill_rect(mut fb, bx + 78, 20, 5, 4, 0xFFFFCC66u32)
-        bloodstudio.renderer.fill_rect(mut fb, bx + 89, 20, 5, 4, 0xFFFFCC66u32)
-        // WIRE
-        bloodstudio.renderer.draw_line(mut fb, bx + 147, 9, 0i64, bx + 137, 24, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, bx + 147, 9, 0i64, bx + 157, 24, 0i64, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, bx + 137, 24, 0i64, bx + 157, 24, 0i64, 0xFFE6EDF3u32)
-        // SAVE
-        bloodstudio.renderer.draw_rect_outline(mut fb, bx + 196, 9, 16, 16, 0xFFE6EDF3u32)
-        bloodstudio.renderer.fill_rect(mut fb, bx + 200, 9, 8, 5, 0xFF9FB3C8u32)
-        bloodstudio.renderer.fill_rect(mut fb, bx + 200, 18, 8, 6, 0xFF2E4E72u32)
-        // LOAD
-        bloodstudio.renderer.draw_rect_outline(mut fb, bx + 254, 11, 18, 12, 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_line(mut fb, bx + 263, 8, 0i64, bx + 263, 20, 0i64, 0xFFFFCC66u32)
-        bloodstudio.renderer.draw_line(mut fb, bx + 259, 16, 0i64, bx + 263, 20, 0i64, 0xFFFFCC66u32)
-        bloodstudio.renderer.draw_line(mut fb, bx + 267, 16, 0i64, bx + 263, 20, 0i64, 0xFFFFCC66u32)
-        // RST
-        // toolbar text drawn via GDI overlay
 
         // left tool rail
         bloodstudio.renderer.fill_rect(mut fb, 6, 44, 34, 28, if edit_mode == 0i32 { 0xFF3E5C76u32 } else { 0xFF2A313Au32 }) // move mode
