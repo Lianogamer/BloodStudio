@@ -442,3 +442,31 @@ pub fn draw_f64_1(mut fb: Framebuffer, x: i32, y: i32, v: f64, color: u32) {
     let frac3 = if frac2 > 9i32 { 9i32 } else { frac2 }
     draw_char(mut fb, cx2 + 6i32, y, frac3.to_u8() + 48u8, color)
 }
+pub fn draw_char_2x(mut fb: Framebuffer, x: i32, y: i32, c: u8, color: u32) {
+    let row = 0i32
+    while row < 7i32 {
+        let bits = glyph_row_bits(c, row)
+        let col = 0i32
+        while col < 5i32 {
+            let shift = (4i32 - col).to_u8()
+            let mask = 1u8 << shift
+            if (bits & mask) != 0u8 {
+                fb_put(mut fb, x + col * 2i32, y + row * 2i32, 0i64, color)
+                fb_put(mut fb, x + col * 2i32 + 1i32, y + row * 2i32, 0i64, color)
+                fb_put(mut fb, x + col * 2i32, y + row * 2i32 + 1i32, 0i64, color)
+                fb_put(mut fb, x + col * 2i32 + 1i32, y + row * 2i32 + 1i32, 0i64, color)
+            }
+            col = col + 1i32
+        }
+        row = row + 1i32
+    }
+}
+
+pub fn draw_text_2x(mut fb: Framebuffer, x: i32, y: i32, text: str, color: u32) {
+    let i: u64 = 0u64
+    while i < text.len() {
+        let c = text.byte(i)
+        draw_char_2x(mut fb, x + (i.to_i32() * 12i32), y, c, color)
+        i = i + 1u64
+    }
+}

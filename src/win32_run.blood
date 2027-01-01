@@ -675,20 +675,53 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.fill_rect(mut fb, bx + 300, 6, 54, 22, 0xFF3A3A3Au32)
         bloodstudio.renderer.fill_rect(mut fb, bx + 360, 6, 54, 22, 0xFF4A6640u32) // dup
         bloodstudio.renderer.fill_rect(mut fb, bx + 420, 6, 54, 22, 0xFF664040u32) // del
-        // button labels
-        bloodstudio.renderer.draw_text(mut fb, bx + 6, 13, "GRID", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 66, 13, "SNAP", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 126, 13, "WIRE", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 186, 13, "SAVE", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 246, 13, "LOAD", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 310, 13, "RST", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 370, 13, "DUP", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 430, 13, "DEL", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 486, 13, "UNDO", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 546, 13, "REDO", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 610, 13, "ADD", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 670, 13, "BLOODSTUDIO", 0xFF8CC8FFu32)
-        bloodstudio.renderer.draw_text(mut fb, bx + 750, 13, "F2 SAVE  F5 OBJ  F9 LOAD", 0xFF7F8C98u32)
+        // button icons
+        // GRID
+        bloodstudio.renderer.draw_rect_outline(mut fb, bx + 18, 9, 16, 16, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 26, 9, 0i64, bx + 26, 24, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 18, 17, 0i64, bx + 33, 17, 0i64, 0xFFE6EDF3u32)
+        // SNAP
+        bloodstudio.renderer.draw_rect_outline(mut fb, bx + 78, 10, 16, 12, 0xFFE6EDF3u32)
+        bloodstudio.renderer.fill_rect(mut fb, bx + 78, 20, 5, 4, 0xFFFFCC66u32)
+        bloodstudio.renderer.fill_rect(mut fb, bx + 89, 20, 5, 4, 0xFFFFCC66u32)
+        // WIRE
+        bloodstudio.renderer.draw_line(mut fb, bx + 147, 9, 0i64, bx + 137, 24, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 147, 9, 0i64, bx + 157, 24, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 137, 24, 0i64, bx + 157, 24, 0i64, 0xFFE6EDF3u32)
+        // SAVE
+        bloodstudio.renderer.draw_rect_outline(mut fb, bx + 196, 9, 16, 16, 0xFFE6EDF3u32)
+        bloodstudio.renderer.fill_rect(mut fb, bx + 200, 9, 8, 5, 0xFF9FB3C8u32)
+        bloodstudio.renderer.fill_rect(mut fb, bx + 200, 18, 8, 6, 0xFF2E4E72u32)
+        // LOAD
+        bloodstudio.renderer.draw_rect_outline(mut fb, bx + 254, 11, 18, 12, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 263, 8, 0i64, bx + 263, 20, 0i64, 0xFFFFCC66u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 259, 16, 0i64, bx + 263, 20, 0i64, 0xFFFFCC66u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 267, 16, 0i64, bx + 263, 20, 0i64, 0xFFFFCC66u32)
+        // RST
+        bloodstudio.renderer.draw_rect_outline(mut fb, bx + 318, 9, 16, 16, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 322, 13, 0i64, bx + 330, 13, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 322, 13, 0i64, bx + 325, 10, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 322, 13, 0i64, bx + 325, 16, 0i64, 0xFFE6EDF3u32)
+        // DUP
+        bloodstudio.renderer.draw_rect_outline(mut fb, bx + 376, 9, 10, 10, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_rect_outline(mut fb, bx + 382, 14, 10, 10, 0xFF9FD3A8u32)
+        // DEL
+        bloodstudio.renderer.draw_line(mut fb, bx + 439, 10, 0i64, bx + 453, 24, 0i64, 0xFFFF8888u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 453, 10, 0i64, bx + 439, 24, 0i64, 0xFFFF8888u32)
+        // UNDO
+        bloodstudio.renderer.draw_line(mut fb, bx + 497, 17, 0i64, bx + 515, 17, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 497, 17, 0i64, bx + 503, 11, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 497, 17, 0i64, bx + 503, 23, 0i64, 0xFFE6EDF3u32)
+        // REDO
+        bloodstudio.renderer.draw_line(mut fb, bx + 557, 17, 0i64, bx + 575, 17, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 575, 17, 0i64, bx + 569, 11, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, bx + 575, 17, 0i64, bx + 569, 23, 0i64, 0xFFE6EDF3u32)
+        // ADD
+        bloodstudio.renderer.fill_rect(mut fb, bx + 624, 16, 16, 2, 0xFFB8F0C0u32)
+        bloodstudio.renderer.fill_rect(mut fb, bx + 631, 9, 2, 16, 0xFFB8F0C0u32)
+
+        bloodstudio.renderer.draw_text_2x(mut fb, bx + 670, 9, "BLOODSTUDIO", 0xFF8CC8FFu32)
+        bloodstudio.renderer.draw_text(mut fb, bx + 820, 13, "F2 SAVE  F5 OBJ  F9 LOAD", 0xFF7F8C98u32)
 
         // left tool rail
         bloodstudio.renderer.fill_rect(mut fb, 6, 44, 34, 28, if edit_mode == 0i32 { 0xFF3E5C76u32 } else { 0xFF2A313Au32 }) // move mode
@@ -698,18 +731,40 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.fill_rect(mut fb, 6, 180, 34, 28, 0xFF5A3030u32) // del
         bloodstudio.renderer.fill_rect(mut fb, 6, 214, 34, 28, if show_grid { 0xFF2F6A4Au32 } else { 0xFF2A313Au32 }) // grid
         bloodstudio.renderer.fill_rect(mut fb, 6, 248, 34, 28, if snap { 0xFF7A5A22u32 } else { 0xFF2A313Au32 }) // snap
-        bloodstudio.renderer.draw_text(mut fb, 11, 54, "MOV", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, 11, 88, "ROT", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, 11, 122, "FOC", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, 11, 156, "ADD", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, 11, 190, "DEL", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, 11, 224, "GRD", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, 11, 258, "SNP", 0xFFE6EDF3u32)
+        // MOV icon (arrows)
+        bloodstudio.renderer.draw_line(mut fb, 23, 50, 0i64, 23, 68, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, 14, 59, 0i64, 32, 59, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, 23, 50, 0i64, 20, 53, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, 23, 50, 0i64, 26, 53, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, 32, 59, 0i64, 29, 56, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, 32, 59, 0i64, 29, 62, 0i64, 0xFFE6EDF3u32)
+        // ROT icon (circular arrow)
+        bloodstudio.renderer.draw_rect_outline(mut fb, 16, 84, 14, 14, 0xFFE6EDF3u32)
+        bloodstudio.renderer.fill_rect(mut fb, 28, 84, 4, 4, 0xFF2A313Au32)
+        bloodstudio.renderer.draw_line(mut fb, 30, 84, 0i64, 34, 84, 0i64, 0xFFFFCC66u32)
+        bloodstudio.renderer.draw_line(mut fb, 30, 84, 0i64, 30, 88, 0i64, 0xFFFFCC66u32)
+        // FOC icon (target)
+        bloodstudio.renderer.draw_rect_outline(mut fb, 16, 118, 14, 14, 0xFFE6EDF3u32)
+        bloodstudio.renderer.fill_rect(mut fb, 22, 124, 2, 2, 0xFFE6EDF3u32)
+        // ADD icon
+        bloodstudio.renderer.fill_rect(mut fb, 16, 158, 14, 2, 0xFFB8F0C0u32)
+        bloodstudio.renderer.fill_rect(mut fb, 22, 152, 2, 14, 0xFFB8F0C0u32)
+        // DEL icon
+        bloodstudio.renderer.draw_line(mut fb, 16, 186, 0i64, 30, 200, 0i64, 0xFFFF8888u32)
+        bloodstudio.renderer.draw_line(mut fb, 30, 186, 0i64, 16, 200, 0i64, 0xFFFF8888u32)
+        // GRID icon
+        bloodstudio.renderer.draw_rect_outline(mut fb, 16, 220, 14, 14, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, 23, 220, 0i64, 23, 234, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, 16, 227, 0i64, 30, 227, 0i64, 0xFFE6EDF3u32)
+        // SNAP icon
+        bloodstudio.renderer.draw_rect_outline(mut fb, 16, 254, 14, 10, 0xFFE6EDF3u32)
+        bloodstudio.renderer.fill_rect(mut fb, 16, 262, 4, 4, 0xFFFFCC66u32)
+        bloodstudio.renderer.fill_rect(mut fb, 26, 262, 4, 4, 0xFFFFCC66u32)
 
         // right inspector panel / scene list
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF232A33u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, 42, panel_r - 16, 24, 0xFF4A5563u32)
-        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, 50, "SCENE", 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_text_2x(mut fb, w - panel_r + 14, 45, "SCENE", 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_i32(mut fb, w - panel_r + 52, 50, scene.objects.len().to_i32(), 0xFF8CC8FFu32)
         bloodstudio.renderer.fill_rect(mut fb, w - 52, 46, 18, 16, 0xFF2E6A44u32)
         bloodstudio.renderer.fill_rect(mut fb, w - 30, 46, 18, 16, 0xFF6A3A3Au32)
@@ -733,7 +788,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         let insp_y = 74 + (if scene.objects.len() < 10u64 { scene.objects.len().to_i32() } else { 10 }) * 26 + 10
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, insp_y, panel_r - 16, 112, 0xFF1E242Cu32)
         bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, insp_y, panel_r - 16, 112, 0xFF4A5563u32)
-        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 6, "INSPECTOR", 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_text_2x(mut fb, w - panel_r + 14, insp_y + 4, "INSPECTOR", 0xFFD7E2EEu32)
         let sel_obj2 = scene.objects.get(selected) ?? bloodstudio.scene.Object { mesh: bloodstudio.mesh.make_cube("Fallback",1.0), position: bloodstudio.math.vec3(0.0,0.0,0.0), rotation_y:0.0, color:0x00FFFFFFu32, wireframe:true }
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 22, "X", 0xFFD06060u32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, insp_y + 38, "Y", 0xFF60C060u32)
@@ -776,17 +831,29 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 92, iby, ibw, 18, 0xFF3E5A3Au32)
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 134, iby, ibw, 18, 0xFF5A3030u32)
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 176, iby, 36, 18, 0xFF504030u32)
-        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 10, iby + 5, "WIRE", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 56, iby + 5, "FOC", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 98, iby + 5, "DUP", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 140, iby + 5, "DEL", 0xFFE6EDF3u32)
-        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 180, iby + 5, "RST", 0xFFE6EDF3u32)
+        // WIRE
+        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 27, iby + 3, 0i64, w - panel_r + 20, iby + 15, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 27, iby + 3, 0i64, w - panel_r + 34, iby + 15, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 20, iby + 15, 0i64, w - panel_r + 34, iby + 15, 0i64, 0xFFE6EDF3u32)
+        // FOC
+        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 62, iby + 3, 12, 12, 0xFFE6EDF3u32)
+        bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 67, iby + 8, 2, 2, 0xFFE6EDF3u32)
+        // DUP
+        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 104, iby + 3, 8, 8, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 108, iby + 7, 8, 8, 0xFF9FD3A8u32)
+        // DEL
+        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 146, iby + 4, 0i64, w - panel_r + 158, iby + 16, 0i64, 0xFFFF8888u32)
+        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 158, iby + 4, 0i64, w - panel_r + 146, iby + 16, 0i64, 0xFFFF8888u32)
+        // RST
+        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 188, iby + 7, 0i64, w - panel_r + 198, iby + 7, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 188, iby + 7, 0i64, w - panel_r + 191, iby + 4, 0i64, 0xFFE6EDF3u32)
+        bloodstudio.renderer.draw_line(mut fb, w - panel_r + 188, iby + 7, 0i64, w - panel_r + 191, iby + 10, 0i64, 0xFFE6EDF3u32)
 
         // camera info
         let cam_y = insp_y + 166
         bloodstudio.renderer.fill_rect(mut fb, w - panel_r + 8, cam_y, panel_r - 16, 54, 0xFF1A2028u32)
         bloodstudio.renderer.draw_rect_outline(mut fb, w - panel_r + 8, cam_y, panel_r - 16, 54, 0xFF4A5563u32)
-        bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, cam_y + 6, "CAMERA", 0xFFD7E2EEu32)
+        bloodstudio.renderer.draw_text_2x(mut fb, w - panel_r + 14, cam_y + 4, "CAMERA", 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 14, cam_y + 22, "DST", 0xFF7F8C98u32)
         bloodstudio.renderer.draw_f64_1(mut fb, w - panel_r + 40, cam_y + 22, dist, 0xFFD7E2EEu32)
         bloodstudio.renderer.draw_text(mut fb, w - panel_r + 100, cam_y + 22, "YAW", 0xFF7F8C98u32)
