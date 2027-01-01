@@ -74,8 +74,14 @@ fn str_to_cbytes(s: str) -> Vec<u8> {
     v
 }
 
-pub fn ui_text(hwnd: u64, x: i32, y: i32, text: str, color_bgr: u32, size_px: i32, bold: bool) needs { std.Unsafe, Win32Api } {
-    let hdc = Win32Api.get_dc(hwnd)
+pub fn ui_dc(hwnd: u64) -> u64 needs { std.Unsafe, Win32Api } {
+    Win32Api.get_dc(hwnd)
+}
+pub fn ui_dc_release(hwnd: u64, hdc: u64) needs { std.Unsafe, Win32Api } {
+    let _ = Win32Api.release_dc(hwnd, hdc);
+}
+
+pub fn ui_text_dc(hdc: u64, x: i32, y: i32, text: str, color_bgr: u32, size_px: i32, bold: bool) needs { std.Unsafe, Win32Api } {
     if hdc != 0u64 {
         let weight = if bold { 700i32 } else { 400i32 }
         let face = str_to_cbytes("Segoe UI")
@@ -88,12 +94,10 @@ pub fn ui_text(hwnd: u64, x: i32, y: i32, text: str, color_bgr: u32, size_px: i3
         let _ = Win32Api.text_out_a(hdc, x, y, bytes.view_of(), len)
         let _ = Win32Api.select_object(hdc, old)
         let _ = Win32Api.delete_object(font)
-        let _ = Win32Api.release_dc(hwnd, hdc)
     }
 }
 
-pub fn ui_icon(hwnd: u64, x: i32, y: i32, codepoint: u32, color_bgr: u32, size_px: i32) needs { std.Unsafe, Win32Api } {
-    let hdc = Win32Api.get_dc(hwnd)
+pub fn ui_icon_dc(hdc: u64, x: i32, y: i32, codepoint: u32, color_bgr: u32, size_px: i32) needs { std.Unsafe, Win32Api } {
     if hdc != 0u64 {
         let face = str_to_cbytes("Segoe MDL2 Assets")
         let font = Win32Api.create_font_a(size_px, 0i32, 0i32, 0i32, 400i32, 0u32, 0u32, 0u32, 1u32, 0u32, 0u32, 5u32, 0u32, face.view_of())
@@ -106,11 +110,10 @@ pub fn ui_icon(hwnd: u64, x: i32, y: i32, codepoint: u32, color_bgr: u32, size_p
         let _ = Win32Api.text_out_w(hdc, x, y, buf.view_of(), 1i32)
         let _ = Win32Api.select_object(hdc, oldf)
         let _ = Win32Api.delete_object(font)
-        let _ = Win32Api.release_dc(hwnd, hdc)
     }
 }
 
-pub fn ui_i32(hwnd: u64, x: i32, y: i32, v: i32, color_bgr: u32, size_px: i32, bold: bool) needs { std.Unsafe, Win32Api } {
+pub fn ui_i32_dc(hdc: u64, x: i32, y: i32, v: i32, color_bgr: u32, size_px: i32, bold: bool) needs { std.Unsafe, Win32Api } {
     let bytes: Vec<u8> = []
     let n: u32 = if v < 0i32 { (0i32 - v).to_u32() } else { v.to_u32() }
     if v < 0i32 { bytes.push(45u8) }
@@ -126,7 +129,6 @@ pub fn ui_i32(hwnd: u64, x: i32, y: i32, v: i32, color_bgr: u32, size_px: i32, b
         div = div / 10u32
     }
     bytes.push(0u8)
-    let hdc = Win32Api.get_dc(hwnd)
     if hdc != 0u64 {
         let weight = if bold { 700i32 } else { 400i32 }
         let face = str_to_cbytes("Segoe UI")
@@ -138,11 +140,10 @@ pub fn ui_i32(hwnd: u64, x: i32, y: i32, v: i32, color_bgr: u32, size_px: i32, b
         let _ = Win32Api.text_out_a(hdc, x, y, bytes.view_of(), len)
         let _ = Win32Api.select_object(hdc, old)
         let _ = Win32Api.delete_object(font)
-        let _ = Win32Api.release_dc(hwnd, hdc)
     }
 }
 
-pub fn ui_f64_1(hwnd: u64, x: i32, y: i32, v: f64, color_bgr: u32, size_px: i32, bold: bool) needs { std.Unsafe, Win32Api } {
+pub fn ui_f64_1_dc(hdc: u64, x: i32, y: i32, v: f64, color_bgr: u32, size_px: i32, bold: bool) needs { std.Unsafe, Win32Api } {
     let bytes: Vec<u8> = []
     let val = if v < 0.0 { 0.0 - v } else { v }
     if v < 0.0 { bytes.push(45u8) }
@@ -165,7 +166,6 @@ pub fn ui_f64_1(hwnd: u64, x: i32, y: i32, v: f64, color_bgr: u32, size_px: i32,
     let frac2 = if frac < 0i32 { 0i32 - frac } else { frac }
     bytes.push((frac2 % 10i32).to_u8() + 48u8)
     bytes.push(0u8)
-    let hdc = Win32Api.get_dc(hwnd)
     if hdc != 0u64 {
         let weight = if bold { 700i32 } else { 400i32 }
         let face = str_to_cbytes("Segoe UI")
@@ -177,7 +177,6 @@ pub fn ui_f64_1(hwnd: u64, x: i32, y: i32, v: f64, color_bgr: u32, size_px: i32,
         let _ = Win32Api.text_out_a(hdc, x, y, bytes.view_of(), len)
         let _ = Win32Api.select_object(hdc, old)
         let _ = Win32Api.delete_object(font)
-        let _ = Win32Api.release_dc(hwnd, hdc)
     }
 }
 
