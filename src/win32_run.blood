@@ -261,7 +261,7 @@ pub fn run() needs { std.Unsafe, bloodstudio.win32.Win32Api, std.sys.Fs } fails 
     let drag_last_x = 0
     let drag_last_y = 0
 
-    while running && frames < 3600u64 {
+    while running {
         // Win32 message queue (event processing): WM_CLOSE/WM_DESTROY/WM_SIZE/WM_KEYDOWN
         let keep_polling = true
         while keep_polling {
